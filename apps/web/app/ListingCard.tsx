@@ -116,7 +116,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
     : `${listing.bedrooms ?? "—"} bed`;
   const short = useStoredIds("roost-shortlist"); const compare = useStoredIds("roost-compare");
   const trueCost = trueWeeklyCost(listing);
-  const seed = [...listing.suburb].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const seed = `${listing.id}|${listing.sourceUrl ?? listing.title}`;
   const post = async (path: string, body: unknown) => {
     const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
@@ -138,14 +138,15 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
       onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
       {(() => { const approved = orderedPhotos(listing.photos ?? []);
         const frames = approved.length
-          ? approved.map(p => ({ src: p.storageKey, alt: p.alt, position: "50% 50%", credit: p.credit }))
-          : galleryFor(seed).map(p => ({ src: p.src, position: p.position, credit: undefined as string | undefined,
-              alt: `${p.alt} (illustrative suburb photography, not this ${listing.suburb} property)` }));
+          ? approved.map(p => ({ src: p.storageKey, alt: p.alt, position: "50% 50%", credit: p.credit, filePage: undefined as string | undefined }))
+          : galleryFor(listing.suburb, seed).map(p => ({ src: p.src, position: p.position,
+              credit: p.credit as string | undefined, filePage: p.filePage as string | undefined,
+              alt: `${p.alt} (neighbourhood photo, illustrative, not this ${listing.suburb} property)` }));
         const frame = frames[photoIdx % frames.length]!;
         const step = (d: number) => setPhotoIdx(i => (i + d + frames.length) % frames.length);
         return (
         <div className="photo galleryMain" tabIndex={0} role="group"
-          aria-label={approved.length ? "Listing photo gallery" : "Photo gallery, illustrative suburb photography"}
+          aria-label={approved.length ? "Listing photo gallery" : "Neighbourhood photo gallery, illustrative, not the property"}
           onKeyDown={e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }}
           onTouchStart={e => setTouchX(e.touches[0]?.clientX ?? null)}
           onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
@@ -153,10 +154,10 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
             setTouchX(null); }}>
           {listing.sourceUrl ? (
             <a className="gallerySourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer"
-              aria-label={`Photos on source: open original listing on ${sourceDomain} in a new tab`}>
+              aria-label={`View listing photographs: open original listing on ${sourceDomain} in a new tab`}>
               <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
                 sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
-              <span className="gallerySourceAffordance">Photos on source ↗</span>
+              <span className="gallerySourceAffordance">View listing photographs ↗</span>
             </a>) : (
             <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
               sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />)}
@@ -170,9 +171,12 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                 onClick={() => setPhotoIdx(i)} />))}</span>
           </>}
           {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
-          {listing.observationKind === "public_source" && <span className="photoLabel">Real source · {sourceLink} · photo illustrative</span>}
+          {listing.observationKind === "public_source" && !approved.length && <span className="photoLabel">Neighbourhood photo — illustrative, not the property</span>}
           {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
         </div>); })()}
+      {listing.sourceUrl && (
+        <a className="listingPhotosLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">
+          View listing photographs ↗</a>)}
       <div className="cardBody">
         <button type="button" className="cardToggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           <h3>{cleanTitle(listing)}</h3>
@@ -279,8 +283,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                   aria-label="Copyable enquiry text" /></label>
               <button type="button" className="compareBtn" onClick={copyEnquiry}>Copy enquiry</button>
               {copied && <p role="status" className="muted small">{copied}</p>}
-              <p className="photoCredit">Photo: <a href={photoFor(seed).filePage} target="_blank"
-                rel="noopener noreferrer">{photoFor(seed).credit}</a>.</p>
+              <p className="photoCredit">Neighbourhood photo — illustrative, not the property:{" "}
+                <a href={photoFor(listing.suburb, seed).filePage} target="_blank"
+                rel="noopener noreferrer">{photoFor(listing.suburb, seed).credit}</a>.</p>
             </details>
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
               Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SUBURB_PHOTOS } from "./suburbPhotos";
 
 /**
  * Real Melbourne photography from Wikimedia Commons (free-licence files;
@@ -33,30 +34,34 @@ const VICTORIAN: Omit<RoostPhoto, "position"> = {
 export const HERO_PHOTO: RoostPhoto = { ...DRUMMOND, position: "50% 42%" };
 export const PHOTO_CREDITS: RoostPhoto[] = [HERO_PHOTO, { ...VICTORIAN, position: "50% 50%" }];
 
-/** Two real photographs, varied by crop so cards do not look identical. */
-const CARD_CROPS: RoostPhoto[] = [
-  { ...DRUMMOND, position: "50% 38%" },
-  { ...VICTORIAN, position: "50% 45%" },
-  { ...DRUMMOND, position: "18% 62%" },
-  { ...VICTORIAN, position: "82% 58%" },
+/** Deterministic per-listing hash: same listing, same starting photo on
+ * every reload; different listings in one suburb start on different
+ * neighbourhood photos, so a street of cards does not repeat. */
+export function photoSeed(key: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+const FALLBACK_CROPS: RoostPhoto[] = [
+  { ...DRUMMOND, position: "50% 38%" }, { ...VICTORIAN, position: "50% 45%" },
+  { ...DRUMMOND, position: "18% 62%" }, { ...VICTORIAN, position: "82% 58%" },
 ];
-export function photoFor(seed: number): RoostPhoto {
-  return CARD_CROPS[Math.abs(seed) % CARD_CROPS.length] ?? HERO_PHOTO;
+export function galleryFor(suburb: string, key: string): RoostPhoto[] {
+  const set = SUBURB_PHOTOS[suburb];
+  if (!set?.length) return FALLBACK_CROPS;
+  const start = photoSeed(key) % set.length;
+  return set.map((_, i) => ({ ...set[(start + i) % set.length]!, position: "50% 50%" }));
 }
-/** Gallery: every licensed crop, rotated so each card starts differently.
- * All frames are illustrative suburb photography, never the property. */
-export function galleryFor(seed: number): RoostPhoto[] {
-  const start = Math.abs(seed) % CARD_CROPS.length;
-  return CARD_CROPS.map((_, i) => CARD_CROPS[(start + i) % CARD_CROPS.length]!);
+export function photoFor(suburb: string, key: string): RoostPhoto {
+  return galleryFor(suburb, key)[0]!;
 }
-
-export default function ListingPhoto({ seed, suburb }: { seed: number; suburb: string }) {
-  const photo = photoFor(seed);
+export default function ListingPhoto({ seed, suburb }: { seed: string; suburb: string }) {
+  const photo = photoFor(suburb, seed);
   return (
     <Image
       className="cardPhoto"
       src={photo.src}
-      alt={`${photo.alt} (illustrative suburb photography, not this ${suburb} property)`}
+      alt={`${photo.alt} (neighbourhood photo, illustrative, not this ${suburb} property)`}
       fill unoptimized
       sizes="(max-width: 900px) 100vw, 560px"
       style={{ objectPosition: photo.position }}

@@ -22,9 +22,9 @@ describe("gallery and map", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
     for (const s of ["Previous photo", "Next photo", "galleryCount", "galleryDots",
       "ArrowLeft", "ArrowRight", "onTouchStart", "Show map", "approximate centre",
-      "OpenStreetMap contributors", "photo illustrative", "galleryMain",
+      "OpenStreetMap contributors", "Neighbourhood photo — illustrative, not the property", "galleryMain",
       "orderedPhotos", "pinPrecision", "exact address as listed",
-      "Photos on source", "gallerySourceLink", "open original listing"])
+      "View listing photographs", "gallerySourceLink", "open original listing"])
       expect(card).toContain(s);
     // One gallery only: main picture area, no duplicate below.
     expect(card.match(/galleryMain/g)).toHaveLength(1);
@@ -37,5 +37,37 @@ describe("address pin audit", () => {
     for (const o of observations as { listedAddress?: string; addressPrecision?: string }[]) {
       if (o.addressPrecision === "exact") expect(o.listedAddress).toMatch(/^\d/);
     }
+  });
+});
+
+import { SUBURB_PHOTOS } from "../app/suburbPhotos";
+import { galleryFor, photoFor } from "../app/ListingPhoto";
+describe("neighbourhood photos", () => {
+  it("every observation suburb has a Commons photo set with credits", () => {
+    const suburbs = new Set((observations as { suburb: string }[]).map(o => o.suburb));
+    expect(suburbs.size).toBe(42);
+    for (const s of suburbs) {
+      const set = SUBURB_PHOTOS[s];
+      expect(set?.length, s).toBeGreaterThanOrEqual(2);
+      for (const p of set!) {
+        expect(p.src).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+        expect(p.filePage).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+        expect(p.credit).toContain("Wikimedia Commons");
+      }
+    }
+  });
+  it("assignment is deterministic per listing and varies within a suburb", () => {
+    const a = photoFor("Clayton", "listing-a|https://example.com/a");
+    expect(photoFor("Clayton", "listing-a|https://example.com/a")).toEqual(a);
+    const starts = new Set(Array.from({ length: 20 }, (_, i) =>
+      galleryFor("Clayton", `listing-${i}`)[0]!.src));
+    expect(starts.size).toBeGreaterThan(1);
+    expect(galleryFor("Clayton", "x")).toHaveLength(SUBURB_PHOTOS["Clayton"]!.length);
+  });
+  it("card labels neighbourhood photo and links listing photographs", () => {
+    const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
+    for (const s of ["Neighbourhood photo — illustrative, not the property",
+      "View listing photographs ↗", "listingPhotosLink", "galleryFor(listing.suburb, seed)"])
+      expect(card).toContain(s);
   });
 });

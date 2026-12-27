@@ -301,3 +301,5 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .gallerySourceAffordance{position:absolute;right:8px;bottom:8px;z-index:2;background:var(--blue,#1d4ed8);
   color:#fff;font-size:12px;font-weight:700;padding:5px 10px}
 .galleryMain .galleryArrow,.galleryMain .galleryDots{z-index:3}
+
+.listingPhotosLink{display:block;padding:8px 14px;font-size:13px;font-weight:700;color:var(--blue,#1d4ed8);text-decoration:underline;text-underline-offset:2px;border-bottom:1px solid var(--line,#e5ddd0)}
