@@ -151,8 +151,15 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
             if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 40) step(x < touchX ? 1 : -1);
             setTouchX(null); }}>
-          <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
-            sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
+          {listing.sourceUrl ? (
+            <a className="gallerySourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={`Photos on source: open original listing on ${sourceDomain} in a new tab`}>
+              <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
+                sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
+              <span className="gallerySourceAffordance">Photos on source ↗</span>
+            </a>) : (
+            <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
+              sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />)}
           {frames.length > 1 && <>
             <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
             <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
