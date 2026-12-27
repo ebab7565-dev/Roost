@@ -1,0 +1,50 @@
+import observations from "../observations.json";
+import refreshLog from "../refresh-log.json";
+export const dynamic = "force-dynamic";
+/** Staging catalogue admin: sources, checked dates, confidence, refresh log.
+ *  Hidden in production mode; staging itself is SSO-private/noindex. */
+export default function AdminPage() {
+  if (process.env.NESTEGG_PRODUCTION_MODE === "1" || process.env.NESTEGG_STAGING !== "1")
+    return <section className="results"><h1>Not available</h1></section>;
+  const obs = observations as { title: string; suburb: string; rentPerWeek: number;
+    campusSlugs?: string[]; sourceName: string; sourceUrl: string; checkedAt: string; confidence: string }[];
+  const CAMPUSES: [string, string][] = [["monash-clayton","Monash Clayton"],["monash-caulfield","Monash Caulfield"],
+    ["unimelb-parkville","UniMelb Parkville"],["rmit-city","RMIT City"],["deakin-burwood","Deakin Burwood"],
+    ["latrobe-bundoora","La Trobe Bundoora"],["swinburne-hawthorn","Swinburne Hawthorn"]];
+  const median = (xs: number[]) => { const v = [...xs].sort((a,b) => a-b); const m = Math.floor(v.length/2);
+    return v.length ? (v.length % 2 ? v[m]! : (v[m-1]! + v[m]!) / 2) : 0; };
+  const perCampus = CAMPUSES.map(([slug, name]) => {
+    const rows = obs.filter(o => (o.campusSlugs ?? ["monash-clayton"]).includes(slug));
+    return { slug, name, count: rows.length, medianRent: median(rows.map(o => o.rentPerWeek)) };
+  });
+  const log = refreshLog as { at: string; imported: number; catalogue: number;
+    changes: { key: string; field: string; from: unknown; to: unknown }[] }[];
+  return (
+    <section className="results">
+      <h1>Listings catalogue (staging)</h1>
+      <p className="muted">{obs.length} real-source observations · refresh via
+        <code> node scripts/refresh-listings.mjs &lt;file.json|csv&gt;</code> ·
+        stale dropped after 21 days, demoted after 7 · see docs/listings-refresh.md</p>
+      <div className="tableWrap"><table className="compareTable">
+        <thead><tr><th>Campus</th><th>Listings serving it</th><th>Median rent/week</th></tr></thead>
+        <tbody>{perCampus.map(c => (
+          <tr key={c.slug}><td>{c.name}</td><td>{c.count}</td><td>${c.medianRent}</td></tr>))}
+        </tbody></table></div>
+      <p className="muted small">A place can serve two campuses, so campus counts sum to more than {obs.length}.</p>
+      {obs.map((o, i) => (
+        <article key={i} className="previewBox">
+          <h3>{o.title}</h3>
+          <p>{o.suburb} · {(o.campusSlugs ?? ["monash-clayton"]).join(", ")} · ${o.rentPerWeek}/week · {o.sourceName} · checked {o.checkedAt.slice(0,10)} ·
+            {" "}{o.confidence} confidence · <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></p>
+        </article>
+      ))}
+      <h2>Refresh log</h2>
+      {log.length === 0 && <p className="muted">No refreshes logged yet.</p>}
+      {[...log].reverse().map((entry, i) => (
+        <p key={i} className="muted">{entry.at} · imported {entry.imported} · catalogue {entry.catalogue} ·
+          {" "}{entry.changes.length} changes{entry.changes.map(c =>
+            ` · ${c.field} ${String(c.from)} → ${String(c.to)}`).join("")}</p>
+      ))}
+    </section>
+  );
+}
