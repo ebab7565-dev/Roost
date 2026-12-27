@@ -27,3 +27,54 @@ describe("core", () => {
     expect(validateListing({...base,description:"email me at a@b.com"})).toContain("contact_details_not_allowed_use_relay");
   });
 });
+
+import { canDisplayPhoto, normalisePhotoImport, orderedPhotos,
+  validateAddressPin, validatePhoto, type ListingPhoto } from "./index";
+describe("photo importer rights", () => {
+  const photo = (over: Partial<ListingPhoto> = {}): ListingPhoto => ({
+    storageKey: "pending-upload/abc/room.jpg", alt: "Sunny bedroom with desk",
+    rightsBasis: "direct_poster_upload", attested: true,
+    moderationStatus: "pending", sortOrder: 0, ...over });
+  it("rejects source-listing photo hosts whatever the basis", () => {
+    expect(validatePhoto(photo({ storageKey: "https://flatmates.com.au/photo/1.jpg" })))
+      .toContain("photo_source_host_not_rights_cleared");
+    expect(validatePhoto(photo({ storageKey: "https://scontent.fbcdn.net/x.jpg",
+      rightsBasis: "partner_feed_licence", licenceRef: "feed-1" })))
+      .toContain("photo_source_host_not_rights_cleared");
+  });
+  it("requires attestation or licence reference by basis", () => {
+    expect(validatePhoto(photo({ attested: false }))).toContain("photo_rights_attestation_required");
+    expect(validatePhoto(photo({ rightsBasis: "partner_feed_licence" })))
+      .toContain("photo_licence_reference_required");
+    expect(validatePhoto(photo({ rightsBasis: "explicit_public_licence",
+      licenceRef: "CC BY 4.0 https://example.org/licence" }))).toEqual([]);
+  });
+  it("only approved photos display, cover first", () => {
+    const a = photo({ storageKey: "a.jpg", moderationStatus: "approved", sortOrder: 1 });
+    const b = photo({ storageKey: "b.jpg", moderationStatus: "approved", sortOrder: 0, isCover: false });
+    const c = photo({ storageKey: "c.jpg", moderationStatus: "pending", sortOrder: 0 });
+    expect(canDisplayPhoto(c)).toBe(false);
+    expect(orderedPhotos([a, b, c]).map(p => p.storageKey)).toEqual(["b.jpg", "a.jpg"]);
+    expect(orderedPhotos([{ ...a, isCover: true }, b]).map(p => p.storageKey)).toEqual(["a.jpg", "b.jpg"]);
+  });
+  it("import normalisation dedupes by hash and marks cover", () => {
+    const h = "a".repeat(64);
+    const r = normalisePhotoImport([photo({ photoHash: h }), photo({ photoHash: h, storageKey: "x.jpg" })]);
+    expect(r.photos).toHaveLength(1); expect(r.duplicates).toHaveLength(1);
+    expect(r.photos[0]?.isCover).toBe(true);
+  });
+});
+describe("address pins", () => {
+  it("exact pin requires listed address, coords and geocode source", () => {
+    expect(validateAddressPin({ addressPrecision: "exact", latitude: -37.9, longitude: 145.1 }))
+      .toContain("exact_pin_requires_listed_street_address");
+    expect(validateAddressPin({ addressPrecision: "exact",
+      listedAddress: "12 Arnott Street, Clayton", latitude: -37.9, longitude: 145.1,
+      geocodeSource: "g-naf" })).toEqual([]);
+  });
+  it("suburb precision must not carry coordinates", () => {
+    expect(validateAddressPin({ addressPrecision: "suburb", latitude: -37.9, longitude: 145.1 }))
+      .toContain("suburb_precision_must_not_carry_coordinates");
+    expect(validateAddressPin({})).toEqual([]);
+  });
+});

@@ -5,6 +5,34 @@ export type GenderSplit = "M" | "F" | "M+F";
 export type ListingStatus = "pending_moderation" | "published" | "rejected" | "changes_requested" | "expired" | "removed" | "private";
 export const LISTING_TYPES: ListingType[] = ["room","sublet","lease_transfer","studio","whole_property","homestay"];
 export const TYPE_LABELS: Record<ListingType,string> = { room:"Room", sublet:"Sublet", lease_transfer:"Lease transfer", studio:"Studio", whole_property:"Whole property", homestay:"Homestay" };
+/** Photo rights pipeline. A photo may be displayed only when its basis is
+ *  rights-cleared AND moderation approved it. Public-source observation
+ *  photos (Flatmates/REA/Domain/Gumtree/Facebook) have no such basis and
+ *  are rejected here, never scraped, copied or hotlinked. */
+export type PhotoRightsBasis =
+  | "direct_poster_upload" | "consented_relay_attestation"
+  | "partner_feed_licence" | "manual_admin_rights_record"
+  | "explicit_public_licence" | "licensed_stock_illustrative";
+export type PhotoModerationStatus = "pending" | "approved" | "rejected";
+export interface ListingPhoto {
+  id?: string;
+  /** Storage key or https URL of the rights-cleared copy. Never a hotlink
+   *  to a source listing's photo. */
+  storageKey: string;
+  alt: string;
+  rightsBasis: PhotoRightsBasis;
+  /** Licence name/URL, partner feed id, or rights-record reference. Required
+   *  for partner/manual/public-licence bases. */
+  licenceRef?: string;
+  /** Poster/relay attestation that they hold the right to supply the photo. */
+  attested?: boolean;
+  moderationStatus: PhotoModerationStatus;
+  /** SHA-256 hex of image bytes, for dedupe across listings. */
+  photoHash?: string;
+  sortOrder: number;
+  isCover?: boolean;
+  credit?: string;
+}
 
 export interface ListingInput {
   title: string; suburb: string; campusSlug?: string;
@@ -26,6 +54,15 @@ export interface ListingInput {
   consentStatus: ConsentStatus; rightsStatus: RightsStatus;
   sourceUrl?: string; lastConfirmedAt: string;
   rightToListDeclared?: boolean; photoNames?: string[];
+  /** Rights-cleared photos only (see ListingPhoto). Observations carry none. */
+  photos?: ListingPhoto[];
+  /** Address exactly as publicly listed by the source/poster, if any.
+   *  Never inferred from photos, maps or neighbouring listings. */
+  listedAddress?: string;
+  addressPrecision?: "exact" | "street" | "suburb";
+  latitude?: number; longitude?: number;
+  /** e.g. "g-naf", "osm", "manual", "partner_feed". */
+  geocodeSource?: string;
 }
 export interface ListingRecord extends ListingInput {
   id: string; status: ListingStatus; createdAt: string; expiresAt: string;
@@ -135,6 +172,8 @@ export function validateListing(l: ListingInput): string[] {
   // Contact details are banned from every public text field, not just description.
   const publicText = [l.title, l.suburb, l.description, l.sourceUrl, ...(l.photoNames ?? [])].filter(Boolean).join(" ");
   if (containsContactDetails(publicText)) errors.push("contact_details_not_allowed_use_relay");
+  errors.push(...validatePhotos(l.photos ?? []));
+  errors.push(...validateAddressPin(l));
   return errors;
 }
 function norm(s: string): string { return s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -498,4 +537,121 @@ export function wantedDemand(wanted: WantedPost[], c: WantedDemandCriteria, now 
     label: count === 0
       ? "No published room-wanted posts match this place yet. Demand shown here is aggregate only, in $50 budget bands."
       : `${count} published room-wanted post${count === 1 ? "" : "s"} match this campus, type and dates at this $50 budget band (aggregate only, no identities).` };
+}
+
+// ---------------------------------------------------------------------------
+// Photo importer: rights-cleared supply only.
+// ---------------------------------------------------------------------------
+const PHOTO_BASES: PhotoRightsBasis[] = ["direct_poster_upload",
+  "consented_relay_attestation", "partner_feed_licence",
+  "manual_admin_rights_record", "explicit_public_licence",
+  "licensed_stock_illustrative"];
+/** Hosts whose listing photos must never be copied or hotlinked. A photo
+ *  URL on one of these hosts is rejected whatever basis is claimed; the
+ *  rights-cleared copy must live in Roost/partner storage. */
+const BLOCKED_PHOTO_HOSTS = ["flatmates.com.au", "realestate.com.au",
+  "domain.com.au", "gumtree.com.au", "facebook.com", "fbcdn.net",
+  "instagram.com", "cdninstagram.com"];
+export function photoHostBlocked(storageKey: string): boolean {
+  try {
+    const host = new URL(storageKey).hostname.toLowerCase();
+    return BLOCKED_PHOTO_HOSTS.some(h => host === h || host.endsWith(`.${h}`));
+  } catch { return false; } // bare storage key, not a URL
+}
+export function validatePhoto(p: ListingPhoto): string[] {
+  const e: string[] = [];
+  if (!p.storageKey?.trim()) e.push("photo_storage_key_required");
+  else if (/^https?:\/\//i.test(p.storageKey) && !/^https:\/\//i.test(p.storageKey))
+    e.push("photo_url_must_be_https");
+  else if (photoHostBlocked(p.storageKey)) e.push("photo_source_host_not_rights_cleared");
+  if (!p.alt?.trim() || p.alt.trim().length < 8) e.push("photo_alt_text_required");
+  if ((p.alt?.length ?? 0) > 200) e.push("photo_alt_text_too_long");
+  if (!PHOTO_BASES.includes(p.rightsBasis)) e.push("photo_rights_basis_invalid");
+  if ((p.rightsBasis === "direct_poster_upload" ||
+       p.rightsBasis === "consented_relay_attestation") && !p.attested)
+    e.push("photo_rights_attestation_required");
+  if ((p.rightsBasis === "partner_feed_licence" ||
+       p.rightsBasis === "manual_admin_rights_record" ||
+       p.rightsBasis === "explicit_public_licence") && !p.licenceRef?.trim())
+    e.push("photo_licence_reference_required");
+  if (!["pending", "approved", "rejected"].includes(p.moderationStatus))
+    e.push("photo_moderation_status_invalid");
+  if (p.photoHash !== undefined && !/^[a-f0-9]{64}$/i.test(p.photoHash))
+    e.push("photo_hash_must_be_sha256_hex");
+  if (!Number.isInteger(p.sortOrder) || p.sortOrder < 0) e.push("photo_sort_order_invalid");
+  if (containsContactDetails([p.alt, p.credit].filter(Boolean).join(" ")))
+    e.push("photo_contact_details_not_allowed");
+  return e;
+}
+export function validatePhotos(photos: ListingPhoto[]): string[] {
+  const e = photos.flatMap(validatePhoto);
+  if (photos.length > 20) e.push("too_many_photos_max_20");
+  if (photos.filter(p => p.isCover).length > 1) e.push("photo_cover_must_be_unique");
+  const hashes = photos.map(p => p.photoHash?.toLowerCase()).filter(Boolean);
+  if (new Set(hashes).size !== hashes.length) e.push("photo_duplicate_hash_in_listing");
+  return [...new Set(e)];
+}
+/** Display gate: approved + valid rights record. Pending/rejected or
+ *  unlicensed photos never render; card falls back to labelled suburb art. */
+export function canDisplayPhoto(p: ListingPhoto): boolean {
+  return p.moderationStatus === "approved" && validatePhoto(p).length === 0;
+}
+/** Gallery order: cover first, then sortOrder, stable. Approved only. */
+export function orderedPhotos(photos: ListingPhoto[] = []): ListingPhoto[] {
+  return photos.filter(canDisplayPhoto)
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => Number(b.p.isCover ?? false) - Number(a.p.isCover ?? false)
+      || a.p.sortOrder - b.p.sortOrder || a.i - b.i)
+    .map(x => x.p);
+}
+/** Normalise an import batch: assign order, first valid photo is cover when
+ *  none marked, drop exact-hash duplicates (reported, not silently kept). */
+export function normalisePhotoImport(photos: ListingPhoto[]):
+  { photos: ListingPhoto[]; duplicates: ListingPhoto[]; errors: string[] } {
+  const seen = new Set<string>(); const kept: ListingPhoto[] = []; const duplicates: ListingPhoto[] = [];
+  for (const p of photos) {
+    const h = p.photoHash?.toLowerCase();
+    if (h && seen.has(h)) { duplicates.push(p); continue; }
+    if (h) seen.add(h);
+    kept.push({ ...p, sortOrder: kept.length });
+  }
+  if (kept.length && !kept.some(p => p.isCover)) kept[0] = { ...kept[0]!, isCover: true };
+  return { photos: kept, duplicates, errors: validatePhotos(kept) };
+}
+
+/** Map-pin privacy: exact pin only with a publicly listed exact address
+ *  plus coordinates from lawful open data / manual / partner feed. Street
+ *  precision needs a listed street; suburb is the default. Coordinates
+ *  without a listed address are rejected so an exact home can never be
+ *  inferred and pinned. */
+export function validateAddressPin(l: Pick<ListingInput,
+  "listedAddress"|"addressPrecision"|"latitude"|"longitude"|"geocodeSource">): string[] {
+  const e: string[] = [];
+  const precision = l.addressPrecision ?? "suburb";
+  if (!["exact","street","suburb"].includes(precision)) e.push("address_precision_invalid");
+  const hasCoords = l.latitude !== undefined || l.longitude !== undefined;
+  if (hasCoords && (l.latitude === undefined || l.longitude === undefined ||
+      !(l.latitude >= -90 && l.latitude <= 90) || !(l.longitude >= -180 && l.longitude <= 180)))
+    e.push("address_coordinates_invalid");
+  if (precision === "exact") {
+    if (!l.listedAddress?.trim() || !/^\d/.test(l.listedAddress.trim()))
+      e.push("exact_pin_requires_listed_street_address");
+    if (!hasCoords) e.push("exact_pin_requires_coordinates");
+    if (!l.geocodeSource?.trim()) e.push("exact_pin_requires_geocode_source");
+  }
+  if (precision === "street" && !l.listedAddress?.trim())
+    e.push("street_pin_requires_listed_street");
+  if (precision === "suburb" && hasCoords)
+    e.push("suburb_precision_must_not_carry_coordinates");
+  if ((l.listedAddress?.length ?? 0) > 160) e.push("listed_address_too_long");
+  if (l.listedAddress && containsContactDetails(l.listedAddress))
+    e.push("listed_address_contact_details_not_allowed");
+  return e;
+}
+export function pinPrecision(l: Pick<ListingInput,
+  "listedAddress"|"addressPrecision"|"latitude"|"longitude">): "exact"|"street"|"suburb" {
+  if (l.addressPrecision === "exact" && l.listedAddress && l.latitude !== undefined)
+    return "exact";
+  if (l.addressPrecision === "street" && l.listedAddress) return "street";
+  return "suburb";
 }

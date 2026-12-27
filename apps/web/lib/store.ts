@@ -9,7 +9,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   assertCanPublish, expiresAtFor, findDuplicate, isExpired, rateLimitAllows,
   reconfirmTokenUsable, riskFlags, scrubContactDetails, searchListings,
-  validateEnquiry, validateListing, validateWanted, wantedDemand, wantedMatches,
+  orderedPhotos, validateEnquiry, validateListing, validateWanted, wantedDemand, wantedMatches,
   type WantedDemand, type WantedDemandCriteria,
   type ListingInput, type ListingRecord, type SearchFilters, type WantedPost,
 } from "@roost/core";
@@ -73,8 +73,15 @@ function stripSourceFields<T extends ListingInput>(input: T): T {
   delete clean.observationNotes;
   return clean as T;
 }
+/** Imported photos always enter photo moderation pending, whatever the
+ *  client claims; approval happens with listing moderation. */
+function forcePhotosPending<T extends ListingInput>(input: T): T {
+  if (!input.photos?.length) return input;
+  return { ...input, photos: input.photos.map((p, i) =>
+    ({ ...p, moderationStatus: "pending" as const, sortOrder: p.sortOrder ?? i })) };
+}
 export function submitListing(rawInput: ListingInput, posterContact: string, rateKey = "anon"): SubmitResult {
-  const input = stripSourceFields(rawInput);
+  const input = forcePhotosPending(stripSourceFields(rawInput));
   const db = repo.load();
   if (!checkRate(db, `submit:${rateKey}`)) { repo.save(db); return { ok: false, errors: ["rate_limited_try_later"] }; }
   const errors = validateListing(input);
@@ -104,7 +111,7 @@ export function submitListing(rawInput: ListingInput, posterContact: string, rat
 
 /** Consented relay / private capture. Always private_capture; publish is impossible here. */
 export function saveCapture(rawInput: ListingInput, attestedOwnText: boolean, rateKey = "anon"): SubmitResult {
-  const input = stripSourceFields(rawInput);
+  const input = forcePhotosPending(stripSourceFields(rawInput));
   if (!attestedOwnText) return { ok: false, errors: ["rights_attestation_required"] };
   const db = repo.load();
   if (!checkRate(db, `capture:${rateKey}`)) { repo.save(db); return { ok: false, errors: ["rate_limited_try_later"] }; }
@@ -151,11 +158,15 @@ export function moderate(listingId: string, action: ModerationAction, actor = "m
     try { assertCanPublish(l.rightsStatus); } catch (e) { return { ok: false, errors: [(e as Error).message] }; }
     const errors = validateListing(l);
     if (errors.length) return { ok: false, errors };
+    if (l.photos?.length) l.photos = l.photos.map(p =>
+      ({ ...p, moderationStatus: "approved" as const }));
     l.status = "published"; l.reportCount = 0; l.lastConfirmedAt = new Date().toISOString();
     l.expiresAt = expiresAtFor(l.type, l.lastConfirmedAt);
   } else if (action === "reject" || action === "request_changes") {
     if (l.status !== "pending_moderation" && l.status !== "changes_requested")
       return { ok: false, errors: ["not_in_moderation_queue"] };
+    if (action === "reject" && l.photos?.length) l.photos = l.photos.map(p =>
+      ({ ...p, moderationStatus: "rejected" as const }));
     l.status = action === "reject" ? "rejected" : "changes_requested";
   } else if (action === "remove") l.status = "removed";
   else return { ok: false, errors: ["action_invalid"] };
@@ -194,11 +205,17 @@ export function moderateWanted(
 
 export function moderationQueue(): {
   pending: ListingRecord[]; wantedPending: WantedPost[];
+  photoQueue: { listingId: string; title: string; suburb: string;
+    photos: NonNullable<ListingRecord["photos"]> }[];
   audit: AuditEntry[]; reports: Report[];
 } {
   const db = repo.load();
   return {
     pending: db.listings.filter(l => l.status === "pending_moderation" || l.status === "changes_requested"),
+    photoQueue: db.listings
+      .filter(l => l.photos?.some(p => p.moderationStatus === "pending"))
+      .map(l => ({ listingId: l.id, title: l.title, suburb: l.suburb,
+        photos: (l.photos ?? []).filter(p => p.moderationStatus === "pending") })),
     wantedPending: db.wanted.filter(w => w.status === "pending_moderation" || w.status === "changes_requested"),
     audit: [...db.audit].reverse().slice(0, 100),
     reports: db.reports,
@@ -226,6 +243,9 @@ export function publicSearch(filters: SearchFilters, illustrative: ListingRecord
     observationKind: l.observationKind, ptMinutes: l.ptMinutes, ptMode: l.ptMode,
     distanceKm: l.distanceKm, ptBasis: l.ptBasis,
     ptWalkMinutes: l.ptWalkMinutes, ptWaitMinutes: l.ptWaitMinutes, ptRideMinutes: l.ptRideMinutes,
+    photos: orderedPhotos(l.photos ?? []),
+    listedAddress: l.listedAddress, addressPrecision: l.addressPrecision,
+    latitude: l.latitude, longitude: l.longitude, geocodeSource: l.geocodeSource,
   } as ListingRecord));
 }
 

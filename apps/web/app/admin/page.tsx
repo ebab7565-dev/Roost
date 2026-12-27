@@ -7,7 +7,10 @@ export default function AdminPage() {
   if (process.env.NESTEGG_PRODUCTION_MODE === "1" || process.env.NESTEGG_STAGING !== "1")
     return <section className="results"><h1>Not available</h1></section>;
   const obs = observations as { title: string; suburb: string; rentPerWeek: number;
-    campusSlugs?: string[]; sourceName: string; sourceUrl: string; checkedAt: string; confidence: string }[];
+    campusSlugs?: string[]; sourceName: string; sourceUrl: string; checkedAt: string; confidence: string;
+    listedAddress?: string; addressPrecision?: string }[];
+  const exactPins = obs.filter(o => o.addressPrecision === "exact" && o.listedAddress).length;
+  const streetPins = obs.filter(o => o.addressPrecision === "street" && o.listedAddress).length;
   const CAMPUSES: [string, string][] = [["monash-clayton","Monash Clayton"],["monash-caulfield","Monash Caulfield"],
     ["unimelb-parkville","UniMelb Parkville"],["rmit-city","RMIT City"],["deakin-burwood","Deakin Burwood"],
     ["latrobe-bundoora","La Trobe Bundoora"],["swinburne-hawthorn","Swinburne Hawthorn"]];
@@ -31,6 +34,15 @@ export default function AdminPage() {
           <tr key={c.slug}><td>{c.name}</td><td>{c.count}</td><td>${c.medianRent}</td></tr>))}
         </tbody></table></div>
       <p className="muted small">A place can serve two campuses, so campus counts sum to more than {obs.length}.</p>
+      <h2>Photos and map pins</h2>
+      <p className="muted">Listing photos are never scraped, copied or hotlinked from Flatmates, REA, Domain,
+        Gumtree or Facebook. Cards show licensed suburb photography labelled illustrative until rights-cleared
+        photos arrive via direct poster upload, consented relay attestation, partner feed licence, or manual
+        admin import with a rights record. Imported photos wait in the photo moderation queue on the Moderate
+        page; only approved photos render, cover first. See docs/photo-importer.md.</p>
+      <p className="muted">Address audit (publicly listed, research-filled 2026-12-27): {exactPins} exact-address pins, {streetPins} street pins,{" "}
+        {obs.length - exactPins - streetPins} suburb-approximate pins. Exact pins require the address as
+        publicly listed plus coordinates and a geocode source; exact addresses are never inferred.</p>
       {obs.map((o, i) => (
         <article key={i} className="previewBox">
           <h3>{o.title}</h3>

@@ -1,4 +1,4 @@
-import { containsContactDetails, validateListing, type ListingInput } from "@roost/core";
+import { containsContactDetails, normalisePhotoImport, validateAddressPin, validateListing, type ListingInput, type ListingPhoto } from "@roost/core";
 export function parseDirectForm(input: ListingInput): { ok: boolean; errors: string[]; listing?: ListingInput } {
   const errors = validateListing(input);
   return errors.length ? { ok:false, errors } : { ok:true, errors:[], listing:input };
@@ -65,6 +65,12 @@ export interface Observation {
   householdCount?: number | null; ageRange?: string | null; genderSplit?: string | null;
   furnished?: boolean | null; ensuite?: boolean | null;
   campusSlugs?: string[]; minStay?: string | null; leaseMonths?: number | null;
+  /** Only when the source publicly lists it. Audit 2026-12-27: 0 of 138
+   *  observations carry an exact street address; street names only. */
+  listedAddress?: string | null;
+  addressPrecision?: "exact" | "street" | "suburb" | null;
+  latitude?: number | null; longitude?: number | null;
+  geocodeSource?: string | null;
   sourceName: string; sourceUrl: string; checkedAt: string;
   confidence: "high" | "medium" | "low"; summary: string; notes?: string;
 }
@@ -124,6 +130,11 @@ export function parseObservationsJson(text: string): Observation[] {
     typeof (o as Observation).sourceUrl === "string" &&
     /^https:\/\//.test((o as Observation).sourceUrl) &&
     Number((o as Observation).rentPerWeek) > 0 &&
+    validateAddressPin({ listedAddress: (o as Observation).listedAddress ?? undefined,
+      addressPrecision: (o as Observation).addressPrecision ?? undefined,
+      latitude: (o as Observation).latitude ?? undefined,
+      longitude: (o as Observation).longitude ?? undefined,
+      geocodeSource: (o as Observation).geocodeSource ?? undefined }).length === 0 &&
     !containsContactDetails(JSON.stringify(o)));
 }
 export function parseObservationsCsv(text: string): Observation[] {
@@ -134,4 +145,26 @@ export function parseObservationsCsv(text: string): Observation[] {
     confidence: (["high","medium","low"].includes(r.confidence ?? "") ? r.confidence : "medium") as Observation["confidence"],
     summary: r.summary ?? "",
   })).filter(o => /^https:\/\//.test(o.sourceUrl) && o.rentPerWeek > 0);
+}
+
+/**
+ * Photo importer — rights-cleared supply only, four entry points:
+ * direct poster upload, consented relay attestation, partner feed licence,
+ * manual admin import with a rights record (plus explicit public licence).
+ * There is deliberately no source-listing photo importer: Flatmates/REA/
+ * Domain/Gumtree/Facebook photos are never scraped, copied or hotlinked,
+ * and validatePhoto rejects those hosts whatever basis is claimed.
+ * Imported photos enter moderation as "pending"; only approved photos
+ * render. Storage bytes/hosting are a pre-launch account decision — this
+ * pipeline carries storage keys, hashes, alt text, order and cover.
+ */
+export interface PhotoImportResult {
+  ok: boolean; errors: string[]; photos: ListingPhoto[];
+  duplicatesDropped: number; queue: "photo_moderation";
+}
+export function importPhotos(batch: ListingPhoto[]): PhotoImportResult {
+  const forced = batch.map(p => ({ ...p, moderationStatus: "pending" as const }));
+  const { photos, duplicates, errors } = normalisePhotoImport(forced);
+  return { ok: errors.length === 0, errors, photos,
+    duplicatesDropped: duplicates.length, queue: "photo_moderation" };
 }

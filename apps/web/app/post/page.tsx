@@ -7,14 +7,28 @@ export default function PostPage() {
     rentPerWeek:250, billsIncluded:false, estimatedBillsPerWeek:30, bond:1000, availableFrom:"", leaseWeeks:26,
     bedrooms:4, bathrooms:2, householdCount:"", ageRange:"", genderSplit:"", furnished:false, ensuite:false,
     consentStatus:"not_required", description:"", rightToListDeclared:false, posterContact:"" });
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<{ name: string; hash: string }[]>([]);
+  const [photoAttested, setPhotoAttested] = useState(false);
+  const pickPhotos = async (files: FileList | null) => {
+    const picked = [...(files ?? [])].filter(f => f.type.startsWith("image/") && f.size <= 8_000_000).slice(0, 20);
+    const hashed = await Promise.all(picked.map(async f => {
+      const digest = await crypto.subtle.digest("SHA-256", await f.arrayBuffer());
+      return { name: f.name, hash: [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("") };
+    }));
+    setPhotos(hashed);
+  };
   const [preview, setPreview] = useState(false); const [result, setResult] = useState("");
   const [attempted, setAttempted] = useState(false); const [submitting, setSubmitting] = useState(false);
   const [demand, setDemand] = useState<{ count: number; medianBudget: number | null; label: string } | null>(null);
   const set = (k: string, val: unknown) => setV(p => ({ ...p, [k]: val }));
   const listing = { ...v, householdCount: v.householdCount === "" ? undefined : Number(v.householdCount),
     ageRange: v.ageRange || undefined, genderSplit: (v.genderSplit || undefined) as never,
-    rightsStatus: "rights_holder_supplied" as const, lastConfirmedAt: new Date().toISOString(), photoNames: photos };
+    rightsStatus: "rights_holder_supplied" as const, lastConfirmedAt: new Date().toISOString(),
+    photoNames: photos.map(p => p.name),
+    photos: photos.map((p, i) => ({ storageKey: `pending-upload/${p.hash}/${p.name}`,
+      alt: `Photo ${i + 1} of the ${v.type.replaceAll("_", " ")} in ${v.suburb}, supplied by the poster`,
+      rightsBasis: "direct_poster_upload" as const, attested: photoAttested,
+      moderationStatus: "pending" as const, photoHash: p.hash, sortOrder: i, isCover: i === 0 })) };
   const errors = validateListing(listing as never);
   // Wanted-match preview: aggregate demand only, refreshed as the form changes.
   useEffect(() => {
@@ -46,7 +60,7 @@ export default function PostPage() {
     <section className="results postPage">
       <h1>Post a listing</h1>
       <p className="muted">Free. No payments through Roost, ever. Contact is relay-only — no public email or phone.
-        Every listing is held for moderation first. Phase 1 dev: stored locally, photos are placeholders (names only, no image bytes stored).</p>
+        Every listing and photo is held for moderation first. Dev: photo hashes and rights records are stored, image bytes await approved storage.</p>
       <form className="formGrid postCard" onSubmit={e => e.preventDefault()}>
         <label>Title<input value={v.title} onChange={e=>set("title",e.target.value)} placeholder="Sunny room near Clayton station" /></label>
         <label>Type<select value={v.type} onChange={e=>set("type",e.target.value)}>
@@ -72,10 +86,14 @@ export default function PostPage() {
         <label>Sublet/transfer consent<select value={v.consentStatus} onChange={e=>set("consentStatus",e.target.value)}>
           <option value="not_required">Not required</option><option value="granted">Granted</option>
           <option value="requested">Requested</option><option value="not_asked">Not asked yet</option><option value="unsure">Unsure</option></select></label>
-        <label>Photos (interface only — no real photos stored in dev)
-          <input type="file" accept="image/*" multiple onChange={e=>setPhotos([...(e.target.files ?? [])]
-            .filter(f => f.type.startsWith("image/") && f.size <= 8_000_000).map(f => f.name))} />
-          <span className="muted">{photos.length ? photos.join(", ") : "Placeholder shown on card until storage is approved."}</span></label>
+        <label>Your photos (first is the cover; held for photo moderation)
+          <input type="file" accept="image/*" multiple onChange={e => void pickPhotos(e.target.files)} />
+          <span className="muted">{photos.length
+            ? photos.map((p, i) => `${i === 0 ? "Cover: " : ""}${p.name}`).join(", ")
+            : "No photos yet — card shows labelled suburb photography instead."}</span></label>
+        <label className="check"><input type="checkbox" checked={photoAttested}
+          onChange={e=>setPhotoAttested(e.target.checked)} />
+          I took these photos or hold the right to supply them to Roost.</label>
         <label>Description (no email/phone — relay only)<textarea rows={4} value={v.description} onChange={e=>set("description",e.target.value)} /></label>
         <label>Your email for relay + reconfirm (never public)<input type="email" value={v.posterContact} onChange={e=>set("posterContact",e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={v.rightToListDeclared} onChange={e=>set("rightToListDeclared",e.target.checked)} />

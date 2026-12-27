@@ -34,6 +34,10 @@ interface ObservationJson {
   ageRange?: string | null; genderSplit?: string | null;
   furnished?: boolean | null; ensuite?: boolean | null;
   campusSlugs?: string[];
+  listedAddress?: string | null;
+  addressPrecision?: "exact" | "street" | "suburb" | null;
+  latitude?: number | null; longitude?: number | null;
+  geocodeSource?: string | null;
   sourceName: string; sourceUrl: string; checkedAt: string;
   confidence: "high" | "medium" | "low"; summary: string; notes?: string;
 }
@@ -64,6 +68,10 @@ function observationToRecord(o: ObservationJson, campusSlug: string): ListingRec
       ? o.genderSplit : undefined,
     furnished: o.furnished ?? undefined, ensuite: o.ensuite ?? undefined,
     description: o.summary, consentStatus: "not_asked" as const,
+    listedAddress: o.listedAddress ?? undefined,
+    addressPrecision: o.addressPrecision ?? "suburb",
+    latitude: o.latitude ?? undefined, longitude: o.longitude ?? undefined,
+    geocodeSource: o.geocodeSource ?? undefined,
     rightsStatus: "private_capture" as const, rightToListDeclared: false,
     sourceUrl: o.sourceUrl, sourceName: o.sourceName, sourceCheckedAt: o.checkedAt,
     observationNotes: o.notes, confidence: o.confidence, observationKind: "public_source" as const,

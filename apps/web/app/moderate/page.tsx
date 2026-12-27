@@ -1,7 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { TYPE_LABELS, trueWeeklyCost, type ListingRecord, type WantedPost } from "@roost/core";
-interface Queue { pending: ListingRecord[]; wantedPending: WantedPost[]; audit: { id:string; at:string; actor:string; event:string; listingId?:string; targetType?:string; targetId?:string; detail?:string }[]; reports: { id:string; targetType?:string; targetId?:string; listingId?:string; reason:string; at:string }[]; }
+interface Queue { pending: ListingRecord[]; wantedPending: WantedPost[];
+  photoQueue?: { listingId: string; title: string; suburb: string;
+    photos: { storageKey: string; alt: string; rightsBasis: string; licenceRef?: string;
+      attested?: boolean; photoHash?: string; sortOrder: number; isCover?: boolean }[] }[]; audit: { id:string; at:string; actor:string; event:string; listingId?:string; targetType?:string; targetId?:string; detail?:string }[]; reports: { id:string; targetType?:string; targetId?:string; listingId?:string; reason:string; at:string }[]; }
 const EMPTY_QUEUE: Queue = { pending: [], wantedPending: [], audit: [], reports: [] };
 export default function ModeratePage() {
   const [q, setQ] = useState<Queue>(EMPTY_QUEUE);
@@ -33,6 +36,18 @@ export default function ModeratePage() {
           </div>
         </article>
       ))}
+      <h2>Photo moderation queue ({(q.photoQueue ?? []).reduce((n, x) => n + x.photos.length, 0)})</h2>
+      {(q.photoQueue ?? []).length === 0 && <p className="muted">No photos awaiting moderation.
+        Only rights-cleared photos enter here: direct upload, consented relay, partner licence, or manual rights record.</p>}
+      {(q.photoQueue ?? []).map(x => (
+        <article key={x.listingId} className="previewBox">
+          <h3>{x.title} · {x.suburb}</h3>
+          {x.photos.map((p, i) => <p key={i} className="muted">
+            {p.isCover ? "Cover · " : ""}#{p.sortOrder + 1} {p.alt} · basis {p.rightsBasis.replaceAll("_", " ")}
+            {p.licenceRef ? ` · licence ${p.licenceRef}` : ""}{p.attested ? " · attested" : ""}
+            {p.photoHash ? ` · sha256 ${p.photoHash.slice(0, 12)}…` : ""} · {p.storageKey}</p>)}
+          <p className="muted small">Approving the listing above approves its photos; rejecting rejects them.</p>
+        </article>))}
       <h2>Room-wanted posts ({q.wantedPending.length})</h2>
       {q.wantedPending.length === 0 && <p className="muted">Wanted queue is empty.</p>}
       {q.wantedPending.map(w => (

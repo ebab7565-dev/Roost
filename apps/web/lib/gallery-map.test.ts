@@ -18,11 +18,23 @@ describe("gallery and map", () => {
     expect(url).toContain("marker=-37.923%2C145.12");
     expect(url).not.toMatch(/key|token/i);
   });
-  it("expanded card has arrows, counter, dots, keyboard, swipe and map", () => {
+  it("gallery lives in the main picture area, once, with map", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
     for (const s of ["Previous photo", "Next photo", "galleryCount", "galleryDots",
       "ArrowLeft", "ArrowRight", "onTouchStart", "Show map", "approximate centre",
-      "OpenStreetMap contributors", "Illustrative suburb photography"])
+      "OpenStreetMap contributors", "photo illustrative", "galleryMain",
+      "orderedPhotos", "pinPrecision", "exact address as listed"])
       expect(card).toContain(s);
+    // One gallery only: main picture area, no duplicate below.
+    expect(card.match(/galleryMain/g)).toHaveLength(1);
+    expect(card).not.toContain('className="gallery"');
+  });
+});
+
+describe("address pin audit", () => {
+  it("no observation claims an exact pin without a listed address", () => {
+    for (const o of observations as { listedAddress?: string; addressPrecision?: string }[]) {
+      if (o.addressPrecision === "exact") expect(o.listedAddress).toMatch(/^\d/);
+    }
   });
 });
