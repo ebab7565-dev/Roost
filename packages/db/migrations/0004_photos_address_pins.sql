@@ -1,9 +1,8 @@
 -- Roost photo importer + address pins. No hosted database is provisioned
 -- by this repo; apply only to an Eb-approved Postgres (Sydney) with backups,
 -- after RLS policy tests.
--- Photos: rights-cleared supply only (direct upload, consented relay,
+-- Photos: rights record required (direct upload, consented relay,
 -- partner licence, manual rights record, explicit public licence).
--- Source-listing photos are never scraped/copied/hotlinked.
 alter table photos add column if not exists alt_text text;
 alter table photos add column if not exists licence_ref text;
 alter table photos add column if not exists attested boolean not null default false;
