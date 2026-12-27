@@ -295,3 +295,9 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 
 .secondaryDetails{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .secondaryDetails summary{cursor:pointer;font-weight:700;color:var(--green)}
+
+.gallerySourceLink{position:absolute;inset:0;display:block;cursor:pointer}
+.gallerySourceLink:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.gallerySourceAffordance{position:absolute;right:8px;bottom:8px;z-index:2;background:var(--blue,#1d4ed8);
+  color:#fff;font-size:12px;font-weight:700;padding:5px 10px}
+.galleryMain .galleryArrow,.galleryMain .galleryDots{z-index:3}

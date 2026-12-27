@@ -23,7 +23,8 @@ describe("gallery and map", () => {
     for (const s of ["Previous photo", "Next photo", "galleryCount", "galleryDots",
       "ArrowLeft", "ArrowRight", "onTouchStart", "Show map", "approximate centre",
       "OpenStreetMap contributors", "photo illustrative", "galleryMain",
-      "orderedPhotos", "pinPrecision", "exact address as listed"])
+      "orderedPhotos", "pinPrecision", "exact address as listed",
+      "Photos on source", "gallerySourceLink", "open original listing"])
       expect(card).toContain(s);
     // One gallery only: main picture area, no duplicate below.
     expect(card.match(/galleryMain/g)).toHaveLength(1);
