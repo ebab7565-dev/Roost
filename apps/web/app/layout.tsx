@@ -13,8 +13,21 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://roost-ebab7565-5934.vercel.app"),
   title: "Roost — A place to land, with people who fit",
   description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
+  openGraph: {
+    title: "Roost — A place to land, with people who fit",
+    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 138 Melbourne rooms checked 27 Dec.",
+    type: "website",
+    locale: "en_AU",
+    siteName: "Roost",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Roost — A place to land, with people who fit",
+    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
+  },
   // Staging (and anything that is not production mode) stays out of indexes.
   ...(process.env.NESTEGG_PRODUCTION_MODE === "1"
     ? {}
