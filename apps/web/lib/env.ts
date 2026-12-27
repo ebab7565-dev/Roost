@@ -16,7 +16,8 @@ export const OPTIONAL_ENV = [
   "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY",
   "EMAIL_PROVIDER_API_KEY", "EMAIL_INBOUND_WEBHOOK_SECRET",
   "PTV_API_KEY", "SENTRY_DSN", "NEXT_PUBLIC_SITE_URL",
-  "NESTEGG_PRODUCTION_MODE", "NESTEGG_STAGING", "NESTEGG_ALLOW_DEV_MODERATION", "NESTEGG_REPOSITORY",
+  "NESTEGG_PRODUCTION_MODE", "NESTEGG_STAGING", "NESTEGG_PUBLIC_DEMO",
+  "NESTEGG_ALLOW_DEV_MODERATION", "NESTEGG_REPOSITORY",
   "NESTEGG_DEV_STORE",
 ] as const;
 
@@ -36,6 +37,20 @@ export function isStagingMode(env: EnvMap = process.env): boolean {
   return env.NESTEGG_STAGING === "1";
 }
 
+/**
+ * Public demo is a read-only, non-commercial demonstration. It may show the
+ * labelled research catalogue, but it is not production: no payments,
+ * enquiries, submissions, accounts, persistent store or indexation.
+ */
+export function isPublicDemoMode(env: EnvMap = process.env): boolean {
+  return env.NESTEGG_PUBLIC_DEMO === "1";
+}
+
+/** Modes allowed to display the labelled public-source research catalogue. */
+export function isResearchCatalogueMode(env: EnvMap = process.env): boolean {
+  return isStagingMode(env) || isPublicDemoMode(env);
+}
+
 export interface EnvValidation { ok: boolean; missing: string[]; warnings: string[]; }
 
 export function validateEnv(env: EnvMap = process.env): EnvValidation {
@@ -43,15 +58,17 @@ export function validateEnv(env: EnvMap = process.env): EnvValidation {
   const warnings: string[] = [];
   if (isStagingMode(env) && isProductionMode(env))
     missing.push("NESTEGG_STAGING and NESTEGG_PRODUCTION_MODE cannot both be 1");
-  if (isStagingMode(env) && env.NESTEGG_ALLOW_DEV_MODERATION === "1")
-    warnings.push("NESTEGG_ALLOW_DEV_MODERATION is set but ignored in staging mode");
+  if (isPublicDemoMode(env) && isProductionMode(env))
+    missing.push("NESTEGG_PUBLIC_DEMO and NESTEGG_PRODUCTION_MODE cannot both be 1");
+  if (isResearchCatalogueMode(env) && env.NESTEGG_ALLOW_DEV_MODERATION === "1")
+    warnings.push("NESTEGG_ALLOW_DEV_MODERATION is set but ignored in staging/public demo mode");
   if (isProductionMode(env)) {
     for (const name of REQUIRED_PRODUCTION_ENV)
       if (!env[name]?.trim()) missing.push(name);
     if (env.NESTEGG_ALLOW_DEV_MODERATION === "1")
       warnings.push("NESTEGG_ALLOW_DEV_MODERATION is set but ignored in production mode");
   }
-  if (!isStagingMode(env) && env.NESTEGG_REPOSITORY === "postgres" && !env.DATABASE_URL?.trim())
+  if (!isResearchCatalogueMode(env) && env.NESTEGG_REPOSITORY === "postgres" && !env.DATABASE_URL?.trim())
     missing.push("DATABASE_URL");
   if (env.NESTEGG_REPOSITORY && !["dev-json", "memory", "postgres"].includes(env.NESTEGG_REPOSITORY))
     warnings.push(`NESTEGG_REPOSITORY=${env.NESTEGG_REPOSITORY} is not a known adapter (dev-json|memory|postgres)`);

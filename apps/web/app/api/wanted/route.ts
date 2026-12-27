@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { listWanted, postWanted, wantedDemandPreview } from "../../../lib/store";
+import { isPublicDemoMode } from "../../../lib/env";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
@@ -18,6 +19,8 @@ export async function GET(req: Request) {
   return NextResponse.json({ wanted: listWanted(p.get("campus") ?? undefined) });
 }
 export async function POST(req: Request) {
+  if (isPublicDemoMode()) return NextResponse.json(
+    { ok: false, errors: ["public_demo_read_only_submissions_disabled"] }, { status: 403 });
   const b = await req.json().catch(() => null);
   if (!b) return NextResponse.json({ ok:false, errors:["body_required"] }, { status:400 });
   const r = postWanted(b, req.headers.get("x-forwarded-for") ?? "anon");

@@ -7,7 +7,7 @@
  * Until then moderation/rights-confirmation stay dev-gated
  * (NESTEGG_ALLOW_DEV_MODERATION=1, local only, always off in production mode).
  */
-import { isProductionMode, isStagingMode, type EnvMap } from "./env";
+import { isProductionMode, isResearchCatalogueMode, type EnvMap } from "./env";
 
 export type Role = "student" | "poster" | "operator" | "moderator" | "admin";
 export const ROLES: Role[] = ["student", "poster", "operator", "moderator", "admin"];
@@ -56,13 +56,13 @@ export function canModerate(session: Session | null | undefined): boolean {
 /**
  * The one gate privileged dev routes use. Access is granted by a real
  * moderator/admin session, OR — local development only — the explicit dev
- * flag. Production and staging modes kill the dev flag unconditionally.
+ * flag. Production, staging and public demo modes kill the dev flag unconditionally.
  */
 export function moderationAccess(
   env: EnvMap = process.env, session?: Session | null,
 ): { allowed: boolean; via: "session" | "dev_flag" | "none" } {
   if (canModerate(session)) return { allowed: true, via: "session" };
-  if (!isProductionMode(env) && !isStagingMode(env) && env.NESTEGG_ALLOW_DEV_MODERATION === "1")
+  if (!isProductionMode(env) && !isResearchCatalogueMode(env) && env.NESTEGG_ALLOW_DEV_MODERATION === "1")
     return { allowed: true, via: "dev_flag" };
   return { allowed: false, via: "none" };
 }

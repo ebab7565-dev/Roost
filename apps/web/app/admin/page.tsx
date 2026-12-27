@@ -2,9 +2,10 @@ import observations from "../observations.json";
 import refreshLog from "../refresh-log.json";
 export const dynamic = "force-dynamic";
 /** Staging catalogue admin: sources, checked dates, confidence, refresh log.
- *  Hidden in production mode; staging itself is SSO-private/noindex. */
+ *  Hidden in production and public demo modes; private staging only. */
 export default function AdminPage() {
-  if (process.env.NESTEGG_PRODUCTION_MODE === "1" || process.env.NESTEGG_STAGING !== "1")
+  if (process.env.NESTEGG_PRODUCTION_MODE === "1" || process.env.NESTEGG_PUBLIC_DEMO === "1" ||
+      process.env.NESTEGG_STAGING !== "1")
     return <section className="results"><h1>Not available</h1></section>;
   const obs = observations as { title: string; suburb: string; rentPerWeek: number;
     campusSlugs?: string[]; sourceName: string; sourceUrl: string; checkedAt: string; confidence: string;

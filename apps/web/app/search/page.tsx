@@ -18,6 +18,7 @@ function SearchInner() {
   const [results, setResults] = useState<ListingRecord[]>([]);
   const [priceSample, setPriceSample] = useState<PriceSampleItem[]>([]);
   const [loaded, setLoaded] = useState(false); const [error, setError] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
+  const [publicDemo, setPublicDemo] = useState(false);
   useEffect(() => {
     const p = new URLSearchParams({ campus });
     if (f.q) p.set("q", f.q);
@@ -30,7 +31,7 @@ function SearchInner() {
     if (f.illustrative) p.set("illustrative", "1");
     const ctrl = new AbortController();
     fetch(`/api/listings?${p}`, { signal: ctrl.signal }).then(r => r.json())
-      .then(d => { setError(false); setPriceSample(d.priceSample ?? []);
+      .then(d => { setError(false); setPublicDemo(Boolean(d.publicDemo)); setPriceSample(d.priceSample ?? []);
         setResults((d.listings ?? []).filter((l: ListingRecord) =>
         (l.ptMinutes ?? 45) <= Number(f.maxPt))); setLoaded(true); })
       .catch(e => { if (e?.name !== "AbortError") { setError(true); setLoaded(true); } });
@@ -90,7 +91,7 @@ function SearchInner() {
       <div className="resultsMain">
         <div className="resultsHead">
           <p className="resultsCount">{results.length} place{results.length === 1 ? "" : "s"} near {anchor.name}
-            <span className="muted"> · {realCount} real-source, checked dates on cards{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
+            <span className="muted"> · {realCount} {publicDemo ? "research observations" : "real-source"}, checked dates on cards{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
             <option value="cost">True weekly cost, low first</option>
@@ -102,8 +103,8 @@ function SearchInner() {
             <button key={k} type="button" onClick={() => clearChip(k)}>{label} ×</button>))}
             <button type="button" className="linkBtn" onClick={() => setF(DEFAULTS)}>Clear all</button>
           </div>)}
-        {results.length>2 && <section className="promotedSection" aria-label="Promoted listings"><h2>Promoted</h2><p className="muted small">Paid placement prototype — flat $9.99 for 7 days, no payment taken yet. Promoted is labelled, fenced from organic ranking, and never bypasses your filters or quality checks.</p><div className="grid"><ListingCard listing={results[0]!} sample={priceSample} campusSlug={campus} moveIn={f.moveIn||undefined} moveOut={f.moveOut||undefined} /></div></section>}
-        <h2 className="organicHead">All rooms</h2><div className="grid">{results.slice(results.length>2?1:0).map(l => (
+        {!publicDemo && results.length>2 && <section className="promotedSection" aria-label="Promoted listings"><h2>Promoted</h2><p className="muted small">Paid placement prototype — flat $9.99 for 7 days, no payment taken yet. Promoted is labelled, fenced from organic ranking, and never bypasses your filters or quality checks.</p><div className="grid"><ListingCard listing={results[0]!} sample={priceSample} campusSlug={campus} moveIn={f.moveIn||undefined} moveOut={f.moveOut||undefined} /></div></section>}
+        <h2 className="organicHead">All rooms</h2><div className="grid">{results.slice(!publicDemo && results.length>2?1:0).map(l => (
           <ListingCard key={l.id} listing={l} sample={priceSample} campusSlug={campus}
             moveIn={f.moveIn || undefined} moveOut={f.moveOut || undefined} />))}</div>
         {error && <p className="warn" role="alert">Could not load places. Check your connection and try again.</p>}

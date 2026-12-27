@@ -1,7 +1,9 @@
 /** Multi-campus staging catalogue: counts, PT specificity, production gate. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CAMPUS_SLUGS, median } from "@roost/core";
-import { GET as getListings } from "../app/api/listings/route";
+import { GET as getListings, POST as postListing } from "../app/api/listings/route";
+import { POST as postWantedApi } from "../app/api/wanted/route";
+import { POST as postEnquiry } from "../app/api/enquiries/route";
 import { GET as getWanted } from "../app/api/wanted/route";
 import { observationCatalogue, stagingObservations, stagingObservationsForCampus } from "../app/data";
 import { MemoryRepository, postWanted, moderateWanted, setRepository } from "./store";
@@ -11,7 +13,8 @@ const EXPECTED: Record<string, number> = {
   "rmit-city": 20, "deakin-burwood": 22, "latrobe-bundoora": 20, "swinburne-hawthorn": 18,
 };
 beforeEach(() => { setRepository(new MemoryRepository()); delete process.env.NESTEGG_PRODUCTION_MODE; });
-afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PRODUCTION_MODE; });
+afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PUBLIC_DEMO;
+  delete process.env.NESTEGG_PRODUCTION_MODE; });
 
 describe("all-campuses staging catalogue", () => {
   it("138 unique places, 173 campus views, counts per campus", () => {
@@ -80,6 +83,24 @@ describe("API campus search + gates", () => {
     expect(body.listings.length).toBeLessThan(53);
     if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
       expect(body.priceSample).toHaveLength(53);
+  });
+  it("public demo shows labelled research catalogue and blocks writes", async () => {
+    process.env.NESTEGG_PUBLIC_DEMO = "1";
+    const res = await getListings(req("/api/listings?campus=monash-clayton&max=3000&illustrative=1"));
+    const body = await res.json() as { publicDemo: boolean; researchObservationsIncluded: boolean;
+      illustrativeIncluded: boolean; realSourceCount: number;
+      listings: { sourceUrl?: string; sourceCheckedAt?: string; illustrative: boolean }[] };
+    expect(body.publicDemo).toBe(true);
+    expect(body.researchObservationsIncluded).toBe(true);
+    expect(body.illustrativeIncluded).toBe(false);
+    expect(body.listings.every(l => !l.illustrative && l.sourceUrl && l.sourceCheckedAt)).toBe(true);
+    if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
+      expect(body.realSourceCount).toBe(EXPECTED["monash-clayton"]);
+    const post = (path: string) => new Request(`http://localhost${path}`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    expect((await postListing(post("/api/listings"))).status).toBe(403);
+    expect((await postWantedApi(post("/api/wanted"))).status).toBe(403);
+    expect((await postEnquiry(post("/api/enquiries"))).status).toBe(403);
   });
   it("without staging flag, observations stay hidden", async () => {
     const res = await getListings(req("/api/listings?campus=monash-clayton&max=3000"));

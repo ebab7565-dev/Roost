@@ -21,9 +21,9 @@ export const seedListings: ListingRecord[] = [
 /**
  * Real-source staging catalogue: factual observations from individual public
  * pages (source link + checked date + confidence on every card), original
- * Roost summaries, licensed suburb photography. Private staging only —
- * API excludes these in production mode. Proper rights/partner methodology
- * is a pre-public-launch requirement (docs/listings-refresh.md).
+ * Roost summaries, licensed suburb photography. Private staging and the
+ * labelled read-only public demo only — API excludes these in production
+ * mode. Proper rights/partner methodology is a commercial-launch gate.
  */
 interface ObservationJson {
   title: string; suburb: string; type: string; rentPerWeek: number;
