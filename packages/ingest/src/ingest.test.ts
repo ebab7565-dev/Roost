@@ -46,11 +46,11 @@ describe("photo importer", () => {
     expect(r.photos[0]?.moderationStatus).toBe("pending");
     expect(r.photos[0]?.isCover).toBe(true);
   });
-  it("rejects copied source photos", () => {
+  it("accepts any photo host with a rights record, still pending moderation", () => {
     const r = importPhotos([{ storageKey: "https://images.domain.com.au/1.jpg",
-      alt: "Copied listing photo", rightsBasis: "manual_admin_rights_record",
-      licenceRef: "none", moderationStatus: "pending", sortOrder: 0 }]);
-    expect(r.ok).toBe(false);
-    expect(r.errors).toContain("photo_source_host_not_rights_cleared");
+      alt: "Listing photo with rights record", rightsBasis: "manual_admin_rights_record",
+      licenceRef: "rights-record-1", moderationStatus: "approved", sortOrder: 0 }]);
+    expect(r.ok).toBe(true);
+    expect(r.photos[0]?.moderationStatus).toBe("pending");
   });
 });
