@@ -43,6 +43,12 @@ const CARD_CROPS: RoostPhoto[] = [
 export function photoFor(seed: number): RoostPhoto {
   return CARD_CROPS[Math.abs(seed) % CARD_CROPS.length] ?? HERO_PHOTO;
 }
+/** Gallery: every licensed crop, rotated so each card starts differently.
+ * All frames are illustrative suburb photography, never the property. */
+export function galleryFor(seed: number): RoostPhoto[] {
+  const start = Math.abs(seed) % CARD_CROPS.length;
+  return CARD_CROPS.map((_, i) => CARD_CROPS[(start + i) % CARD_CROPS.length]!);
+}
 
 export default function ListingPhoto({ seed, suburb }: { seed: number; suburb: string }) {
   const photo = photoFor(seed);

@@ -34,8 +34,9 @@ export default function AdminPage() {
       {obs.map((o, i) => (
         <article key={i} className="previewBox">
           <h3>{o.title}</h3>
-          <p>{o.suburb} · {(o.campusSlugs ?? ["monash-clayton"]).join(", ")} · ${o.rentPerWeek}/week · {o.sourceName} · checked {o.checkedAt.slice(0,10)} ·
-            {" "}{o.confidence} confidence · <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">source</a></p>
+          <p>{o.suburb} · {(o.campusSlugs ?? ["monash-clayton"]).join(", ")} · ${o.rentPerWeek}/week ·{" "}
+            <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">{o.sourceName} ↗</a> · checked {o.checkedAt.slice(0,10)} ·
+            {" "}{o.confidence} confidence · <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">{o.sourceUrl} ↗</a></p>
         </article>
       ))}
       <h2>Refresh log</h2>

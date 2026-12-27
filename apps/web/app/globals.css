@@ -38,9 +38,9 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
   justify-content:flex-start;background:var(--green-dark);overflow:hidden}
 .heroPhoto{object-fit:cover}
 .heroPanel{position:relative;z-index:1;width:min(920px,calc(100% - 48px));
-  margin:max(24px,calc(50svh - 252px)) auto 64px;background:var(--paper);border-top:4px solid var(--amber);
+  margin:max(24px,calc(50svh - 272px)) auto 64px;background:var(--paper);border-top:4px solid var(--amber);
   padding:26px 28px 22px}
-.heroPanel h1{margin:0;font-size:clamp(38px,5.4vw,62px);line-height:1.02;
+.heroPanel h1{margin:0;font-size:clamp(40px,5.8vw,68px);line-height:1.02;
   letter-spacing:-.025em;font-weight:700}
 .heroPanel>p{margin:8px 0 0;font-size:16px;color:var(--muted)}
 .searchBar{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr auto;gap:0;
@@ -231,7 +231,7 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0;font-size:14px}
   .banner nav::-webkit-scrollbar{display:none}
   .banner nav a{padding:12px 4px;font-size:13px}
   .hero{min-height:calc(100svh - 104px)}
-  .heroPanel{width:calc(100% - 32px);margin:max(20px,calc(50svh - 377px)) auto 60px;padding:20px 18px 16px}
+  .heroPanel{width:calc(100% - 32px);margin:max(20px,calc(50svh - 397px)) auto 60px;padding:20px 18px 16px}
   .searchBar{grid-template-columns:1fr 1fr}
   .searchBar label:nth-child(2){border-right:0}
   .searchBar label{border-bottom:1px solid var(--line)}
@@ -271,3 +271,24 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0;font-size:14px}
   padding:14px 16px;margin:0}
 
 .promotedSection{border:1px solid var(--amber,#c47b12);padding:14px;margin:14px 0;background:rgba(196,123,18,.06)}.promotedSection h2,.organicHead{font-size:18px;margin:0 0 6px}.organicHead{margin-top:18px}
+
+.sourceLink{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.sourceUrl{color:var(--green);font-weight:600;word-break:break-all;text-decoration:underline;text-underline-offset:2px}
+.photoLabel .sourceLink{color:inherit}
+a.viewSource{display:block;text-align:center;text-decoration:none}
+
+.gallery{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--paper);margin-bottom:14px;outline-offset:2px}
+.galleryPhoto{object-fit:cover}
+.galleryArrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border:0;
+  background:rgba(74,17,22,.82);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.galleryArrow.prev{left:0}.galleryArrow.next{right:0}
+.galleryArrow:hover{background:var(--amber)}
+.galleryCount{position:absolute;top:8px;right:8px;z-index:2;background:rgba(74,17,22,.82);color:#fff;
+  font-family:var(--font-plex-mono),monospace;font-size:12px;padding:3px 8px}
+.galleryDots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:6px}
+.galleryDots .dot{width:26px;height:5px;border:0;padding:0;background:rgba(255,255,255,.55);cursor:pointer}
+.galleryDots .dot.active{background:var(--amber)}
+.gallery .photoLabel{position:absolute;left:8px;bottom:8px;z-index:2}
+.mapBox{margin-bottom:14px}
+.mapFrame{width:100%;height:320px;border:1px solid var(--line-strong);margin-top:10px}
+@media(max-width:900px){.mapFrame{height:260px}.galleryArrow{width:40px;height:40px}}

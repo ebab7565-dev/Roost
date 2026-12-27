@@ -9,7 +9,7 @@ export default function Home() {
       <Image className="heroPhoto" src={HERO_PHOTO.src} alt={HERO_PHOTO.alt}
         fill priority unoptimized sizes="100vw" style={{ objectPosition: HERO_PHOTO.position }} />
       <div className="heroPanel">
-        <h1>Find a room and the right household<span className="amber">.</span></h1>
+        <h1>A place to land, with people who fit<span className="amber">.</span></h1>
         <p>Rooms, sharehouses, spare rooms, sublets and lease transfers near campus, work or hospital.</p>
         <SearchBar />
       </div>
