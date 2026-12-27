@@ -171,7 +171,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                 onClick={() => setPhotoIdx(i)} />))}</span>
           </>}
           {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
-          {listing.observationKind === "public_source" && !approved.length && <span className="photoLabel">Neighbourhood photo — illustrative, not the property</span>}
+          {listing.observationKind === "public_source" && !approved.length && <>
+            <span className="suburbOverlay" aria-hidden="true"><small>Neighbourhood</small>{listing.suburb}</span>
+            <span className="photoLabel">Neighbourhood photo — illustrative, not the property</span></>}
           {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
         </div>); })()}
       {listing.sourceUrl && (
