@@ -292,3 +292,6 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .mapBox{margin-bottom:14px}
 .mapFrame{width:100%;height:320px;border:1px solid var(--line-strong);margin-top:10px}
 @media(max-width:900px){.mapFrame{height:260px}.galleryArrow{width:40px;height:40px}}
+
+.secondaryDetails{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.secondaryDetails summary{cursor:pointer;font-weight:700;color:var(--green)}

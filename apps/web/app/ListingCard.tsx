@@ -1,7 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, freshness,
-  freshnessScoreFor, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
+import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
   COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
 import Image from "next/image";
 import ListingPhoto, { galleryFor, photoFor } from "./ListingPhoto";
@@ -98,7 +97,6 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
   const cost = stayCost(listing, stayWeeks);
   const campus = campusSlug ?? listing.campusSlug ?? "monash-clayton";
   const context = sample ? priceContext(listing, sample, campus) : null;
-  const fresh = freshness(listing);
   const fit = moveIn ? dateFit(listing, moveIn, moveOut || undefined) : null;
   const money = (n: number) => `$${Math.round(n).toLocaleString("en-AU")}`;
   const range = (lo: number, hi: number) => lo === hi ? money(lo) : `${money(lo)}–${money(hi)}`;
@@ -218,7 +216,6 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                       {" "}· Map data © OpenStreetMap contributors</p>
                   </>); })()}
               </div>)}
-            <p>{listing.description ?? "No description provided."}</p>
             {(listing.householdCount !== undefined || listing.ageRange || listing.genderSplit) && (
               <div className="household">
                 {listing.householdCount !== undefined && (
@@ -230,58 +227,31 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
             )}
             <dl className="specList">
               <div><dt>Bond</dt><dd>{listing.bond === undefined ? "Not stated"
-                : listing.bond === 0 ? "$0 (no bond per source)" : `$${listing.bond}`}</dd></div>
-              <div><dt>Stay</dt><dd>{availableLabel} · {stayLabel}</dd></div>
-              <div><dt>Distance</dt><dd>{listing.distanceKm ?? "—"} km to campus</dd></div>
-              <div><dt>PT estimate</dt><dd>{listing.ptMinutes ?? "—"} min
-                {listing.ptWalkMinutes !== undefined && <> (walk {listing.ptWalkMinutes} + wait {listing.ptWaitMinutes} + ride {listing.ptRideMinutes})</>}
-                {" "}· {listing.ptBasis === "estimate_rough_distance"
-                  ? "rough estimate from suburb-to-campus distance, not live PTV data"
-                  : "fixture timetable estimate, not live PTV data"}</dd></div>
-              <div><dt>Consent</dt><dd>Sublet/transfer: {listing.consentStatus.replaceAll("_", " ")}</dd></div>
-              <div><dt>Freshness</dt><dd>{freshnessScoreFor(listing)}/100 · checked {listing.lastConfirmedAt.slice(0, 10)}</dd></div>
-              <div><dt>Source</dt><dd>{listing.illustrative ? "Illustrative seed" : listing.observationKind === "public_source" && listing.sourceUrl
-                ? <>{sourceLink} · checked {(listing.sourceCheckedAt ?? "").slice(0,10)} · {listing.confidence} confidence · staging observation, verify on source before relying<br />
-                    <a className="sourceUrl" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.sourceUrl} ↗</a></>
-                : "Direct listing on Roost"}</dd></div>
-              {listing.observationNotes && (
-                <div><dt>Source caveats</dt><dd>{listing.observationNotes}</dd></div>)}
+                : listing.bond === 0 ? "$0" : `$${listing.bond}`}</dd></div>
+              <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null
+                ? `${money(cost.upfrontLow)} + bond` : money(cost.upfrontHigh)}</dd></div>
+              {listing.sourceUrl && <div><dt>Source</dt><dd>{sourceLink}<br />
+                <a className="sourceUrl" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></dd></div>}
             </dl>
-            <section className="featureBox" aria-label="Stay cost">
-              <h4>What a stay costs</h4>
+            {missing.length > 0 && <p className="muted small">Not stated: {missing.map(m => m.label.toLowerCase()).join(", ")}.</p>}
+            <details className="secondaryDetails">
+              <summary>Stay cost, price context and enquiry</summary>
               <div className="stayPicker" role="group" aria-label="Stay length in weeks">
                 {STAY_WEEK_OPTIONS.map(w => (
                   <button key={w} type="button" aria-pressed={stayWeeks === w}
                     className={stayWeeks === w ? "stayBtn active" : "stayBtn"}
                     onClick={() => setStayWeeks(w)}>{w} weeks</button>))}
               </div>
-              <dl className="specList">
-                <div><dt>{stayWeeks}-week total</dt><dd>{range(cost.totalLow, cost.totalHigh)}</dd></div>
-                <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null
-                  ? `${money(cost.upfrontLow)} + bond (not stated)` : money(cost.upfrontHigh)}</dd></div>
-              </dl>
-              <p className="muted small">{cost.notes.join(" ")}</p>
-            </section>
-            {context && (
-              <section className="featureBox" aria-label="Price context and freshness">
-                <h4>Price context</h4>
-                <p>{context.label}</p>
-                <p className="muted small">Freshness: {fresh.label}</p>
-              </section>)}
-            <section className="featureBox" aria-label="What is missing">
-              <h4>What&rsquo;s missing</h4>
-              {missing.length === 0
-                ? <p>Nothing obvious — this listing states bills, bond, dates and household.</p>
-                : <ul className="missingList">{missing.map(m => <li key={m.key}>{m.label} — not stated</li>)}</ul>}
+              <p>{stayWeeks}-week total {range(cost.totalLow, cost.totalHigh)}.</p>
+              {context && <p className="muted small">{context.label}</p>}
               <label className="enquiryLabel">Ask the poster
-                <textarea readOnly rows={Math.min(10, 4 + missing.length)} value={enquiryText(listing)}
+                <textarea readOnly rows={Math.min(8, 4 + missing.length)} value={enquiryText(listing)}
                   aria-label="Copyable enquiry text" /></label>
               <button type="button" className="compareBtn" onClick={copyEnquiry}>Copy enquiry</button>
               {copied && <p role="status" className="muted small">{copied}</p>}
-            </section>
-            <p className="photoCredit">Photo: <a href={photoFor(seed).filePage} target="_blank"
-              rel="noopener noreferrer">{photoFor(seed).credit}</a>. Illustrative suburb
-              photography — not this property.</p>
+              <p className="photoCredit">Photo: <a href={photoFor(seed).filePage} target="_blank"
+                rel="noopener noreferrer">{photoFor(seed).credit}</a>.</p>
+            </details>
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
               Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}
             {!listing.illustrative && listing.observationKind !== "public_source" && (
