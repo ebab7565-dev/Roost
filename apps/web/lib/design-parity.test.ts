@@ -22,7 +22,7 @@ describe("POC design parity contracts", () => {
   });
   it("home is the locked Photo variant: real photo, headline, four fields, refine, post link", () => {
     const home = read("page.tsx"); const bar = read("SearchBar.tsx");
-    expect(home).toContain("Find a room and the right household");
+    expect(home).toContain("A place to land, with people who fit");
     expect(home).toContain("HERO_PHOTO");
     expect(home).toContain("Have a room to fill? Post a listing");
     for (const label of ["Near", "Suburb or stop", "Listing type", "Max per week", "Refine", "Move in by"])

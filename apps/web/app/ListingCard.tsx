@@ -1,9 +1,10 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, freshness,
-  freshnessScoreFor, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
+import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
   COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
-import ListingPhoto, { photoFor } from "./ListingPhoto";
+import Image from "next/image";
+import ListingPhoto, { galleryFor, photoFor } from "./ListingPhoto";
+import { ANCHOR_CENTRES, SUBURB_CENTRES, osmEmbedUrl, osmLinkUrl } from "./geo";
 
 // localStorage-backed id lists (shortlist/compare), shared across every card
 // and page via useSyncExternalStore + a same-tab change event. Per-device
@@ -90,12 +91,12 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
   const [sourceNote, setSourceNote] = useState(""); const [compareNote, setCompareNote] = useState("");
   const [msg, setMsg] = useState(""); const [reply, setReply] = useState(""); const [note, setNote] = useState("");
   const [stayWeeks, setStayWeeks] = useState<number>(26);
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState(""); const [photoIdx, setPhotoIdx] = useState(0);
+  const [mapOpen, setMapOpen] = useState(false); const [touchX, setTouchX] = useState<number | null>(null);
   const missing = missingFields(listing);
   const cost = stayCost(listing, stayWeeks);
   const campus = campusSlug ?? listing.campusSlug ?? "monash-clayton";
   const context = sample ? priceContext(listing, sample, campus) : null;
-  const fresh = freshness(listing);
   const fit = moveIn ? dateFit(listing, moveIn, moveOut || undefined) : null;
   const money = (n: number) => `$${Math.round(n).toLocaleString("en-AU")}`;
   const range = (lo: number, hi: number) => lo === hi ? money(lo) : `${money(lo)}–${money(hi)}`;
@@ -121,12 +122,12 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
     const d = await r.json().catch(() => ({}));
     setNote(r.ok ? (d.note ?? "Sent via Roost relay (dev: stored locally, no email sent).") : `Could not send: ${(d.errors ?? []).join(", ")}`);
   };
-  const viewSource = () => {
-    if (listing.sourceUrl) { window.open(listing.sourceUrl, "_blank", "noopener"); return; }
-    setSourceNote(listing.illustrative
-      ? "Illustrative listing — in the live product this opens the original post. Nothing here is available to rent."
-      : "Direct listing — there is no external post. Message the poster through the Roost relay above.");
-  };
+  const sourceDomain = listing.sourceUrl
+    ? (() => { try { return new URL(listing.sourceUrl).hostname.replace(/^www\./, ""); } catch { return listing.sourceUrl; } })()
+    : "";
+  const sourceLink = listing.sourceUrl ? (
+    <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">
+      {listing.sourceName ?? sourceDomain} ↗</a>) : null;
   return (
     <article className={open ? "card lifted" : "card"}
       onClick={e => {
@@ -138,7 +139,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
       <div className="photo">
         <ListingPhoto seed={seed} suburb={listing.suburb} />
         {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
-        {listing.observationKind === "public_source" && <span className="photoLabel">Real source · {listing.sourceName} · photo illustrative</span>}
+        {listing.observationKind === "public_source" && <span className="photoLabel">Real source · {sourceLink} · photo illustrative</span>}
       </div>
       <div className="cardBody">
         <button type="button" className="cardToggle" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -157,6 +158,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           {listing.genderSplit === "F" ? " · Women only (per source)"
             : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
         <p className="cardMeta">{accuracyLabel(listing)}</p>
+        {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
         {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
           {fit.label} — {fit.reason}</p>}
         {listing.riskFlags.length > 0 && (
@@ -179,7 +181,41 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {compareNote && <p className="cardWarn" role="status">{compareNote}</p>}
         {open && (
           <div className="expanded">
-            <p>{listing.description ?? "No description provided."}</p>
+            {(() => { const gallery = galleryFor(seed); const photo = gallery[photoIdx % gallery.length]!;
+              const step = (d: number) => setPhotoIdx(i => (i + d + gallery.length) % gallery.length);
+              return (
+              <div className="gallery" tabIndex={0} role="group" aria-label="Photo gallery, illustrative suburb photography"
+                onKeyDown={e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }}
+                onTouchStart={e => setTouchX(e.touches[0]?.clientX ?? null)}
+                onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
+                  if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 40) step(x < touchX ? 1 : -1);
+                  setTouchX(null); }}>
+                <Image className="galleryPhoto" src={photo.src} alt={`${photo.alt} (illustrative suburb photography, not this ${listing.suburb} property)`}
+                  fill unoptimized sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: photo.position }} />
+                <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
+                <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
+                <span className="galleryCount">{(photoIdx % gallery.length) + 1} / {gallery.length}</span>
+                <span className="galleryDots">{gallery.map((_, i) => (
+                  <button key={i} type="button" aria-label={`Photo ${i + 1}`}
+                    className={i === photoIdx % gallery.length ? "dot active" : "dot"}
+                    onClick={() => setPhotoIdx(i)} />))}</span>
+                <span className="photoLabel">Illustrative suburb photography — not this property</span>
+              </div>); })()}
+            {SUBURB_CENTRES[listing.suburb] && (
+              <div className="mapBox">
+                <button type="button" className="compareBtn" aria-expanded={mapOpen}
+                  onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Hide map" : `Show map — ${listing.suburb} (approximate)`}</button>
+                {mapOpen && (() => { const [lat, lon] = SUBURB_CENTRES[listing.suburb]!;
+                  const anchor = ANCHOR_CENTRES[campus];
+                  return (<>
+                    <iframe className="mapFrame" title={`Map of ${listing.suburb}, approximate suburb centre`}
+                      src={osmEmbedUrl(lat, lon)} loading="lazy" />
+                    <p className="muted small">Pin is the approximate centre of {listing.suburb}, not the exact address.
+                      {anchor && <> Anchor is {listing.distanceKm ?? "—"} km away, about {listing.ptMinutes ?? "—"} min by PT (estimate).</>}
+                      {" "}<a href={osmLinkUrl(lat, lon)} target="_blank" rel="noopener noreferrer">Open larger map ↗</a>
+                      {" "}· Map data © OpenStreetMap contributors</p>
+                  </>); })()}
+              </div>)}
             {(listing.householdCount !== undefined || listing.ageRange || listing.genderSplit) && (
               <div className="household">
                 {listing.householdCount !== undefined && (
@@ -191,57 +227,31 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
             )}
             <dl className="specList">
               <div><dt>Bond</dt><dd>{listing.bond === undefined ? "Not stated"
-                : listing.bond === 0 ? "$0 (no bond per source)" : `$${listing.bond}`}</dd></div>
-              <div><dt>Stay</dt><dd>{availableLabel} · {stayLabel}</dd></div>
-              <div><dt>Distance</dt><dd>{listing.distanceKm ?? "—"} km to campus</dd></div>
-              <div><dt>PT estimate</dt><dd>{listing.ptMinutes ?? "—"} min
-                {listing.ptWalkMinutes !== undefined && <> (walk {listing.ptWalkMinutes} + wait {listing.ptWaitMinutes} + ride {listing.ptRideMinutes})</>}
-                {" "}· {listing.ptBasis === "estimate_rough_distance"
-                  ? "rough estimate from suburb-to-campus distance, not live PTV data"
-                  : "fixture timetable estimate, not live PTV data"}</dd></div>
-              <div><dt>Consent</dt><dd>Sublet/transfer: {listing.consentStatus.replaceAll("_", " ")}</dd></div>
-              <div><dt>Freshness</dt><dd>{freshnessScoreFor(listing)}/100 · checked {listing.lastConfirmedAt.slice(0, 10)}</dd></div>
-              <div><dt>Source</dt><dd>{listing.illustrative ? "Illustrative seed" : listing.observationKind === "public_source"
-                ? `${listing.sourceName} · checked ${(listing.sourceCheckedAt ?? "").slice(0,10)} · ${listing.confidence} confidence · staging observation, verify on source before relying`
-                : "Direct listing on Roost"}</dd></div>
-              {listing.observationNotes && (
-                <div><dt>Source caveats</dt><dd>{listing.observationNotes}</dd></div>)}
+                : listing.bond === 0 ? "$0" : `$${listing.bond}`}</dd></div>
+              <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null
+                ? `${money(cost.upfrontLow)} + bond` : money(cost.upfrontHigh)}</dd></div>
+              {listing.sourceUrl && <div><dt>Source</dt><dd>{sourceLink}<br />
+                <a className="sourceUrl" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></dd></div>}
             </dl>
-            <section className="featureBox" aria-label="Stay cost">
-              <h4>What a stay costs</h4>
+            {missing.length > 0 && <p className="muted small">Not stated: {missing.map(m => m.label.toLowerCase()).join(", ")}.</p>}
+            <details className="secondaryDetails">
+              <summary>Stay cost, price context and enquiry</summary>
               <div className="stayPicker" role="group" aria-label="Stay length in weeks">
                 {STAY_WEEK_OPTIONS.map(w => (
                   <button key={w} type="button" aria-pressed={stayWeeks === w}
                     className={stayWeeks === w ? "stayBtn active" : "stayBtn"}
                     onClick={() => setStayWeeks(w)}>{w} weeks</button>))}
               </div>
-              <dl className="specList">
-                <div><dt>{stayWeeks}-week total</dt><dd>{range(cost.totalLow, cost.totalHigh)}</dd></div>
-                <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null
-                  ? `${money(cost.upfrontLow)} + bond (not stated)` : money(cost.upfrontHigh)}</dd></div>
-              </dl>
-              <p className="muted small">{cost.notes.join(" ")}</p>
-            </section>
-            {context && (
-              <section className="featureBox" aria-label="Price context and freshness">
-                <h4>Price context</h4>
-                <p>{context.label}</p>
-                <p className="muted small">Freshness: {fresh.label}</p>
-              </section>)}
-            <section className="featureBox" aria-label="What is missing">
-              <h4>What&rsquo;s missing</h4>
-              {missing.length === 0
-                ? <p>Nothing obvious — this listing states bills, bond, dates and household.</p>
-                : <ul className="missingList">{missing.map(m => <li key={m.key}>{m.label} — not stated</li>)}</ul>}
+              <p>{stayWeeks}-week total {range(cost.totalLow, cost.totalHigh)}.</p>
+              {context && <p className="muted small">{context.label}</p>}
               <label className="enquiryLabel">Ask the poster
-                <textarea readOnly rows={Math.min(10, 4 + missing.length)} value={enquiryText(listing)}
+                <textarea readOnly rows={Math.min(8, 4 + missing.length)} value={enquiryText(listing)}
                   aria-label="Copyable enquiry text" /></label>
               <button type="button" className="compareBtn" onClick={copyEnquiry}>Copy enquiry</button>
               {copied && <p role="status" className="muted small">{copied}</p>}
-            </section>
-            <p className="photoCredit">Photo: <a href={photoFor(seed).filePage} target="_blank"
-              rel="noopener noreferrer">{photoFor(seed).credit}</a>. Illustrative suburb
-              photography — not this property.</p>
+              <p className="photoCredit">Photo: <a href={photoFor(seed).filePage} target="_blank"
+                rel="noopener noreferrer">{photoFor(seed).credit}</a>.</p>
+            </details>
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
               Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}
             {!listing.illustrative && listing.observationKind !== "public_source" && (
@@ -259,7 +269,11 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           </div>
         )}
       </div>
-      {open && <button type="button" className="viewSource" onClick={viewSource}>View source</button>}
+      {open && (listing.sourceUrl
+        ? <a className="viewSource" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">View source on {sourceDomain} ↗</a>
+        : <button type="button" className="viewSource" onClick={() => setSourceNote(listing.illustrative
+            ? "Illustrative listing — in the live product this opens the original post. Nothing here is available to rent."
+            : "Direct listing — there is no external post. Message the poster through the Roost relay above.")}>View source</button>)}
     </article>
   );
 }
