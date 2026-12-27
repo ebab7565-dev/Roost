@@ -1,0 +1,33 @@
+{
+  "name": "nestegg",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@10.9.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @nestegg/web",
+    "build": "npm run build -w @nestegg/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "check:migrations": "node scripts/check-migrations.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "22.15.30",
+    "@types/react": "19.1.6",
+    "@types/react-dom": "19.1.6",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "globals": "^17.15.1",
+    "typescript": "5.8.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
