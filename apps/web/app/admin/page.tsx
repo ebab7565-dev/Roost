@@ -40,7 +40,7 @@ export default function AdminPage() {
         Gumtree or Facebook. Cards show licensed suburb photography labelled illustrative until rights-cleared
         photos arrive via direct poster upload, consented relay attestation, partner feed licence, or manual
         admin import with a rights record. Imported photos wait in the photo moderation queue on the Moderate
-        page; only approved photos render, cover first. See docs/photo-importer.md.</p>
+        page; only approved photos render, cover first.</p>
       <p className="muted">Address audit (publicly listed, research-filled 2026-12-27): {exactPins} exact-address pins, {streetPins} street pins,{" "}
         {obs.length - exactPins - streetPins} suburb-approximate pins. Exact pins require the address as
         publicly listed plus coordinates and a geocode source; exact addresses are never inferred.</p>
