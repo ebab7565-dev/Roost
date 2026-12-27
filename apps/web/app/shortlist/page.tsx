@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { ListingRecord } from "@nestegg/core";
+import type { ListingRecord } from "@roost/core";
 import ListingCard, { useStoredIds } from "../ListingCard";
 export default function ShortlistPage() {
   const [all, setAll] = useState<ListingRecord[]>([]);
-  const { ids: shortIds } = useStoredIds("nestegg-shortlist");
-  const compare = useStoredIds("nestegg-compare");
+  const { ids: shortIds } = useStoredIds("roost-shortlist");
+  const compare = useStoredIds("roost-compare");
   useEffect(() => {
     fetch("/api/listings?illustrative=1").then(r => r.json()).then(d => setAll(d.listings ?? []));
   }, []);

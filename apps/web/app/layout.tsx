@@ -13,7 +13,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
-  title: "Nestegg — Find a room and the right household",
+  title: "Roost — Find a room and the right household",
   description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
   // Staging (and anything that is not production mode) stays out of indexes.
   ...(process.env.NESTEGG_PRODUCTION_MODE === "1"
@@ -22,13 +22,15 @@ export const metadata = {
 };
 export function Logo() {
   return (
-    <span className="logo" aria-label="Nestegg home">
-      <svg width="40" height="31" viewBox="0 0 34 26" aria-hidden="true">
-        <circle cx="15" cy="8" r="5" fill="#e8a33d"/><path d="M19 7l6 2-6 2z" fill="#e8a33d"/>
-        <path d="M10 13c3 3 8 3 11 0l-2 5H12z" fill="#e8a33d"/>
-        <rect x="3" y="20" width="28" height="4" fill="#176b4a"/>
+    <span className="logo" aria-label="Roost home">
+      <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
+        <rect x="0" y="0" width="40" height="32" rx="3" fill="#faf1e3"/>
+        <path d="M6 15 20 5l14 10" fill="none" stroke="#7c1d22" strokeWidth="4" strokeLinecap="square"/>
+        <circle cx="24" cy="17" r="3.6" fill="#e86a17"/><path d="M27 16l5 1.6-5 1.8z" fill="#e86a17"/>
+        <path d="M13 26c1.6-5.4 7-7.6 12-5.2L22.4 26z" fill="#e86a17"/>
+        <rect x="9" y="27" width="22" height="2.6" fill="#7c1d22"/>
       </svg>
-      <strong>nestegg.</strong>
+      <strong>roost.</strong>
     </span>
   );
 }
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-AU" className={`${plexSans.variable} ${plexMono.variable}`}><body>
       <header className="banner">
-        <Link href="/" aria-label="Nestegg home"><Logo /></Link>
+        <Link href="/" aria-label="Roost home"><Logo /></Link>
         <nav aria-label="Main">
           <Link href="/search">All places</Link><Link href="/shortlist">Shortlist</Link>
           <Link href="/compare">Compare</Link><Link href="/post">Post a listing</Link>
@@ -59,13 +61,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <footer>
         <Logo /><p>a place to land, with people who fit</p>
         <nav aria-label="Site details">
-          <Link href="/site-details#about">About Nestegg</Link><Link href="/site-details#privacy">Privacy policy</Link>
+          <Link href="/site-details#about">About Roost</Link><Link href="/site-details#privacy">Privacy policy</Link>
           <Link href="/site-details#terms">Terms of use</Link><Link href="/site-details#research">Research</Link>
           <Link href="/wanted">Room wanted</Link><Link href="/capture">Relay a listing</Link>
           <Link href="/moderate">Moderation</Link>
         </nav>
         <p className="muted small">Illustrative seed listings are labelled and off by default. No payments
-          through Nestegg. Nestegg is a working name, not trademark cleared.</p>
+          through Roost. Roost is a working name, not trademark cleared.</p>
         <p className="muted small">Photography is illustrative suburb photography, not the property in any
           listing: {PHOTO_CREDITS.map((p, i) => (
             <span key={p.filePage}>{i > 0 && " · "}

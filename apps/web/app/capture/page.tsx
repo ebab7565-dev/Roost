@@ -27,7 +27,7 @@ export default function CapturePage() {
     <section className="results">
       <h1>Relay a listing you have rights to</h1>
       <p className="muted">Paste your own listing text or a link for your own comparison, or cross-post a place you have the
-        right to list. Nestegg never scrapes Facebook, REA, Domain or Flatmates, and nothing is fetched from your link.
+        right to list. Roost never scrapes Facebook, REA, Domain or Flatmates, and nothing is fetched from your link.
         Captures are private by default and can never auto-publish.</p>
       <label>Your text or link<textarea rows={7} value={text} onChange={e=>setText(e.target.value)}
         placeholder={"Room in Clayton $250/week bills included, furnished…"} /></label>

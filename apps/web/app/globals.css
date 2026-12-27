@@ -1,12 +1,14 @@
-/* Nestegg design language, ported element-for-element from the workshopped
-   Space proof of concept; only the colour scheme changed (tram green,
-   warm paper, amber). Real Melbourne photography, IBM Plex, hairlines,
+/* Roost design language, ported element-for-element from the workshopped
+   Space proof of concept; colour scheme orange + maroon/dark red on warm
+   cream paper (Eb theme, distinct from Perch tram green). --green/--amber
+   variable names retained from the port, values are maroon/orange.
+   Real Melbourne photography, IBM Plex, hairlines,
    square corners, no gradients, no filler. Marketplace blue is used only
    on View source, as in the POC. */
 :root{
-  --ink:#17201b; --muted:#5f6d64; --green:#176b4a; --green-dark:#173f2c;
-  --amber:#e8a33d; --paper:#f7f4ec; --card:#fffdf8; --line:#ddd6c7;
-  --line-strong:#c9bfa8; --blue:#0a64c8; --warn:#b3261e;
+  --ink:#341114; --muted:#75544c; --green:#7c1d22; --green-dark:#4a1116;
+  --amber:#e86a17; --paper:#faf1e3; --card:#fffaf1; --line:#e6d5c3;
+  --line-strong:#cdb096; --blue:#0a64c8; --warn:#b3261e;
 }
 *{box-sizing:border-box}
 body{margin:0;overflow-x:clip;color:var(--ink);background:var(--paper);
@@ -20,14 +22,14 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
 /* Banner: wordmark left, links centre, search/heart icons right.
    Height/logo scaled up ~19% at Eb request (52px -> 62px). */
 .banner{position:sticky;top:0;z-index:20;height:62px;display:flex;align-items:center;
-  gap:16px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line)}
+  gap:16px;padding:0 24px;background:var(--green-dark);color:var(--paper);border-bottom:3px solid var(--amber)}
 .logo{display:inline-flex;gap:10px;align-items:center;font-size:25px;letter-spacing:-.01em}
 .banner nav{display:flex;gap:4px;margin:0 auto;font-size:14px}
-.banner nav a{padding:12px 12px;color:var(--muted);font-weight:500;white-space:nowrap}
-.banner nav a:hover{color:var(--ink)}
+.banner nav a{padding:12px 12px;color:#f3d9c8;font-weight:500;white-space:nowrap}
+.banner nav a:hover{color:#fff}
 .bannerIcons{display:inline-flex;gap:4px;margin-left:auto}
-.bannerIcons a{display:grid;place-items:center;width:48px;height:48px;color:var(--ink)}
-.bannerIcons a:hover{color:var(--green)}
+.bannerIcons a{display:grid;place-items:center;width:48px;height:48px;color:var(--paper)}
+.bannerIcons a:hover{color:var(--amber)}
 
 /* Home: real photo fills the first screen edge to edge; headline panel
    sits so the four-field search bar is centred in the viewport (Eb tweak),
@@ -137,7 +139,7 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
   margin-top:14px;padding-top:12px}
 .heartBtn{width:44px;height:44px;border:0;background:none;color:var(--green);
   cursor:pointer;border-radius:2px;display:grid;place-items:center}
-.heartBtn:hover{background:#eef3e6}
+.heartBtn:hover{background:#f7e3d3}
 .compareBtn{border:1px solid var(--line-strong);background:var(--card);border-radius:2px;
   padding:0 16px;min-height:44px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .compareBtn.active{background:var(--ink);color:var(--paper)}

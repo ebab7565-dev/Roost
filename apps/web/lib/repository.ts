@@ -14,7 +14,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ListingRecord, WantedPost } from "@nestegg/core";
+import type { ListingRecord, WantedPost } from "@roost/core";
 import { assertProductionEnv, isProductionMode, isStagingMode, type EnvMap } from "./env";
 
 export interface AuditEntry {
@@ -43,25 +43,25 @@ export const emptyDb = (): DbShape => ({
 
 /** The adapter contract the store depends on. Async Postgres implementation
  *  will widen this to Promise<DbShape> behind the same method names. */
-export interface NesteggRepository {
+export interface RoostRepository {
   readonly kind: "dev-json" | "memory" | "postgres";
   load(): DbShape;
   save(db: DbShape): void;
 }
 /** Back-compat name used by store.ts/tests. */
-export type Repository = NesteggRepository;
+export type Repository = RoostRepository;
 
-export class MemoryRepository implements NesteggRepository {
+export class MemoryRepository implements RoostRepository {
   readonly kind = "memory" as const;
   private db = emptyDb();
   load(): DbShape { return structuredClone(this.db); }
   save(db: DbShape): void { this.db = structuredClone(db); }
 }
 
-export class JsonFileRepository implements NesteggRepository {
+export class JsonFileRepository implements RoostRepository {
   readonly kind = "dev-json" as const;
   constructor(
-    private path = process.env.NESTEGG_DEV_STORE ?? join(process.cwd(), ".nestegg-dev", "store.json"),
+    private path = process.env.NESTEGG_DEV_STORE ?? join(process.cwd(), ".roost-dev", "store.json"),
   ) {}
   load(): DbShape {
     if (!existsSync(this.path)) return emptyDb();
@@ -78,7 +78,7 @@ export class JsonFileRepository implements NesteggRepository {
 /** Back-compat alias. */
 export const FileRepository = JsonFileRepository;
 
-export class PostgresRepository implements NesteggRepository {
+export class PostgresRepository implements RoostRepository {
   readonly kind = "postgres" as const;
   constructor(private connectionString?: string) {}
   private notConfigured(): never {
@@ -93,7 +93,7 @@ export class PostgresRepository implements NesteggRepository {
   save(_db: DbShape): void { this.notConfigured(); }
 }
 
-export function selectRepository(env: EnvMap = process.env): NesteggRepository {
+export function selectRepository(env: EnvMap = process.env): RoostRepository {
   assertProductionEnv(env); // fail loud in production mode, names only
   const choice = env.NESTEGG_REPOSITORY;
   // Staging preview: memory only, whatever the adapter env says — nothing

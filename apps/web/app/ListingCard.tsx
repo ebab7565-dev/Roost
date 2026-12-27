@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, freshness,
   freshnessScoreFor, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
-  COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@nestegg/core";
+  COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
 import ListingPhoto, { photoFor } from "./ListingPhoto";
 
 // localStorage-backed id lists (shortlist/compare), shared across every card
@@ -24,10 +24,10 @@ export function useStoredIds(key: string) {
   const ids = useSyncExternalStore(
     onChange => {
       const handler = () => onChange();
-      window.addEventListener("nestegg-stored-ids", handler);
+      window.addEventListener("roost-stored-ids", handler);
       window.addEventListener("storage", handler);
       return () => {
-        window.removeEventListener("nestegg-stored-ids", handler);
+        window.removeEventListener("roost-stored-ids", handler);
         window.removeEventListener("storage", handler);
       };
     },
@@ -37,15 +37,15 @@ export function useStoredIds(key: string) {
   const toggle = (id: string, cap = Infinity) => {
     const next = toggleId(readStoredIds(key), id, cap);
     localStorage.setItem(key, JSON.stringify(next));
-    window.dispatchEvent(new Event("nestegg-stored-ids"));
+    window.dispatchEvent(new Event("roost-stored-ids"));
   };
   const setIds = (next: string[]) => {
     localStorage.setItem(key, JSON.stringify(next));
-    window.dispatchEvent(new Event("nestegg-stored-ids"));
+    window.dispatchEvent(new Event("roost-stored-ids"));
   };
   const clear = () => {
     localStorage.setItem(key, "[]");
-    window.dispatchEvent(new Event("nestegg-stored-ids"));
+    window.dispatchEvent(new Event("roost-stored-ids"));
   };
   return { ids, toggle, clear, setIds };
 }
@@ -113,19 +113,19 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
     : listing.minStay ?? "stay not stated";
   const bedLabel = listing.bedrooms === 0 ? "Studio"
     : `${listing.bedrooms ?? "—"} bed`;
-  const short = useStoredIds("nestegg-shortlist"); const compare = useStoredIds("nestegg-compare");
+  const short = useStoredIds("roost-shortlist"); const compare = useStoredIds("roost-compare");
   const trueCost = trueWeeklyCost(listing);
   const seed = [...listing.suburb].reduce((a, c) => a + c.charCodeAt(0), 0);
   const post = async (path: string, body: unknown) => {
     const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    setNote(r.ok ? (d.note ?? "Sent via Nestegg relay (dev: stored locally, no email sent).") : `Could not send: ${(d.errors ?? []).join(", ")}`);
+    setNote(r.ok ? (d.note ?? "Sent via Roost relay (dev: stored locally, no email sent).") : `Could not send: ${(d.errors ?? []).join(", ")}`);
   };
   const viewSource = () => {
     if (listing.sourceUrl) { window.open(listing.sourceUrl, "_blank", "noopener"); return; }
     setSourceNote(listing.illustrative
       ? "Illustrative listing — in the live product this opens the original post. Nothing here is available to rent."
-      : "Direct listing — there is no external post. Message the poster through the Nestegg relay above.");
+      : "Direct listing — there is no external post. Message the poster through the Roost relay above.");
   };
   return (
     <article className={open ? "card lifted" : "card"}
@@ -203,7 +203,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
               <div><dt>Freshness</dt><dd>{freshnessScoreFor(listing)}/100 · checked {listing.lastConfirmedAt.slice(0, 10)}</dd></div>
               <div><dt>Source</dt><dd>{listing.illustrative ? "Illustrative seed" : listing.observationKind === "public_source"
                 ? `${listing.sourceName} · checked ${(listing.sourceCheckedAt ?? "").slice(0,10)} · ${listing.confidence} confidence · staging observation, verify on source before relying`
-                : "Direct listing on Nestegg"}</dd></div>
+                : "Direct listing on Roost"}</dd></div>
               {listing.observationNotes && (
                 <div><dt>Source caveats</dt><dd>{listing.observationNotes}</dd></div>)}
             </dl>
@@ -243,10 +243,10 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
               rel="noopener noreferrer">{photoFor(seed).credit}</a>. Illustrative suburb
               photography — not this property.</p>
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
-              Never pay bond or rent before inspecting and verifying identity and right to rent. Nestegg never takes payments.</p>}
+              Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}
             {!listing.illustrative && listing.observationKind !== "public_source" && (
               <div className="relayBox">
-                <h4>Message via Nestegg relay</h4>
+                <h4>Message via Roost relay</h4>
                 <p className="muted">No public emails or phone numbers. Your reply address is used only for the relay.</p>
                 <label>Your email<input type="email" value={reply} onChange={e => setReply(e.target.value)} /></label>
                 <label>Message<textarea value={msg} onChange={e => setMsg(e.target.value)} rows={3} /></label>

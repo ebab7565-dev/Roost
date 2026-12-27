@@ -8,7 +8,7 @@ Proper sustainable methodology before public launch.
 1. Individual public pages are read one by one (Flatmates, Gumtree,
    portals, providers, university boards). Factual observations only:
    suburb, price, type, availability, bills/bond if shown, source link,
-   checked-at timestamp, confidence. Original Nestegg summaries; licensed
+   checked-at timestamp, confidence. Original Roost summaries; licensed
    suburb photography labelled illustrative. No copied photos or copy,
    no bulk scraping, no private-group bypass.
 2. Capture imports (paste/CSV/JSON) feed the same observation format:
@@ -26,7 +26,7 @@ Proper sustainable methodology before public launch.
    Expiry cliff: rooms/sublets checked 2026-12-27 expire 2027-01-03 and
    the rest 2027-01-10 unless rechecked, so recheck before then.
    Enquiries/payments
-   to real posters do not go through Nestegg yet; View source is the path.
+   to real posters do not go through Roost yet; View source is the path.
 
 ## Honest limits
 - Staging only (SSO-private, noindex). Public-source observations are

@@ -1,4 +1,4 @@
-import { containsContactDetails, validateListing, type ListingInput } from "@nestegg/core";
+import { containsContactDetails, validateListing, type ListingInput } from "@roost/core";
 export function parseDirectForm(input: ListingInput): { ok: boolean; errors: string[]; listing?: ListingInput } {
   const errors = validateListing(input);
   return errors.length ? { ok:false, errors } : { ok:true, errors:[], listing:input };

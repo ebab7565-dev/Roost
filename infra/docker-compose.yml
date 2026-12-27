@@ -2,7 +2,7 @@ services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_DB: nestegg_dev
-      POSTGRES_USER: nestegg
-      POSTGRES_PASSWORD: nestegg_dev_only
+      POSTGRES_DB: roost_dev
+      POSTGRES_USER: roost
+      POSTGRES_PASSWORD: roost_dev_only
     ports: ["5432:5432"]

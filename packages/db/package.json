@@ -1,1 +1,1 @@
-{"name":"@nestegg/db","private":true,"version":"0.1.0","type":"module","exports":{".":"./src/index.ts"}}
+{"name":"@roost/db","private":true,"version":"0.1.0","type":"module","exports":{".":"./src/index.ts"}}

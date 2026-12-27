@@ -63,7 +63,7 @@ export function assertProductionEnv(env: EnvMap = process.env): void {
   const { ok, missing } = validateEnv(env);
   if (!ok)
     throw new Error(
-      `Nestegg production mode is missing required environment variables: ${missing.join(", ")}. ` +
+      `Roost production mode is missing required environment variables: ${missing.join(", ")}. ` +
       "Set them in hosting secrets (see .env.example for names). Refusing to fall back to dev storage.",
     );
 }

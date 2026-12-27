@@ -1,6 +1,6 @@
 /** Multi-campus staging catalogue: counts, PT specificity, production gate. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CAMPUS_SLUGS, median } from "@nestegg/core";
+import { CAMPUS_SLUGS, median } from "@roost/core";
 import { GET as getListings } from "../app/api/listings/route";
 import { GET as getWanted } from "../app/api/wanted/route";
 import { observationCatalogue, stagingObservations, stagingObservationsForCampus } from "../app/data";

@@ -10,7 +10,7 @@
  * Chrome over CDP, zero dependencies) — see docs/runbook.md.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { COMPARE_CAP, toggleId } from "@nestegg/core";
+import { COMPARE_CAP, toggleId } from "@roost/core";
 import { POST as postListing, GET as getListings } from "../app/api/listings/route";
 import { POST as postModeration, GET as getModeration } from "../app/api/moderation/route";
 import { POST as postCapture } from "../app/api/capture/route";

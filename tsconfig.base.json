@@ -7,11 +7,11 @@
     "isolatedModules": true, "noUncheckedIndexedAccess": true,
     "baseUrl": ".",
     "paths": {
-      "@nestegg/core": ["packages/core/src/index.ts"],
-      "@nestegg/db": ["packages/db/src/index.ts"],
-      "@nestegg/ingest": ["packages/ingest/src/index.ts"],
-      "@nestegg/geo": ["packages/geo/src/index.ts"],
-      "@nestegg/email": ["packages/email/src/index.ts"]
+      "@roost/core": ["packages/core/src/index.ts"],
+      "@roost/db": ["packages/db/src/index.ts"],
+      "@roost/ingest": ["packages/ingest/src/index.ts"],
+      "@roost/geo": ["packages/geo/src/index.ts"],
+      "@roost/email": ["packages/email/src/index.ts"]
     }
   }
 }

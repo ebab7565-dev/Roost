@@ -1,4 +1,4 @@
--- Nestegg Phase 1: direct MVP tables + RLS. No hosted database is provisioned by
+-- Roost Phase 1: direct MVP tables + RLS. No hosted database is provisioned by
 -- this repo; apply only to an Eb-approved Postgres (Sydney) with backups.
 -- Invariant: private_capture can never be published (check constraint + RLS).
 alter type listing_status add value if not exists 'changes_requested';
