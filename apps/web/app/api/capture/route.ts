@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { parsePastedText } from "@roost/ingest";
 import { confirmRightsHolder, devModerationAllowed, saveCapture } from "../../../lib/store";
+import { isPublicDemoMode } from "../../../lib/env";
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
+  if (isPublicDemoMode()) return NextResponse.json(
+    { ok: false, errors: ["public_demo_read_only_submissions_disabled"] }, { status: 403 });
   const b = await req.json().catch(() => null);
   if (b?.action === "preview") return NextResponse.json(parsePastedText(String(b.text ?? "")));
   if (b?.action === "confirm_rights") {

@@ -43,6 +43,7 @@ const HeartIcon = () => (
     <path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.1 4.5 7.8 4.5c1.7 0 3.3.9 4.2 2.3.9-1.4 2.5-2.3 4.2-2.3 2.7 0 4.8 2.3 4.8 5.1 0 3.7-3 6.9-9 10.9Z"/></svg>
 );
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const publicDemo = process.env.NESTEGG_PUBLIC_DEMO === "1";
   return (
     <html lang="en-AU" className={`${plexSans.variable} ${plexMono.variable}`}><body>
       <header className="banner">
@@ -56,18 +57,28 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/shortlist" aria-label="Your shortlist"><HeartIcon /></Link>
         </span>
       </header>
+      {publicDemo && (
+        <p className="demoBanner" role="note">
+          <strong>Public demo — research listings only.</strong> Places are factual observations
+          from public sources, checked on the date shown and linked to the original listing.
+          They are not Roost inventory and may have changed or filled. Neighbourhood photos are
+          illustrative, not the property. No payments, enquiries or submissions in this demo.{" "}
+          <Link href="/site-details#demo">About this demo and takedown</Link>
+        </p>)}
       <main>{children}</main>
       <CompareTray />
       <footer>
         <Logo /><p>a place to land, with people who fit</p>
         <nav aria-label="Site details">
           <Link href="/site-details#about">About Roost</Link><Link href="/site-details#privacy">Privacy policy</Link>
-          <Link href="/site-details#terms">Terms of use</Link><Link href="/site-details#research">Research</Link>
+          <Link href="/site-details#terms">Terms of use</Link><Link href="/site-details#demo">Public demo &amp; takedown</Link>
+          <Link href="/site-details#research">Research</Link>
           <Link href="/wanted">Room wanted</Link><Link href="/capture">Relay a listing</Link>
           <Link href="/moderate">Moderation</Link>
         </nav>
         <p className="muted small">Illustrative seed listings are labelled and off by default. No payments
-          through Roost. Roost is a working name, not trademark cleared.</p>
+          through Roost. Roost is a working name, not trademark cleared.
+          {publicDemo && " This public demo is non-commercial, read-only and not indexed."}</p>
         <p className="muted small">Photography is illustrative suburb photography, not the property in any
           listing: {PHOTO_CREDITS.map((p, i) => (
             <span key={p.filePage}>{i > 0 && " · "}

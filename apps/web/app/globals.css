@@ -308,3 +308,6 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .galleryMain .galleryArrow,.galleryMain .galleryDots{z-index:3}
 
 .listingPhotosLink{display:block;padding:8px 14px;font-size:13px;font-weight:700;color:var(--blue,#1d4ed8);text-decoration:underline;text-underline-offset:2px;border-bottom:1px solid var(--line,#e5ddd0)}
+
+.demoBanner{margin:0;padding:10px 20px;background:#fdf0e2;border-bottom:1px solid var(--amber);color:var(--ink);font-size:14px;line-height:1.45}
+.demoBanner a{font-weight:700}

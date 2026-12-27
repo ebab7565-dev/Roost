@@ -15,7 +15,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ListingRecord, WantedPost } from "@roost/core";
-import { assertProductionEnv, isProductionMode, isStagingMode, type EnvMap } from "./env";
+import { assertProductionEnv, isProductionMode, isResearchCatalogueMode, type EnvMap } from "./env";
 
 export interface AuditEntry {
   id: string; at: string; actor: string; event: string;
@@ -98,7 +98,7 @@ export function selectRepository(env: EnvMap = process.env): RoostRepository {
   const choice = env.NESTEGG_REPOSITORY;
   // Staging preview: memory only, whatever the adapter env says — nothing
   // persists, no database or secrets are involved.
-  if (isStagingMode(env) || choice === "memory") return new MemoryRepository();
+  if (isResearchCatalogueMode(env) || choice === "memory") return new MemoryRepository();
   if (choice === "postgres" || isProductionMode(env))
     return new PostgresRepository(env.DATABASE_URL);
   return new JsonFileRepository(env.NESTEGG_DEV_STORE);

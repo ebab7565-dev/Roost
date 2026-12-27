@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { authorize, canModerate, isSessionValid, moderationAccess, type Session } from "./auth";
-import { assertProductionEnv, isStagingMode, validateEnv } from "./env";
+import { assertProductionEnv, isPublicDemoMode, isStagingMode, validateEnv } from "./env";
 import {
   JsonFileRepository, MemoryRepository, PostgresRepository, selectRepository,
 } from "./repository";
@@ -100,5 +100,17 @@ describe("staging preview mode (safe by construction)", () => {
       .toEqual({ allowed: false, via: "none" });
     expect(validateEnv({ NESTEGG_STAGING: "1", NESTEGG_ALLOW_DEV_MODERATION: "1" })
       .warnings.join()).toContain("ignored in staging");
+  });
+  it("public demo is read-only shaped: memory, no dev moderation, no production mix", () => {
+    expect(isPublicDemoMode({ NESTEGG_PUBLIC_DEMO: "1" })).toBe(true);
+    expect(validateEnv({ NESTEGG_PUBLIC_DEMO: "1" }).ok).toBe(true);
+    expect(selectRepository({ NESTEGG_PUBLIC_DEMO: "1", NESTEGG_REPOSITORY: "postgres" }).kind)
+      .toBe("memory");
+    expect(moderationAccess({ NESTEGG_PUBLIC_DEMO: "1", NESTEGG_ALLOW_DEV_MODERATION: "1" }))
+      .toEqual({ allowed: false, via: "none" });
+    const both = validateEnv({ NESTEGG_PUBLIC_DEMO: "1", NESTEGG_PRODUCTION_MODE: "1",
+      DATABASE_URL: "x", AUTH_SECRET: "y" });
+    expect(both.ok).toBe(false);
+    expect(both.missing.join()).toContain("cannot both be 1");
   });
 });
