@@ -1,9 +1,9 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, missingFields, priceContext, stayCost, toggleId, trueWeeklyCost,
+import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, missingFields, orderedPhotos, pinPrecision, priceContext, stayCost, toggleId, trueWeeklyCost,
   COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
 import Image from "next/image";
-import ListingPhoto, { galleryFor, photoFor } from "./ListingPhoto";
+import { galleryFor, photoFor } from "./ListingPhoto";
 import { ANCHOR_CENTRES, SUBURB_CENTRES, osmEmbedUrl, osmLinkUrl } from "./geo";
 
 // localStorage-backed id lists (shortlist/compare), shared across every card
@@ -136,11 +136,36 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         setOpen(!open);
       }}
       onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
-      <div className="photo">
-        <ListingPhoto seed={seed} suburb={listing.suburb} />
-        {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
-        {listing.observationKind === "public_source" && <span className="photoLabel">Real source · {sourceLink} · photo illustrative</span>}
-      </div>
+      {(() => { const approved = orderedPhotos(listing.photos ?? []);
+        const frames = approved.length
+          ? approved.map(p => ({ src: p.storageKey, alt: p.alt, position: "50% 50%", credit: p.credit }))
+          : galleryFor(seed).map(p => ({ src: p.src, position: p.position, credit: undefined as string | undefined,
+              alt: `${p.alt} (illustrative suburb photography, not this ${listing.suburb} property)` }));
+        const frame = frames[photoIdx % frames.length]!;
+        const step = (d: number) => setPhotoIdx(i => (i + d + frames.length) % frames.length);
+        return (
+        <div className="photo galleryMain" tabIndex={0} role="group"
+          aria-label={approved.length ? "Listing photo gallery" : "Photo gallery, illustrative suburb photography"}
+          onKeyDown={e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }}
+          onTouchStart={e => setTouchX(e.touches[0]?.clientX ?? null)}
+          onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
+            if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 40) step(x < touchX ? 1 : -1);
+            setTouchX(null); }}>
+          <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
+            sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
+          {frames.length > 1 && <>
+            <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
+            <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
+            <span className="galleryCount">{(photoIdx % frames.length) + 1} / {frames.length}</span>
+            <span className="galleryDots">{frames.map((_, i) => (
+              <button key={i} type="button" aria-label={`Photo ${i + 1}`}
+                className={i === photoIdx % frames.length ? "dot active" : "dot"}
+                onClick={() => setPhotoIdx(i)} />))}</span>
+          </>}
+          {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
+          {listing.observationKind === "public_source" && <span className="photoLabel">Real source · {sourceLink} · photo illustrative</span>}
+          {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
+        </div>); })()}
       <div className="cardBody">
         <button type="button" className="cardToggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           <h3>{cleanTitle(listing)}</h3>
@@ -157,6 +182,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}
           {listing.genderSplit === "F" ? " · Women only (per source)"
             : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
+        {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
+          ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
+          : listing.listedAddress} <span>(as listed)</span></p>}
         <p className="cardMeta">{accuracyLabel(listing)}</p>
         {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
         {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
@@ -181,36 +209,28 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {compareNote && <p className="cardWarn" role="status">{compareNote}</p>}
         {open && (
           <div className="expanded">
-            {(() => { const gallery = galleryFor(seed); const photo = gallery[photoIdx % gallery.length]!;
-              const step = (d: number) => setPhotoIdx(i => (i + d + gallery.length) % gallery.length);
-              return (
-              <div className="gallery" tabIndex={0} role="group" aria-label="Photo gallery, illustrative suburb photography"
-                onKeyDown={e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); }}
-                onTouchStart={e => setTouchX(e.touches[0]?.clientX ?? null)}
-                onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
-                  if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 40) step(x < touchX ? 1 : -1);
-                  setTouchX(null); }}>
-                <Image className="galleryPhoto" src={photo.src} alt={`${photo.alt} (illustrative suburb photography, not this ${listing.suburb} property)`}
-                  fill unoptimized sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: photo.position }} />
-                <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
-                <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
-                <span className="galleryCount">{(photoIdx % gallery.length) + 1} / {gallery.length}</span>
-                <span className="galleryDots">{gallery.map((_, i) => (
-                  <button key={i} type="button" aria-label={`Photo ${i + 1}`}
-                    className={i === photoIdx % gallery.length ? "dot active" : "dot"}
-                    onClick={() => setPhotoIdx(i)} />))}</span>
-                <span className="photoLabel">Illustrative suburb photography — not this property</span>
-              </div>); })()}
-            {SUBURB_CENTRES[listing.suburb] && (
+            {(SUBURB_CENTRES[listing.suburb] || listing.latitude !== undefined) && (
               <div className="mapBox">
                 <button type="button" className="compareBtn" aria-expanded={mapOpen}
-                  onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Hide map" : `Show map — ${listing.suburb} (approximate)`}</button>
-                {mapOpen && (() => { const [lat, lon] = SUBURB_CENTRES[listing.suburb]!;
+                  onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Hide map"
+                    : pinPrecision(listing) === "exact" ? `Show map — ${listing.listedAddress}`
+                    : pinPrecision(listing) === "street" ? `Show map — ${listing.listedAddress} (street)`
+                    : `Show map — ${listing.suburb} (approximate)`}</button>
+                {mapOpen && (() => { const precision = pinPrecision(listing);
+                  const [lat, lon] = precision !== "suburb" && listing.latitude !== undefined && listing.longitude !== undefined
+                    ? [listing.latitude, listing.longitude] : SUBURB_CENTRES[listing.suburb]!;
                   const anchor = ANCHOR_CENTRES[campus];
                   return (<>
-                    <iframe className="mapFrame" title={`Map of ${listing.suburb}, approximate suburb centre`}
-                      src={osmEmbedUrl(lat, lon)} loading="lazy" />
-                    <p className="muted small">Pin is the approximate centre of {listing.suburb}, not the exact address.
+                    <iframe className="mapFrame"
+                      title={precision === "exact" ? `Map pin at ${listing.listedAddress}, as listed`
+                        : `Map of ${listing.suburb}, approximate suburb centre`}
+                      src={osmEmbedUrl(lat, lon, precision === "exact" ? 0.008 : 0.035)} loading="lazy" />
+                    <p className="muted small">{precision === "exact"
+                      ? <>Pin at <strong>{listing.listedAddress}</strong>, exact address as listed
+                          {listing.geocodeSource ? ` (geocoded via ${listing.geocodeSource})` : ""}.</>
+                      : precision === "street"
+                        ? <>Listed on {listing.listedAddress}; pin is approximate, exact address not listed.</>
+                        : <>Pin is the approximate centre of {listing.suburb}, not the exact address.</>}
                       {anchor && <> Anchor is {listing.distanceKm ?? "—"} km away, about {listing.ptMinutes ?? "—"} min by PT (estimate).</>}
                       {" "}<a href={osmLinkUrl(lat, lon)} target="_blank" rel="noopener noreferrer">Open larger map ↗</a>
                       {" "}· Map data © OpenStreetMap contributors</p>
@@ -226,6 +246,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
               </div>
             )}
             <dl className="specList">
+              {listing.listedAddress && <div><dt>Address</dt><dd>{listing.sourceUrl
+                ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
+                : listing.listedAddress} (as listed)</dd></div>}
               <div><dt>Bond</dt><dd>{listing.bond === undefined ? "Not stated"
                 : listing.bond === 0 ? "$0" : `$${listing.bond}`}</dd></div>
               <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null

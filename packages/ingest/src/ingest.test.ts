@@ -35,3 +35,22 @@ describe("staging refresh loop", () => {
       obs({ summary: "call 0412 345 678", sourceUrl: "https://example.com/a" })]))).toHaveLength(1);
   });
 });
+
+import { importPhotos } from "./index";
+describe("photo importer", () => {
+  it("forces pending moderation and queues for review", () => {
+    const r = importPhotos([{ storageKey: "pending-upload/x/room.jpg",
+      alt: "Bedroom supplied by poster", rightsBasis: "direct_poster_upload",
+      attested: true, moderationStatus: "approved", sortOrder: 0 }]);
+    expect(r.ok).toBe(true); expect(r.queue).toBe("photo_moderation");
+    expect(r.photos[0]?.moderationStatus).toBe("pending");
+    expect(r.photos[0]?.isCover).toBe(true);
+  });
+  it("rejects copied source photos", () => {
+    const r = importPhotos([{ storageKey: "https://images.domain.com.au/1.jpg",
+      alt: "Copied listing photo", rightsBasis: "manual_admin_rights_record",
+      licenceRef: "none", moderationStatus: "pending", sortOrder: 0 }]);
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContain("photo_source_host_not_rights_cleared");
+  });
+});

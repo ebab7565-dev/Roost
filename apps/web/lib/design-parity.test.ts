@@ -68,7 +68,7 @@ describe("POC design parity contracts", () => {
   });
   it("card is carsales parity: photo, four specs, household box, footer type, flush View source", () => {
     const card = read("ListingCard.tsx");
-    for (const s of ["ListingPhoto", "View source", "household", "heartBtn", "compareBtn",
+    for (const s of ["galleryMain", "View source", "household", "heartBtn", "compareBtn",
       "Illustrative listing", "Direct listing", "specTable", "cardMeta",
       "PT to campus", "Distance", "Bed / bath", "Available"])
       expect(card).toContain(s);
