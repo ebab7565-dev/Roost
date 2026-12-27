@@ -49,8 +49,13 @@ const FALLBACK_CROPS: RoostPhoto[] = [
 export function galleryFor(suburb: string, key: string): RoostPhoto[] {
   const set = SUBURB_PHOTOS[suburb];
   if (!set?.length) return FALLBACK_CROPS;
-  const start = photoSeed(key) % set.length;
-  return set.map((_, i) => ({ ...set[(start + i) % set.length]!, position: "50% 50%" }));
+  // Curated order: first two are hero-quality. Randomise the starting frame
+  // only within that hero pool so a weak frame never leads a card; the rest
+  // follow behind the arrows.
+  const heroPool = Math.min(2, set.length);
+  const start = photoSeed(key) % heroPool;
+  const ordered = [set[start]!, ...set.filter((_, i) => i !== start)];
+  return ordered.map((photo) => ({ ...photo, position: photo.position ?? "50% 50%" }));
 }
 export function photoFor(suburb: string, key: string): RoostPhoto {
   return galleryFor(suburb, key)[0]!;

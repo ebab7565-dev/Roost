@@ -108,8 +108,10 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
 .card.lifted{transform:translateY(-8px) scale(1.012);position:relative;z-index:2;
   box-shadow:0 18px 36px -14px rgba(23,63,44,.35)}
 .grid:has(.card.lifted) .card:not(.lifted){opacity:.66}
-.photo{position:relative;aspect-ratio:16/9;background:#d8e2d4;overflow:hidden}
-.cardPhoto{object-fit:cover;transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.photo{position:relative;aspect-ratio:3/2;background:#e8d9c4;overflow:hidden}
+.photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;z-index:1;pointer-events:none;
+  background:rgba(58,12,17,.58);border-top:2px solid var(--amber)}
+.cardPhoto{object-fit:cover;filter:saturate(1.09) contrast(1.03) sepia(.13) brightness(1.01);transition:transform .42s cubic-bezier(.22,1,.36,1)}
 .card.lifted .cardPhoto{transform:scale(1.04)}
 .photoLabel{position:absolute;left:0;bottom:0;max-width:100%;background:rgba(23,32,27,.82);color:#fff;
   font-size:12px;font-weight:600;padding:4px 10px}
@@ -283,12 +285,15 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
   background:rgba(74,17,22,.82);color:#fff;font-size:30px;line-height:1;cursor:pointer}
 .galleryArrow.prev{left:0}.galleryArrow.next{right:0}
 .galleryArrow:hover{background:var(--amber)}
-.galleryCount{position:absolute;top:8px;right:8px;z-index:2;background:rgba(74,17,22,.82);color:#fff;
+.galleryCount{position:absolute;top:8px;right:8px;z-index:3;background:rgba(74,17,22,.82);color:#fff;
   font-family:var(--font-plex-mono),monospace;font-size:12px;padding:3px 8px}
 .galleryDots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:6px}
 .galleryDots .dot{width:26px;height:5px;border:0;padding:0;background:rgba(255,255,255,.55);cursor:pointer}
 .galleryDots .dot.active{background:var(--amber)}
-.galleryMain .photoLabel{position:absolute;left:0;bottom:0;z-index:2}.galleryMain .galleryDots{bottom:34px}
+.galleryMain .photoLabel{position:absolute;left:0;bottom:0;z-index:2;background:none;text-shadow:0 1px 6px rgba(40,6,10,.85);font-size:11px;letter-spacing:.02em}.galleryMain .galleryDots{bottom:34px;z-index:3}
+.suburbOverlay{position:absolute;left:14px;bottom:26px;z-index:2;color:#fff;pointer-events:none;
+  font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1;text-shadow:0 2px 14px rgba(40,6,10,.75)}
+.suburbOverlay small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:#ffd9ae;margin-bottom:4px}
 .mapBox{margin-bottom:14px}
 .mapFrame{width:100%;height:320px;border:1px solid var(--line-strong);margin-top:10px}
 @media(max-width:900px){.mapFrame{height:260px}.galleryArrow{width:40px;height:40px}}
@@ -298,7 +303,7 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 
 .gallerySourceLink{position:absolute;inset:0;display:block;cursor:pointer}
 .gallerySourceLink:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
-.gallerySourceAffordance{position:absolute;right:8px;bottom:8px;z-index:2;background:var(--blue,#1d4ed8);
+.gallerySourceAffordance{position:absolute;right:8px;bottom:8px;z-index:3;background:var(--blue,#1d4ed8);
   color:#fff;font-size:12px;font-weight:700;padding:5px 10px}
 .galleryMain .galleryArrow,.galleryMain .galleryDots{z-index:3}
 
