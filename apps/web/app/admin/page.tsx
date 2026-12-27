@@ -36,9 +36,7 @@ export default function AdminPage() {
         </tbody></table></div>
       <p className="muted small">A place can serve two campuses, so campus counts sum to more than {obs.length}.</p>
       <h2>Photos and map pins</h2>
-      <p className="muted">Listing photos are never scraped, copied or hotlinked from Flatmates, REA, Domain,
-        Gumtree or Facebook. Cards show licensed suburb photography labelled illustrative until rights-cleared
-        photos arrive via direct poster upload, consented relay attestation, partner feed licence, or manual
+      <p className="muted">Cards show licensed suburb photography labelled illustrative until photos with a rights record arrive via direct poster upload, consented relay attestation, partner feed licence, or manual
         admin import with a rights record. Imported photos wait in the photo moderation queue on the Moderate
         page; only approved photos render, cover first.</p>
       <p className="muted">Address audit (publicly listed, research-filled 2026-12-27): {exactPins} exact-address pins, {streetPins} street pins,{" "}

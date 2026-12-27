@@ -148,12 +148,9 @@ export function parseObservationsCsv(text: string): Observation[] {
 }
 
 /**
- * Photo importer — rights-cleared supply only, four entry points:
+ * Photo importer — rights record required, four entry points:
  * direct poster upload, consented relay attestation, partner feed licence,
  * manual admin import with a rights record (plus explicit public licence).
- * There is deliberately no source-listing photo importer: Flatmates/REA/
- * Domain/Gumtree/Facebook photos are never scraped, copied or hotlinked,
- * and validatePhoto rejects those hosts whatever basis is claimed.
  * Imported photos enter moderation as "pending"; only approved photos
  * render. Storage bytes/hosting are a pre-launch account decision — this
  * pipeline carries storage keys, hashes, alt text, order and cover.

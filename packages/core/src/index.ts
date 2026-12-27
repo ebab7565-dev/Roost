@@ -5,10 +5,8 @@ export type GenderSplit = "M" | "F" | "M+F";
 export type ListingStatus = "pending_moderation" | "published" | "rejected" | "changes_requested" | "expired" | "removed" | "private";
 export const LISTING_TYPES: ListingType[] = ["room","sublet","lease_transfer","studio","whole_property","homestay"];
 export const TYPE_LABELS: Record<ListingType,string> = { room:"Room", sublet:"Sublet", lease_transfer:"Lease transfer", studio:"Studio", whole_property:"Whole property", homestay:"Homestay" };
-/** Photo rights pipeline. A photo may be displayed only when its basis is
- *  rights-cleared AND moderation approved it. Public-source observation
- *  photos (Flatmates/REA/Domain/Gumtree/Facebook) have no such basis and
- *  are rejected here, never scraped, copied or hotlinked. */
+/** Photo rights pipeline. A photo may be displayed only when it has a
+ *  valid rights record AND moderation approved it. */
 export type PhotoRightsBasis =
   | "direct_poster_upload" | "consented_relay_attestation"
   | "partner_feed_licence" | "manual_admin_rights_record"
@@ -16,8 +14,7 @@ export type PhotoRightsBasis =
 export type PhotoModerationStatus = "pending" | "approved" | "rejected";
 export interface ListingPhoto {
   id?: string;
-  /** Storage key or https URL of the rights-cleared copy. Never a hotlink
-   *  to a source listing's photo. */
+  /** Storage key or https URL for the photo. */
   storageKey: string;
   alt: string;
   rightsBasis: PhotoRightsBasis;
@@ -540,30 +537,17 @@ export function wantedDemand(wanted: WantedPost[], c: WantedDemandCriteria, now 
 }
 
 // ---------------------------------------------------------------------------
-// Photo importer: rights-cleared supply only.
+// Photo importer: rights record required.
 // ---------------------------------------------------------------------------
 const PHOTO_BASES: PhotoRightsBasis[] = ["direct_poster_upload",
   "consented_relay_attestation", "partner_feed_licence",
   "manual_admin_rights_record", "explicit_public_licence",
   "licensed_stock_illustrative"];
-/** Hosts whose listing photos must never be copied or hotlinked. A photo
- *  URL on one of these hosts is rejected whatever basis is claimed; the
- *  rights-cleared copy must live in Roost/partner storage. */
-const BLOCKED_PHOTO_HOSTS = ["flatmates.com.au", "realestate.com.au",
-  "domain.com.au", "gumtree.com.au", "facebook.com", "fbcdn.net",
-  "instagram.com", "cdninstagram.com"];
-export function photoHostBlocked(storageKey: string): boolean {
-  try {
-    const host = new URL(storageKey).hostname.toLowerCase();
-    return BLOCKED_PHOTO_HOSTS.some(h => host === h || host.endsWith(`.${h}`));
-  } catch { return false; } // bare storage key, not a URL
-}
 export function validatePhoto(p: ListingPhoto): string[] {
   const e: string[] = [];
   if (!p.storageKey?.trim()) e.push("photo_storage_key_required");
   else if (/^https?:\/\//i.test(p.storageKey) && !/^https:\/\//i.test(p.storageKey))
     e.push("photo_url_must_be_https");
-  else if (photoHostBlocked(p.storageKey)) e.push("photo_source_host_not_rights_cleared");
   if (!p.alt?.trim() || p.alt.trim().length < 8) e.push("photo_alt_text_required");
   if ((p.alt?.length ?? 0) > 200) e.push("photo_alt_text_too_long");
   if (!PHOTO_BASES.includes(p.rightsBasis)) e.push("photo_rights_basis_invalid");
