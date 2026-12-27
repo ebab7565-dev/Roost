@@ -81,7 +81,7 @@ const PHONE_RE = /(?:\+?61[\s-]?4\d{2}|04\d{2})[\s-]?\d{3}[\s-]?\d{3}\b|\(?0[237
 export function containsContactDetails(text: string): boolean {
   return [EMAIL_RE, OBFUSCATED_EMAIL_RE, PHONE_RE].some(re => { re.lastIndex = 0; return re.test(text); });
 }
-export const CONTACT_SCRUB_PLACEHOLDER = "[contact details removed — use Nestegg relay]";
+export const CONTACT_SCRUB_PLACEHOLDER = "[contact details removed — use Roost relay]";
 /**
  * Defence-in-depth scrub for text that is stored or shown (enquiry bodies,
  * report reasons, legacy wanted notes). Public submissions (listings, wanted)
@@ -280,7 +280,7 @@ export function reconfirmTokenUsable(record: { expiresAt: string; usedAt?: strin
 // ---------------------------------------------------------------------------
 // Sprint features (2026-12-27): what's-missing/ask-the-poster, semester
 // total + move-in cash, date-fit, price context + freshness, wanted-match
-// preview. All pure functions over data Nestegg already holds. Unknowns stay
+// preview. All pure functions over data Roost already holds. Unknowns stay
 // unknown: ranges and "not stated", never a faked precise number.
 // ---------------------------------------------------------------------------
 
@@ -311,7 +311,7 @@ export function missingFields(l: ListingRecord): MissingField[] {
 export function enquiryText(l: ListingRecord): string {
   const missing = missingFields(l);
   const lines = [
-    `Hi, I'm interested in your ${TYPE_LABELS[l.type].toLowerCase()} in ${l.suburb} ($${l.rentPerWeek}/week) listed via Nestegg.`,
+    `Hi, I'm interested in your ${TYPE_LABELS[l.type].toLowerCase()} in ${l.suburb} ($${l.rentPerWeek}/week) listed via Roost.`,
     "Is it still available? Could I arrange an inspection?",
   ];
   if (missing.length) {

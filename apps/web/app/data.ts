@@ -1,6 +1,6 @@
-import { expiresAtFor, riskFlags, type ListingRecord, type ListingType } from "@nestegg/core";
+import { expiresAtFor, riskFlags, type ListingRecord, type ListingType } from "@roost/core";
 import { createHash } from "node:crypto";
-import { estimateForSuburb } from "@nestegg/geo";
+import { estimateForSuburb } from "@roost/geo";
 import observationsJson from "./observations.json";
 /**
  * Illustrative seed only. Quarantined: search excludes it unless the
@@ -21,7 +21,7 @@ export const seedListings: ListingRecord[] = [
 /**
  * Real-source staging catalogue: factual observations from individual public
  * pages (source link + checked date + confidence on every card), original
- * Nestegg summaries, licensed suburb photography. Private staging only —
+ * Roost summaries, licensed suburb photography. Private staging only —
  * API excludes these in production mode. Proper rights/partner methodology
  * is a pre-public-launch requirement (docs/listings-refresh.md).
  */

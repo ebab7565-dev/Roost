@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { TYPE_LABELS, trueWeeklyCost, validateListing, type ListingType } from "@nestegg/core";
+import { TYPE_LABELS, trueWeeklyCost, validateListing, type ListingType } from "@roost/core";
 
 export default function PostPage() {
   const [v, setV] = useState({ title:"", suburb:"Clayton", campusSlug:"monash-clayton", type:"room" as ListingType,
@@ -45,7 +45,7 @@ export default function PostPage() {
   return (
     <section className="results postPage">
       <h1>Post a listing</h1>
-      <p className="muted">Free. No payments through Nestegg, ever. Contact is relay-only — no public email or phone.
+      <p className="muted">Free. No payments through Roost, ever. Contact is relay-only — no public email or phone.
         Every listing is held for moderation first. Phase 1 dev: stored locally, photos are placeholders (names only, no image bytes stored).</p>
       <form className="formGrid postCard" onSubmit={e => e.preventDefault()}>
         <label>Title<input value={v.title} onChange={e=>set("title",e.target.value)} placeholder="Sunny room near Clayton station" /></label>

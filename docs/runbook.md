@@ -7,7 +7,7 @@ CHROME_BIN=/path/to/chrome node scripts/screenshots.mjs <outDir> <baseUrl>
 fetching a headless shell outside the repo).
 Loop check: post at /post, approve at /moderate, find it at /search, shortlist
 and compare at /shortlist, wanted board at /wanted, relay capture at /capture.
-Dev store: apps/web/.nestegg-dev/store.json (delete to reset; override with
+Dev store: apps/web/.roost-dev/store.json (delete to reset; override with
 NESTEGG_DEV_STORE). Set NESTEGG_PRODUCTION_MODE=1 to force illustrative seed off
 and dev moderation off — note it also fails loud unless DATABASE_URL and
 AUTH_SECRET are set, and selects the Postgres stub adapter, so it is a

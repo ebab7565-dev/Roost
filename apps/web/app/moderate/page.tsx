@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { TYPE_LABELS, trueWeeklyCost, type ListingRecord, type WantedPost } from "@nestegg/core";
+import { TYPE_LABELS, trueWeeklyCost, type ListingRecord, type WantedPost } from "@roost/core";
 interface Queue { pending: ListingRecord[]; wantedPending: WantedPost[]; audit: { id:string; at:string; actor:string; event:string; listingId?:string; targetType?:string; targetId?:string; detail?:string }[]; reports: { id:string; targetType?:string; targetId?:string; listingId?:string; reason:string; at:string }[]; }
 const EMPTY_QUEUE: Queue = { pending: [], wantedPending: [], audit: [], reports: [] };
 export default function ModeratePage() {

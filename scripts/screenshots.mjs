@@ -13,7 +13,7 @@
  *   NESTEGG_ALLOW_DEV_MODERATION=1 npm run dev   # in another terminal
  *   CHROME_BIN=/path/to/chrome node scripts/screenshots.mjs [outDir] [baseUrl]
  * No Chrome installed? Fetch a headless shell outside the repo, e.g.
- *   npx -y @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/nestegg-browsers
+ *   npx -y @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/roost-browsers
  * then point CHROME_BIN at the printed binary.
  * Defaults: outDir=./screenshots baseUrl=http://localhost:3000
  * Reports horizontal overflow per page/viewport and exits non-zero on any.
@@ -48,7 +48,7 @@ const chrome = spawn(chromeBin, [
   // proxy; real browsers load the same URLs directly.
   ...(process.env.CHROME_PROXY ? [`--proxy-server=${process.env.CHROME_PROXY}`,
     "--proxy-bypass-list=localhost;127.0.0.1"] : []),
-  `--user-data-dir=/tmp/nestegg-screenshots-profile-${process.pid}`,
+  `--user-data-dir=/tmp/roost-screenshots-profile-${process.pid}`,
   `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1",
   "about:blank",
 ], { stdio: "ignore" });
@@ -100,8 +100,8 @@ try {
       if (name === "shortlist" || name === "compare") {
         await new Promise(r => setTimeout(r, 600));
         await cdp(ws, "Runtime.evaluate", { expression:
-          `localStorage.setItem("nestegg-shortlist", JSON.stringify(["seed-clayton-room","seed-huntingdale-sublet","seed-oakleigh-transfer"]));
-           localStorage.setItem("nestegg-compare", JSON.stringify(["seed-clayton-room","seed-huntingdale-sublet"]));
+          `localStorage.setItem("roost-shortlist", JSON.stringify(["seed-clayton-room","seed-huntingdale-sublet","seed-oakleigh-transfer"]));
+           localStorage.setItem("roost-compare", JSON.stringify(["seed-clayton-room","seed-huntingdale-sublet"]));
            location.reload()`, returnByValue: true });
       }
       await new Promise(r => setTimeout(r, 1800)); // hydration + data fetch

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ListingInput } from "@nestegg/core";
+import type { ListingInput } from "@roost/core";
 import { MemoryRepository, confirmRightsHolder, devModerationAllowed, expireStale, listWanted, moderate,
   moderateWanted, moderationQueue, postWanted, publicSearch, reconfirm, reportListing, reportWanted, saveCapture,
   sendEnquiry, setRepository, submitListing } from "./store";

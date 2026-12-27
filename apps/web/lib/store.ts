@@ -12,18 +12,18 @@ import {
   validateEnquiry, validateListing, validateWanted, wantedDemand, wantedMatches,
   type WantedDemand, type WantedDemandCriteria,
   type ListingInput, type ListingRecord, type SearchFilters, type WantedPost,
-} from "@nestegg/core";
-import { estimateForSuburb } from "@nestegg/geo";
+} from "@roost/core";
+import { estimateForSuburb } from "@roost/geo";
 import { moderationAccess } from "./auth";
 import {
   selectRepository, type AuditEntry, type DbShape, type Enquiry,
-  type NesteggRepository, type Report,
+  type RoostRepository, type Report,
 } from "./repository";
 
 export { FileRepository, JsonFileRepository, MemoryRepository, PostgresRepository } from "./repository";
-export type { AuditEntry, DbShape, Enquiry, NesteggRepository, Report, Repository } from "./repository";
+export type { AuditEntry, DbShape, Enquiry, RoostRepository, Report, Repository } from "./repository";
 
-let repo: NesteggRepository = selectRepository();
+let repo: RoostRepository = selectRepository();
 /**
  * Moderation and rights-holder confirmation have no auth provider yet, so
  * they are OFF unless explicitly enabled for a local dev loop, and always
@@ -33,7 +33,7 @@ let repo: NesteggRepository = selectRepository();
 export function devModerationAllowed(env: Record<string, string | undefined> = process.env): boolean {
   return moderationAccess(env).allowed;
 }
-export function setRepository(r: NesteggRepository): void { repo = r; }
+export function setRepository(r: RoostRepository): void { repo = r; }
 
 function applyPtEstimate(listing: ListingRecord): void {
   const pt = estimateForSuburb(listing.suburb, listing.campusSlug ?? "monash-clayton");

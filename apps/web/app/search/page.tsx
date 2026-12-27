@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { TYPE_LABELS, type ListingRecord, type ListingType, type PriceSampleItem } from "@nestegg/core";
+import { TYPE_LABELS, type ListingRecord, type ListingType, type PriceSampleItem } from "@roost/core";
 import ListingCard from "../ListingCard";
 import { anchorBySlug } from "../anchors";
 

@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { STAY_WEEK_OPTIONS, freshnessScoreFor, stayCost, trueWeeklyCost, type ListingRecord } from "@nestegg/core";
+import { STAY_WEEK_OPTIONS, freshnessScoreFor, stayCost, trueWeeklyCost, type ListingRecord } from "@roost/core";
 import { cleanTitle, subtitleFor, useStoredIds } from "../ListingCard";
 
 export default function ComparePage() {
   const [all, setAll] = useState<ListingRecord[]>([]);
   const [stayWeeks, setStayWeeks] = useState<number>(26);
-  const compare = useStoredIds("nestegg-compare");
-  const short = useStoredIds("nestegg-shortlist");
+  const compare = useStoredIds("roost-compare");
+  const short = useStoredIds("roost-shortlist");
   useEffect(() => {
     fetch("/api/listings?illustrative=1").then(r => r.json()).then(d => setAll(d.listings ?? []));
   }, []);

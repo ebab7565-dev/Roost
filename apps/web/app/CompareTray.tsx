@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStoredIds } from "./ListingCard";
 export default function CompareTray() {
-  const compare = useStoredIds("nestegg-compare");
+  const compare = useStoredIds("roost-compare");
   const pathname = usePathname();
   if (compare.ids.length === 0 || pathname === "/compare") return null;
   return (

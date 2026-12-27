@@ -1,4 +1,4 @@
-# Nestegg staging preview
+# Roost staging preview
 
 A private, free-tier preview of the real site for design review. It is
 **not** a launch: no domain, no outreach, no spend. It now carries
@@ -35,7 +35,7 @@ agent. Either connect Vercel in Muse (Connectors → Vercel, or
 https://agent.meta.ai/connectors/connect/vercel) and ask Muse to deploy
 the staging preview, or do this one-time manual import (~2 min):
 
-1. Go to vercel.com → **Add New → Project** → import `ebab7565-dev/Nestegg`
+1. Go to vercel.com → **Add New → Project** → import `ebab7565-dev/Roost`
    (authorize the Vercel GitHub app for that repo only).
 2. **Root Directory**: `apps/web`. Framework preset: Next.js (detected).
    `apps/web/vercel.json` already sets install/build commands for the

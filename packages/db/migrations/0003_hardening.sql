@@ -1,4 +1,4 @@
--- Nestegg Phase 1 hardening: wanted-post moderation, unified reports, enquiry
+-- Roost Phase 1 hardening: wanted-post moderation, unified reports, enquiry
 -- scrub flag. No hosted database is provisioned by this repo; apply only to
 -- an Eb-approved Postgres (Sydney) with backups, after RLS policy tests.
 -- Wanted posts are now held for moderation like listings: default flips from

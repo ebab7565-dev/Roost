@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import type { WantedPost } from "@nestegg/core";
+import type { WantedPost } from "@roost/core";
 type Row = WantedPost & { matchCount: number };
 export default function WantedPage() {
   const [rows, setRows] = useState<Row[]>([]); const [note, setNote] = useState("");

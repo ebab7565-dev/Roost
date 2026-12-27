@@ -1,4 +1,4 @@
--- Nestegg Phase 0 schema. No live database is provisioned by this repo.
+-- Roost Phase 0 schema. No live database is provisioned by this repo.
 create extension if not exists pgcrypto;
 create type rights_status as enum ('private_capture','rights_holder_supplied','partner_licensed');
 create type listing_status as enum ('draft','pending_moderation','published','filled','expired','removed');

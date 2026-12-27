@@ -1,1 +1,1 @@
-{"name":"@nestegg/core","private":true,"version":"0.1.0","type":"module","exports":{".":"./src/index.ts"}}
+{"name":"@roost/core","private":true,"version":"0.1.0","type":"module","exports":{".":"./src/index.ts"}}

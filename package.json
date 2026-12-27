@@ -1,5 +1,5 @@
 {
-  "name": "nestegg",
+  "name": "roost",
   "private": true,
   "version": "0.1.0",
   "packageManager": "npm@10.9.4",
@@ -8,8 +8,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @nestegg/web",
-    "build": "npm run build -w @nestegg/web",
+    "dev": "npm run dev -w @roost/web",
+    "build": "npm run build -w @roost/web",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
