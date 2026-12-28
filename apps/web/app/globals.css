@@ -366,3 +366,14 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .refineGrid label:nth-last-child(-n+3){border-bottom:0}
 .refineGrid .check{flex-direction:row;align-items:center;font-size:14px;color:var(--ink)}
 @media(max-width:760px){.refineGrid{grid-template-columns:1fr 1fr}.refineGrid label:nth-child(3n){border-right:1px solid var(--line)}.refineGrid label:nth-child(even){border-right:0}.refineGrid label:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.refineGrid label:nth-last-child(-n+2){border-bottom:0}}
+
+/* Build-all pages: heatmap, alerts, trust, account, operator. Same
+   maroon/orange/cream hairline language, square corners. */
+.heatControls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.heatLegend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0;font-size:13px;font-weight:600}
+.heatLegend i{display:inline-block;width:16px;height:16px;margin-right:6px;border:1px solid var(--line-strong);vertical-align:-3px}
+.heatMap{width:100%;height:auto;background:var(--card);border:1px solid var(--line-strong)}
+.heatPinList{list-style:none;padding:0;margin:10px 0}
+.heatPinList li{padding:6px 0;border-bottom:1px solid var(--line)}
+.checklistItem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.checklistItem input{margin-top:3px;width:auto}

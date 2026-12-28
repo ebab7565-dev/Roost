@@ -334,7 +334,7 @@ export function validateEnquiry(message: string, replyTo: string): string[] {
   return e;
 }
 export function wantedMatches(w: WantedPost, listings: ListingRecord[], now = new Date()): ListingRecord[] {
-  return searchListings(listings, { campusSlug: w.campusSlug, maxTrueCost: w.maxTrueCost, availableBy: w.moveInBy, minLeaseWeeks: w.leaseWeeks }, now)
+  return searchListings(listings, { campusSlug: w.campusSlug, maxTrueCost: w.maxTrueCost, availableBy: w.moveInBy, minLeaseWeeks: w.leaseWeeks, includeStagingObservations: true }, now)
     .filter(l => (!w.types.length || w.types.includes(l.type)) &&
       (!w.suburbs.length || w.suburbs.some(s => l.suburb.toLowerCase() === s.toLowerCase())));
 }
@@ -875,3 +875,83 @@ export function validateAdBid(b: Partial<AdBid>): string[] {
   if (!b.totalCapCents || b.totalCapCents < (b.maxBidCents ?? 0) || b.totalCapCents > 100000) e.push("total_cap_invalid");
   return e;
 }
+
+// ---------------------------------------------------------------------------
+// Build-all pass (2026-12-28): alerts, shortlist sharing, trust checks.
+// Pure logic only — hosted accounts/email/storage stay off until Eb approves
+// accounts/spend; the public demo uses these locally in the browser.
+// ---------------------------------------------------------------------------
+export interface AlertCriteria {
+  city?: string; suburb?: string; type?: ListingType | "any";
+  maxTrueCost?: number; billsIncludedOnly?: boolean;
+}
+export function validateAlert(c: AlertCriteria): string[] {
+  const e: string[] = [];
+  if (c.maxTrueCost !== undefined && !(c.maxTrueCost >= 50 && c.maxTrueCost <= 3000))
+    e.push("alert_max_true_cost_out_of_range");
+  if (c.suburb !== undefined && c.suburb.trim().length > 60) e.push("alert_suburb_too_long");
+  if (c.type && c.type !== "any" && !LISTING_TYPES.includes(c.type)) e.push("alert_type_invalid");
+  return e;
+}
+export function alertMatches(
+  l: Pick<ListingRecord, "city"|"suburb"|"type"|"rentPerWeek"|"billsIncluded"|"estimatedBillsPerWeek">,
+  c: AlertCriteria,
+): boolean {
+  if (c.city && (l.city ?? "Melbourne") !== c.city) return false;
+  if (c.suburb && l.suburb.toLowerCase() !== c.suburb.trim().toLowerCase()) return false;
+  if (c.type && c.type !== "any" && l.type !== c.type) return false;
+  if (c.billsIncludedOnly && !l.billsIncluded) return false;
+  if (c.maxTrueCost !== undefined && trueWeeklyCost(l) > c.maxTrueCost) return false;
+  return true;
+}
+/** Shareable shortlist link payload: ids only, never notes or contact details. */
+export function encodeShortlistShare(ids: string[]): string {
+  const clean = [...new Set(ids.filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id)))].slice(0, 50);
+  return clean.join(",");
+}
+export function decodeShortlistShare(param: string | null | undefined): string[] {
+  if (!param) return [];
+  return [...new Set(param.split(",").map(s => s.trim())
+    .filter(id => /^[A-Za-z0-9_-]{1,80}$/.test(id)))].slice(0, 50);
+}
+export interface ScamCheckInput {
+  payBeforeInspection?: boolean; refusesInspection?: boolean;
+  pressureToDecideNow?: boolean; offPlatformPayment?: boolean;
+  consentUnsure?: boolean; bondWeeks?: number;
+  /** e.g. -40 means 40% below the suburb median for similar places. */
+  priceVsMedianPct?: number; contactDetailsInText?: boolean;
+}
+export interface ScamCheck { score: number; level: "low"|"caution"|"high";
+  reasons: string[]; actions: string[] }
+/** Warning aid, never a safety guarantee: Roost does not verify listings. */
+export function scamCheck(i: ScamCheckInput): ScamCheck {
+  const reasons: string[] = []; let score = 0;
+  const add = (points: number, reason: string) => { score += points; reasons.push(reason); };
+  if (i.payBeforeInspection) add(40, "Asked to pay bond/rent before inspecting");
+  if (i.refusesInspection) add(30, "Inspection refused or endlessly delayed");
+  if (i.offPlatformPayment) add(25, "Payment pushed to gift cards, crypto or an untraceable transfer");
+  if (i.pressureToDecideNow) add(15, "Pressure to decide/pay immediately");
+  if (i.priceVsMedianPct !== undefined && i.priceVsMedianPct <= -30)
+    add(20, "Price far below similar places nearby");
+  if (i.bondWeeks !== undefined && i.bondWeeks > 4)
+    add(15, "Bond above four weeks' rent — check your state/territory cap");
+  if (i.consentUnsure) add(10, "Sublet/lease-transfer consent unsure or not asked");
+  if (i.contactDetailsInText) add(5, "Contact details pushed into the listing text");
+  const level = score >= 40 ? "high" : score >= 15 ? "caution" : "low";
+  return { score, level, reasons, actions: [
+    "Inspect in person (or live video with the address shown) before paying anyone.",
+    "Verify the poster's identity and right to rent; for a transfer, get landlord/agent consent in writing.",
+    "Pay bond only through your state/territory bond authority process, never to a personal account on request.",
+    "Roost never takes payments, bond or rent. Report the listing if anything above applies.",
+  ] };
+}
+export const BOND_LEASE_CHECKLIST: { key: string; label: string; detail: string }[] = [
+  { key: "inspect", label: "Inspected the place", detail: "In person, or live video showing the address and rooms." },
+  { key: "identity", label: "Verified poster identity + right to rent", detail: "Name matches the lease/ownership or agency authority." },
+  { key: "consent", label: "Sublet/transfer consent in writing", detail: "Landlord/agent consent where the lease requires it." },
+  { key: "bond_amount", label: "Bond amount checked against the cap", detail: "Compare with weeks of rent and your state/territory rules." },
+  { key: "bond_lodged", label: "Bond lodgement process confirmed", detail: "Receipt and lodgement with the bond authority, in your name." },
+  { key: "lease", label: "Written agreement read before signing", detail: "Rent, bills, term, notice, house rules and who is on the lease." },
+  { key: "condition", label: "Condition photos + report", detail: "Dated photos of every room and any existing damage." },
+  { key: "keys", label: "Keys, access and move-in cash itemised", detail: "Bond + rent in advance only, each amount receipted." },
+];

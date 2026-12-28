@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { listWanted, postWanted, wantedDemandPreview } from "../../../lib/store";
-import { isPublicDemoMode } from "../../../lib/env";
+import { isPublicDemoMode, isResearchCatalogueMode } from "../../../lib/env";
+import { stagingObservations } from "../../data";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
@@ -16,7 +17,8 @@ export async function GET(req: Request) {
     });
     return NextResponse.json({ demand });
   }
-  return NextResponse.json({ wanted: listWanted(p.get("campus") ?? undefined) });
+  return NextResponse.json({ wanted: listWanted(p.get("campus") ?? undefined,
+    isResearchCatalogueMode() ? stagingObservations : []) });
 }
 export async function POST(req: Request) {
   if (isPublicDemoMode()) return NextResponse.json(

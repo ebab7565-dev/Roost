@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <header className="banner">
         <Link href="/" aria-label="Roost home"><Logo /></Link>
         <nav aria-label="Main">
-          <Link href="/search">All places</Link><Link href="/shortlist">Shortlist</Link>
+          <Link href="/search">All places</Link><Link href="/heatmap">Heatmap</Link><Link href="/shortlist">Shortlist</Link>
           <Link href="/compare">Compare</Link><Link href="/post">Post a listing</Link>
         </nav>
         <span className="bannerIcons">
@@ -86,7 +86,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/site-details#about">About Roost</Link><Link href="/site-details#privacy">Privacy policy</Link>
           <Link href="/site-details#terms">Terms of use</Link><Link href="/site-details#demo">Public demo &amp; takedown</Link>
           <Link href="/site-details#research">Research</Link>
-          <Link href="/wanted">Room wanted</Link><Link href="/capture">Relay a listing</Link>
+          <Link href="/wanted">Room wanted</Link><Link href="/alerts">Alerts</Link>
+          <Link href="/trust">Trust &amp; safety</Link><Link href="/account">Account</Link>
+          <Link href="/operator">Operator</Link><Link href="/capture">Relay a listing</Link>
           <Link href="/moderate">Moderation</Link>
         </nav>
         <p className="muted small">Illustrative seed listings are labelled and off by default. No payments
