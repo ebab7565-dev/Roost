@@ -227,7 +227,7 @@ export function publicSearch(filters: SearchFilters, illustrative: ListingRecord
   // Allowlist the public payload: no poster contact (stored separately),
   // duplicate/report internals, photo names or rights bookkeeping.
   return searchListings(all, filters).map(l => ({
-    id: l.id, title: l.title, suburb: l.suburb, campusSlug: l.campusSlug,
+    id: l.id, title: l.title, suburb: l.suburb, city: l.city, campusSlug: l.campusSlug,
     campusSlugs: l.campusSlugs, minStay: l.minStay, billsUnknown: l.billsUnknown,
     billsEstimateStated: l.billsEstimateStated, observationNotes: l.observationNotes, type: l.type,
     rentPerWeek: l.rentPerWeek, billsIncluded: l.billsIncluded,

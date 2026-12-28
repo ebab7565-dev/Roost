@@ -1,4 +1,20 @@
 # Decisions
+- 2026-12-28 multi-city expansion at Eb's explicit request after agent debate.
+  Debate verdict (both agents): do not expand yet — freshness, trust and
+  shortlist quality first; a thin five-city catalogue risks looking emptier
+  and staler than a deep Melbourne one. Eb chose expansion anyway, so the
+  top feasible trust/freshness/shortlist features shipped alongside: checked
+  + recheck-by dates, source-checked vs poster-confirmed trust tiers,
+  report gone/wrong-price (local-only in the read-only demo, honestly
+  labelled), price-outlier caution with sample size, arrangement/bond
+  labels, dealbreaker filters (true cost, commute, date, furnished, ensuite,
+  bills — unknown never passes), enquiry pack + shortlist notes, honest
+  city-photo/source handoff, new-since-last-visit (local). Gate that still
+  stands: no public launch or marketing of new cities until each has
+  consented/licensed supply or a recheck loop that keeps listings inside
+  their expiry window; 14–17 research listings per new city is a demo
+  skeleton, not coverage. Counts: Melbourne 300, Sydney 17, Brisbane 14,
+  Perth 14, Adelaide 14, checked 27–28 Dec 2026.
 - 2026-12-27 Roost name/logo working assets; UniRes rejected (Yugo formerly UniRes; UniRes reservation software).
 - Monash Clayton atomic segment first.
 - Supply: direct/semester turnover shopfront, consented capture/open-data engine, partner feeds plug-in. No scraping.

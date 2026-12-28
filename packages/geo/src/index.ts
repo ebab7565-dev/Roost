@@ -282,6 +282,33 @@ export const CAMPUS_COORDS: Record<string, { lat: number; lng: number; name: str
   "deakin-burwood": { lat: -37.8473, lng: 145.1146, name: "Deakin Burwood" },
   "latrobe-bundoora": { lat: -37.7215, lng: 145.0475, name: "La Trobe Bundoora" },
   "swinburne-hawthorn": { lat: -37.8222, lng: 145.0382, name: "Swinburne Hawthorn" },
+  // Sydney / Brisbane / Perth / Adelaide anchors (2026-12-28 expansion).
+  // Approximate anchor centroids for rough distance/PT estimates only.
+  "usyd-camperdown": { lat: -33.888, lng: 151.187, name: "University of Sydney, Camperdown" },
+  "uts-city": { lat: -33.883, lng: 151.201, name: "UTS City" },
+  "unsw-kensington": { lat: -33.917, lng: 151.231, name: "UNSW Kensington" },
+  "macquarie-university": { lat: -33.775, lng: 151.113, name: "Macquarie University" },
+  "sydney-cbd": { lat: -33.868, lng: 151.209, name: "Sydney CBD" },
+  "rpa-hospital": { lat: -33.889, lng: 151.183, name: "Royal Prince Alfred Hospital" },
+  "prince-of-wales-hospital": { lat: -33.918, lng: 151.242, name: "Prince of Wales Hospital" },
+  "uq-st-lucia": { lat: -27.497, lng: 153.013, name: "UQ St Lucia" },
+  "qut-gardens-point": { lat: -27.477, lng: 153.028, name: "QUT Gardens Point" },
+  "griffith-nathan": { lat: -27.552, lng: 153.052, name: "Griffith Nathan" },
+  "brisbane-cbd": { lat: -27.470, lng: 153.026, name: "Brisbane CBD" },
+  "royal-brisbane-hospital": { lat: -27.448, lng: 153.029, name: "Royal Brisbane and Women's Hospital" },
+  "pa-hospital": { lat: -27.498, lng: 153.034, name: "Princess Alexandra Hospital" },
+  "uwa-crawley": { lat: -31.981, lng: 115.819, name: "UWA Crawley" },
+  "curtin-bentley": { lat: -32.006, lng: 115.895, name: "Curtin Bentley" },
+  "ecu-joondalup": { lat: -31.745, lng: 115.770, name: "ECU Joondalup" },
+  "murdoch-university": { lat: -32.066, lng: 115.835, name: "Murdoch University" },
+  "perth-cbd": { lat: -31.953, lng: 115.858, name: "Perth CBD" },
+  "royal-perth-hospital": { lat: -31.955, lng: 115.873, name: "Royal Perth Hospital" },
+  "fiona-stanley-hospital": { lat: -32.072, lng: 115.844, name: "Fiona Stanley Hospital" },
+  "adelaide-university-city": { lat: -34.921, lng: 138.604, name: "Adelaide University, City" },
+  "flinders-bedford-park": { lat: -35.026, lng: 138.569, name: "Flinders Bedford Park" },
+  "adelaide-cbd": { lat: -34.928, lng: 138.600, name: "Adelaide CBD" },
+  "royal-adelaide-hospital": { lat: -34.920, lng: 138.587, name: "Royal Adelaide Hospital" },
+  "flinders-medical-centre": { lat: -35.023, lng: 138.568, name: "Flinders Medical Centre" },
 };
 /** Approximate suburb centroids for every suburb in the staging catalogue
  *  plus fixture-corridor suburbs. Distance sanity only, not addresses. */
@@ -317,6 +344,45 @@ export const SUBURB_COORDS: Record<string, { lat: number; lng: number }> = {
   "noble park": { lat: -37.972, lng: 145.180 }, "ormond": { lat: -37.903, lng: 145.040 },
   "south yarra": { lat: -37.839, lng: 144.992 }, "southbank": { lat: -37.825, lng: 144.966 },
 };
+
+/** City-qualified suburb centroids for the expansion cities. Suburb names
+ *  repeat across cities (Kensington in Melbourne and Sydney), so these are
+ *  keyed "city:suburb" and win over the Melbourne-only table above. */
+export const ANCHOR_CITY: Record<string, string> = {
+  "usyd-camperdown": "sydney", "uts-city": "sydney", "unsw-kensington": "sydney",
+  "macquarie-university": "sydney", "sydney-cbd": "sydney", "rpa-hospital": "sydney",
+  "prince-of-wales-hospital": "sydney",
+  "uq-st-lucia": "brisbane", "qut-gardens-point": "brisbane", "griffith-nathan": "brisbane",
+  "brisbane-cbd": "brisbane", "royal-brisbane-hospital": "brisbane", "pa-hospital": "brisbane",
+  "uwa-crawley": "perth", "curtin-bentley": "perth", "ecu-joondalup": "perth",
+  "murdoch-university": "perth", "perth-cbd": "perth", "royal-perth-hospital": "perth",
+  "fiona-stanley-hospital": "perth",
+  "adelaide-university-city": "adelaide", "flinders-bedford-park": "adelaide",
+  "adelaide-cbd": "adelaide", "royal-adelaide-hospital": "adelaide",
+  "flinders-medical-centre": "adelaide",
+};
+export const CITY_SUBURB_COORDS: Record<string, { lat: number; lng: number }> = {
+  "sydney:newtown": { lat: -33.898, lng: 151.179 }, "sydney:glebe": { lat: -33.880, lng: 151.186 },
+  "sydney:randwick": { lat: -33.914, lng: 151.241 }, "sydney:kensington": { lat: -33.911, lng: 151.224 },
+  "sydney:macquarie park": { lat: -33.783, lng: 151.125 }, "sydney:north ryde": { lat: -33.795, lng: 151.130 },
+  "sydney:redfern": { lat: -33.892, lng: 151.205 }, "sydney:ultimo": { lat: -33.880, lng: 151.198 },
+  "sydney:chippendale": { lat: -33.886, lng: 151.200 },
+  "brisbane:st lucia": { lat: -27.500, lng: 153.008 }, "brisbane:west end": { lat: -27.481, lng: 153.007 },
+  "brisbane:mount gravatt east": { lat: -27.540, lng: 153.083 },
+  "brisbane:upper mount gravatt": { lat: -27.560, lng: 153.082 },
+  "brisbane:herston": { lat: -27.450, lng: 153.025 },
+  "brisbane:south brisbane": { lat: -27.481, lng: 153.019 },
+  "brisbane:brisbane city": { lat: -27.470, lng: 153.026 },
+  "brisbane:woolloongabba": { lat: -27.494, lng: 153.035 },
+  "perth:victoria park": { lat: -31.968, lng: 115.891 },
+  "perth:east victoria park": { lat: -31.980, lng: 115.900 },
+  "perth:perth": { lat: -31.953, lng: 115.858 }, "perth:bentley": { lat: -32.005, lng: 115.898 },
+  "perth:murdoch": { lat: -32.066, lng: 115.838 }, "perth:joondalup": { lat: -31.745, lng: 115.768 },
+  "adelaide:adelaide": { lat: -34.928, lng: 138.600 },
+  "adelaide:bedford park": { lat: -35.023, lng: 138.566 },
+  "adelaide:norwood": { lat: -34.921, lng: 138.631 }, "adelaide:stepney": { lat: -34.913, lng: 138.622 },
+  "adelaide:kensington gardens": { lat: -34.923, lng: 138.647 },
+};
 const CAMPUS_PT: Record<string, { mode: string; waitMinutes: number }> = {
   "monash-clayton": { mode: "Bus (rough est.)", waitMinutes: 7 },
   "monash-caulfield": { mode: "Train/tram (rough est.)", waitMinutes: 4 },
@@ -325,11 +391,38 @@ const CAMPUS_PT: Record<string, { mode: string; waitMinutes: number }> = {
   "deakin-burwood": { mode: "Tram/bus (rough est.)", waitMinutes: 6 },
   "latrobe-bundoora": { mode: "Tram/bus (rough est.)", waitMinutes: 6 },
   "swinburne-hawthorn": { mode: "Train/tram (rough est.)", waitMinutes: 4 },
+  "usyd-camperdown": { mode: "Bus/light rail (rough est.)", waitMinutes: 5 },
+  "uts-city": { mode: "Light rail/train (rough est.)", waitMinutes: 4 },
+  "unsw-kensington": { mode: "Light rail (rough est.)", waitMinutes: 5 },
+  "macquarie-university": { mode: "Metro (rough est.)", waitMinutes: 4 },
+  "sydney-cbd": { mode: "Train/light rail (rough est.)", waitMinutes: 4 },
+  "rpa-hospital": { mode: "Bus/light rail (rough est.)", waitMinutes: 5 },
+  "prince-of-wales-hospital": { mode: "Light rail (rough est.)", waitMinutes: 5 },
+  "uq-st-lucia": { mode: "Bus/ferry (rough est.)", waitMinutes: 6 },
+  "qut-gardens-point": { mode: "Bus/ferry (rough est.)", waitMinutes: 5 },
+  "griffith-nathan": { mode: "Busway/bus (rough est.)", waitMinutes: 7 },
+  "brisbane-cbd": { mode: "Bus/train (rough est.)", waitMinutes: 5 },
+  "royal-brisbane-hospital": { mode: "Busway (rough est.)", waitMinutes: 5 },
+  "pa-hospital": { mode: "Busway (rough est.)", waitMinutes: 5 },
+  "uwa-crawley": { mode: "Bus (rough est.)", waitMinutes: 6 },
+  "curtin-bentley": { mode: "Bus (rough est.)", waitMinutes: 7 },
+  "ecu-joondalup": { mode: "Train/bus (rough est.)", waitMinutes: 6 },
+  "murdoch-university": { mode: "Train/bus (rough est.)", waitMinutes: 6 },
+  "perth-cbd": { mode: "Train/bus (rough est.)", waitMinutes: 5 },
+  "royal-perth-hospital": { mode: "Bus (rough est.)", waitMinutes: 5 },
+  "fiona-stanley-hospital": { mode: "Train/bus (rough est.)", waitMinutes: 6 },
+  "adelaide-university-city": { mode: "Tram/bus (rough est.)", waitMinutes: 5 },
+  "flinders-bedford-park": { mode: "Train/bus (rough est.)", waitMinutes: 7 },
+  "adelaide-cbd": { mode: "Tram/bus (rough est.)", waitMinutes: 5 },
+  "royal-adelaide-hospital": { mode: "Tram (rough est.)", waitMinutes: 5 },
+  "flinders-medical-centre": { mode: "Train/bus (rough est.)", waitMinutes: 7 },
 };
 export function roughEstimateForSuburb(suburb: string, campusSlug = "monash-clayton"): CommuteEstimate {
   const campus = CAMPUS_COORDS[campusSlug] ?? CAMPUS_COORDS["monash-clayton"]!;
   const pt = CAMPUS_PT[campusSlug] ?? CAMPUS_PT["monash-clayton"]!;
-  const coord = SUBURB_COORDS[suburb.toLowerCase().trim()];
+  const city = ANCHOR_CITY[campusSlug];
+  const coord = (city ? CITY_SUBURB_COORDS[`${city}:${suburb.toLowerCase().trim()}`] : undefined)
+    ?? SUBURB_COORDS[suburb.toLowerCase().trim()];
   if (!coord) {
     // Unknown suburb: honest low-confidence placeholder, never precise.
     const rough = estimateCommute(10, 2);

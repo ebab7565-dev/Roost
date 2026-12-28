@@ -1,8 +1,19 @@
 # Roost source registry
 
-Current state after the 2026-12-28 source expansion: **300 research
-listings** checked 27–28 Dec 2026 across 56 suburbs and 443 campus views.
-Flatmates is 99/300 (33%). New coverage includes Scape, UniLodge, Iglu,
+Current state after the 2026-12-28 multi-city expansion: **359 research
+listings** checked 27–28 Dec 2026 — Melbourne 300 (56 suburbs, 443 campus
+views), Sydney 17, Brisbane 14, Perth 14, Adelaide 14 (603 anchor views
+total). Flatmates is 99/359 (28%). New-city sources checked 2026-12-28 via
+individual public pages/search snippets only (no bulk scraping, no private
+groups, no copied photos/copy): Flatmates, Scape, Iglu, UniLodge, Student
+One (via IDP), Campus Perth, Yugo, The Switch, Murdoch Village, Flinders
+University residences, UNSW Study Stays, OzFlatmates, Zuwu, Genesis 1,
+realestate.com.au, and aggregators Casita/Kosmate/IDP where operator pages
+were not indexed (labelled lower confidence). New-city mix is
+student-accommodation-heavy and thin (14–17 per city vs Melbourne 300);
+several anchors rest on 1–3 listings (ECU Joondalup, Murdoch, Fiona
+Stanley, RBWH, Flinders). Adelaide share-house crawls were 27–37 days old
+at check (low confidence). 0/359 are publishable consented supply. New coverage includes Scape, UniLodge, Iglu,
 Yugo, Journal, Dwell, Student Housing Australia, Amber/GoDorm, Casita,
 UniAcco, Roomgo, Homestay.com, university residences/boards, Domain,
 realestate.com.au, rent.com.au, View, Homely, FlatmateFinders, ThinkCozy,

@@ -1,10 +1,10 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, dateFit, enquiryText, missingFields, orderedPhotos, pinPrecision, priceContext, stayCost, toggleId, trueWeeklyCost,
+import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, arrangementLabel, dateFit, enquiryText, freshnessState, missingFields, orderedPhotos, pinPrecision, priceContext, priceOutlierCaution, stayCost, toggleId, trueWeeklyCost, trustTier,
   COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
 import Image from "next/image";
 import { galleryFor, photoFor } from "./ListingPhoto";
-import { ANCHOR_CENTRES, SUBURB_CENTRES, osmEmbedUrl, osmLinkUrl } from "./geo";
+import { ANCHOR_CENTRES, osmEmbedUrl, osmLinkUrl, suburbCentre } from "./geo";
 
 // localStorage-backed id lists (shortlist/compare), shared across every card
 // and page via useSyncExternalStore + a same-tab change event. Per-device
@@ -85,8 +85,10 @@ export interface ListingCardProps {
   /** Unfiltered same-campus sample, for price-context percentile. */
   sample?: PriceSampleItem[]; campusSlug?: string;
   moveIn?: string; moveOut?: string;
+  /** Checked since this visitor last viewed the anchor (local tracking). */
+  isNew?: boolean;
 }
-export default function ListingCard({ listing, sample, campusSlug, moveIn, moveOut }: ListingCardProps) {
+export default function ListingCard({ listing, sample, campusSlug, moveIn, moveOut, isNew }: ListingCardProps) {
   const [open, setOpen] = useState(false);
   const [sourceNote, setSourceNote] = useState(""); const [compareNote, setCompareNote] = useState("");
   const [msg, setMsg] = useState(""); const [reply, setReply] = useState(""); const [note, setNote] = useState("");
@@ -97,6 +99,26 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
   const cost = stayCost(listing, stayWeeks);
   const campus = campusSlug ?? listing.campusSlug ?? "monash-clayton";
   const context = sample ? priceContext(listing, sample, campus) : null;
+  const caution = sample ? priceOutlierCaution(listing, sample, campus) : null;
+  const trust = trustTier(listing);
+  const fresh = freshnessState(listing);
+  const [reportNote, setReportNote] = useState("");
+  const report = (kind: "gone" | "wrong_price") => {
+    // Read-only demo: the report is stored only in this browser and offered
+    // as copyable text. Roost does not pretend it was sent anywhere.
+    const text = `Roost report: ${kind === "gone" ? "place appears gone" : "price appears wrong"} — ` +
+      `${listing.title}, ${listing.suburb}${listing.city ? `, ${listing.city}` : ""}` +
+      `${listing.sourceUrl ? ` (${listing.sourceUrl})` : ""}, checked ${fresh.checkedDate ?? "unknown"}.`;
+    try {
+      const key = "roost-reports";
+      const prev = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown[];
+      localStorage.setItem(key, JSON.stringify([...prev,
+        { id: listing.id, kind, at: new Date().toISOString(), text }]));
+    } catch { /* storage unavailable; copyable text below still works */ }
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setReportNote("Saved in this browser and copied — the read-only demo cannot send reports yet, " +
+      "so nothing was transmitted. Rechecks use these reports once accounts exist.");
+  };
   const fit = moveIn ? dateFit(listing, moveIn, moveOut || undefined) : null;
   const money = (n: number) => `$${Math.round(n).toLocaleString("en-AU")}`;
   const range = (lo: number, hi: number) => lo === hi ? money(lo) : `${money(lo)}–${money(hi)}`;
@@ -139,9 +161,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
       {(() => { const approved = orderedPhotos(listing.photos ?? []);
         const frames = approved.length
           ? approved.map(p => ({ src: p.storageKey, alt: p.alt, position: "50% 50%", credit: p.credit, filePage: undefined as string | undefined }))
-          : galleryFor(listing.suburb, seed).map(p => ({ src: p.src, position: p.position,
+          : galleryFor(listing.suburb, seed, listing.city).map(p => ({ src: p.src, position: p.position,
               credit: p.credit as string | undefined, filePage: p.filePage as string | undefined,
-              alt: `${p.alt} (neighbourhood photo, illustrative, not this ${listing.suburb} property)` }));
+              alt: `${p.alt} (licensed ${listing.city && listing.city !== "Melbourne" ? `${listing.city} city` : "neighbourhood"} photo, illustrative, not this property)` }));
         const frame = frames[photoIdx % frames.length]!;
         const step = (d: number) => setPhotoIdx(i => (i + d + frames.length) % frames.length);
         return (
@@ -173,7 +195,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
           {listing.observationKind === "public_source" && !approved.length && <>
             <span className="suburbOverlay" aria-hidden="true"><small>Neighbourhood</small>{listing.suburb}</span>
-            <span className="photoLabel">Neighbourhood photo — illustrative, not the property</span></>}
+            <span className="photoLabel">{listing.city && listing.city !== "Melbourne"
+              ? `${listing.city} city photo — illustrative, not the suburb or property`
+              : "Neighbourhood photo — illustrative, not the property"}</span></>}
           {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
         </div>); })()}
       {listing.sourceUrl && (
@@ -198,7 +222,12 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
           ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
           : listing.listedAddress} <span>(as listed)</span></p>}
+        <p className="cardMeta"><span className={`trustChip trust-${trust.tier}`}>{trust.label}</span>
+          {isNew && <span className="newBadge">New since your last visit</span>}</p>
+        <p className="cardMeta">{fresh.label}</p>
+        <p className="cardMeta">{arrangementLabel(listing)}</p>
         <p className="cardMeta">{accuracyLabel(listing)}</p>
+        {caution?.label && <p className="cardWarn" role="note">{caution.label}</p>}
         {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
         {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
           {fit.label} — {fit.reason}</p>}
@@ -222,7 +251,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {compareNote && <p className="cardWarn" role="status">{compareNote}</p>}
         {open && (
           <div className="expanded">
-            {(SUBURB_CENTRES[listing.suburb] || listing.latitude !== undefined) && (
+            {(suburbCentre(listing.suburb, listing.city) || listing.latitude !== undefined) && (
               <div className="mapBox">
                 <button type="button" className="compareBtn" aria-expanded={mapOpen}
                   onClick={() => setMapOpen(!mapOpen)}>{mapOpen ? "Hide map"
@@ -231,7 +260,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                     : `Show map — ${listing.suburb} (approximate)`}</button>
                 {mapOpen && (() => { const precision = pinPrecision(listing);
                   const [lat, lon] = precision !== "suburb" && listing.latitude !== undefined && listing.longitude !== undefined
-                    ? [listing.latitude, listing.longitude] : SUBURB_CENTRES[listing.suburb]!;
+                    ? [listing.latitude, listing.longitude] : suburbCentre(listing.suburb, listing.city)!;
                   const anchor = ANCHOR_CENTRES[campus];
                   return (<>
                     <iframe className="mapFrame"
@@ -285,10 +314,27 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
                   aria-label="Copyable enquiry text" /></label>
               <button type="button" className="compareBtn" onClick={copyEnquiry}>Copy enquiry</button>
               {copied && <p role="status" className="muted small">{copied}</p>}
-              <p className="photoCredit">Neighbourhood photo — illustrative, not the property:{" "}
-                <a href={photoFor(listing.suburb, seed).filePage} target="_blank"
-                rel="noopener noreferrer">{photoFor(listing.suburb, seed).credit}</a>.</p>
+              <p className="photoCredit">{listing.city && listing.city !== "Melbourne"
+                ? `${listing.city} city photo` : "Neighbourhood photo"} — illustrative, not the property:{" "}
+                <a href={photoFor(listing.suburb, seed, listing.city).filePage} target="_blank"
+                rel="noopener noreferrer">{photoFor(listing.suburb, seed, listing.city).credit}</a>.
+                Real listing photographs are only at the source — Roost never copies them.</p>
             </details>
+            <div className="handoffBox">
+              <h4>Before you enquire</h4>
+              <p className="muted small">{trust.detail}</p>
+              <ul className="handoffList">
+                <li>Open the source and confirm it is still available at the stated price.</li>
+                <li>Check the real photos and exact address there — the photo here is licensed
+                  {listing.city && listing.city !== "Melbourne" ? ` ${listing.city} city` : " neighbourhood"} photography.</li>
+                <li>Inspect in person (or live video) before paying bond or rent to anyone.</li>
+              </ul>
+              <div className="reportRow">
+                <button type="button" className="compareBtn" onClick={() => report("gone")}>Report gone</button>
+                <button type="button" className="compareBtn" onClick={() => report("wrong_price")}>Report wrong price</button>
+              </div>
+              {reportNote && <p className="muted small" role="status">{reportNote}</p>}
+            </div>
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
               Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}
             {!listing.illustrative && listing.observationKind !== "public_source" && (

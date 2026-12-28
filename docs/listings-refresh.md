@@ -48,7 +48,7 @@ Proper sustainable methodology before public launch.
   privacy/terms, trademark/domain clearance, bought hero photography.
 
 ## All-campuses catalogue + source expansion (2026-12-27/28)
-- 300 unique observations across 7 campuses (Clayton 76, Caulfield 31,
+- 359 unique observations: Melbourne 300 across 7 campuses (Clayton 76, Caulfield 31,
   UniMelb Parkville 124, RMIT City 123, Deakin Burwood 28, La Trobe
   Bundoora 35, Swinburne Hawthorn 26; a place can serve two campuses, so
   443 campus views). Each observation carries `campusSlugs`; search
@@ -60,7 +60,8 @@ Proper sustainable methodology before public launch.
   UniMelb Off-Campus 3 each, plus Dwell, homestay, co-living, agencies
   and 2 Facebook-group posts found via a public index. Six cross-source
   duplicates and one no-campus listing were excluded. Flatmates is now
-  99 of 300 (33%), down from 72%.
+  99 of 359 (28%), down from 72%. Sydney 17, Brisbane 14, Perth 14, Adelaide 14
+  checked 2026-12-28 (rooms/sublets recheck by 2027-01-04, rest 2027-01-11).
 - Exact publicly listed addresses are shown for 148 listings; 25 carry
   geocoded exact pins, the rest are labelled street/suburb approximate.
 - PT: Clayton fixture corridors unchanged; other campuses use a labelled

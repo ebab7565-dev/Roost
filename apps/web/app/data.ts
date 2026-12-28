@@ -26,6 +26,7 @@ export const seedListings: ListingRecord[] = [
  * mode. Proper rights/partner methodology is a commercial-launch gate.
  */
 interface ObservationJson {
+  city?: string;
   title: string; suburb: string; type: string; rentPerWeek: number;
   billsIncluded?: boolean | null; billsEstimatePerWeek?: number | null;
   bond?: number | null; availableFrom?: string | null; leaseWeeks?: number | null;
@@ -51,7 +52,7 @@ function observationToRecord(o: ObservationJson, campusSlug: string): ListingRec
     // Campus-suffixed id: the same place serving two campuses has a
     // campus-specific PT estimate, so each campus view is its own record.
     id: `obs-${createHash("sha256").update(`${o.sourceUrl}|${o.title}|${o.listedAddress ?? ""}|${o.rentPerWeek}`).digest("hex").slice(0, 12)}-${campusSlug}`,
-    title: o.title, suburb: o.suburb, campusSlug, campusSlugs, type,
+    title: o.title, suburb: o.suburb, city: o.city ?? "Melbourne", campusSlug, campusSlugs, type,
     rentPerWeek: o.rentPerWeek, billsIncluded: o.billsIncluded ?? false,
     billsUnknown: o.billsIncluded === null || o.billsIncluded === undefined,
     billsEstimateStated: o.billsEstimatePerWeek !== null && o.billsEstimatePerWeek !== undefined,
@@ -89,7 +90,8 @@ export function stagingObservationsForCampus(campusSlug: string): ListingRecord[
     .filter(o => (o.campusSlugs?.length ? o.campusSlugs : ["monash-clayton"]).includes(campusSlug))
     .map(o => observationToRecord(o, campusSlug));
 }
-/** Every campus view of every observation (443 records from 300 places). */
+/** Every anchor view of every observation (Melbourne 443 views / 300 places
+ *  plus Sydney/Brisbane/Perth/Adelaide research views checked 2026-12-28). */
 export const stagingObservations: ListingRecord[] = observationCatalogue.flatMap(o =>
   (o.campusSlugs?.length ? o.campusSlugs : ["monash-clayton"])
     .map(campusSlug => observationToRecord(o, campusSlug)));

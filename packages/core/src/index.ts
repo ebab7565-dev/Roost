@@ -33,6 +33,9 @@ export interface ListingPhoto {
 
 export interface ListingInput {
   title: string; suburb: string; campusSlug?: string;
+  /** City the place is in (Melbourne/Sydney/Brisbane/Perth/Adelaide). Suburb
+   *  names repeat across cities (Kensington), so geo/photo lookups need it. */
+  city?: string;
   /** All campuses this place serves (staging observations may serve two).
    *  campusSlug stays the primary/display campus for direct listings. */
   campusSlugs?: string[]; type: ListingType;
@@ -201,9 +204,27 @@ export function servesCampus(l: Pick<ListingInput,"campusSlug"|"campusSlugs">, c
 }
 export const CAMPUS_SLUGS = ["monash-clayton","monash-caulfield","unimelb-parkville",
   "rmit-city","deakin-burwood","latrobe-bundoora","swinburne-hawthorn"] as const;
+/** Every catalogue anchor slug across the five cities (2026-12-28). */
+export const ANCHOR_SLUGS = [...CAMPUS_SLUGS,
+  "usyd-camperdown","uts-city","unsw-kensington","macquarie-university","sydney-cbd",
+  "rpa-hospital","prince-of-wales-hospital",
+  "uq-st-lucia","qut-gardens-point","griffith-nathan","brisbane-cbd",
+  "royal-brisbane-hospital","pa-hospital",
+  "uwa-crawley","curtin-bentley","ecu-joondalup","murdoch-university","perth-cbd",
+  "royal-perth-hospital","fiona-stanley-hospital",
+  "adelaide-university-city","flinders-bedford-park","adelaide-cbd",
+  "royal-adelaide-hospital","flinders-medical-centre"] as const;
+export const CITY_NAMES = ["Melbourne","Sydney","Brisbane","Perth","Adelaide"] as const;
 export interface SearchFilters {
   campusSlug?: string; suburb?: string; type?: ListingType | "any"; maxTrueCost?: number;
-  availableBy?: string; minLeaseWeeks?: number; household?: string; includeIllustrative?: boolean;
+  /** City name (Melbourne/Sydney/Brisbane/Perth/Adelaide). */
+  city?: string;
+  /** Dealbreaker must-haves: unknown never passes. */
+  furnishedOnly?: boolean; ensuiteOnly?: boolean; billsIncludedOnly?: boolean;
+  availableBy?: string;
+  /** With availableBy: hide places that state no availability date. */
+  availableByHard?: boolean;
+  minLeaseWeeks?: number; household?: string; includeIllustrative?: boolean;
   /** Private staging only: factual public-source observations with source links.
    *  Never set in production mode; proper rights methodology is pre-launch. */
   includeStagingObservations?: boolean;
@@ -255,7 +276,12 @@ export function searchListings(listings: ListingRecord[], f: SearchFilters, now 
     if (q && !l.suburb.toLowerCase().includes(q) && !l.title.toLowerCase().includes(q)) return false;
     if (f.type && f.type !== "any" && l.type !== f.type) return false;
     if (f.maxTrueCost && trueWeeklyCost(l) > f.maxTrueCost) return false;
+    if (f.city && (l.city ?? "Melbourne") !== f.city) return false;
+    if (f.furnishedOnly && l.furnished !== true) return false;
+    if (f.ensuiteOnly && l.ensuite !== true) return false;
+    if (f.billsIncludedOnly && !(l.billsIncluded && !l.billsUnknown)) return false;
     if (f.availableBy && l.availableFrom && l.availableFrom > f.availableBy) return false;
+    if (f.availableBy && f.availableByHard && !l.availableFrom) return false;
     if (f.minLeaseWeeks && (l.leaseWeeks ?? 0) < f.minLeaseWeeks) return false;
     if (f.household && f.household !== "any" && l.genderSplit !== f.household) return false;
     return true;
@@ -534,6 +560,134 @@ export function wantedDemand(wanted: WantedPost[], c: WantedDemandCriteria, now 
     label: count === 0
       ? "No published room-wanted posts match this place yet. Demand shown here is aggregate only, in $50 budget bands."
       : `${count} published room-wanted post${count === 1 ? "" : "s"} match this campus, type and dates at this $50 budget band (aggregate only, no identities).` };
+}
+
+// ---------------------------------------------------------------------------
+// Trust, freshness and dealbreakers (2026-12-28 expansion debate verdict:
+// freshness/trust/shortlist quality before geographic scale). These labels
+// must never overclaim: a research observation is "source-checked", never
+// "verified available"; only a consented direct listing is poster-confirmed.
+// ---------------------------------------------------------------------------
+export type TrustTier = "poster_confirmed" | "source_checked" | "illustrative";
+export interface TrustLabel { tier: TrustTier; label: string; detail: string }
+export function trustTier(l: ListingRecord): TrustLabel {
+  if (l.illustrative || l.observationKind === "illustrative")
+    return { tier: "illustrative", label: "Illustrative — not a real place",
+      detail: "Seed data for layout only. Nothing here is available to rent." };
+  if (l.observationKind === "public_source")
+    return { tier: "source_checked", label: "Source-checked research listing",
+      detail: "Facts were read from the linked public source on the checked date. " +
+        "The poster has not confirmed availability to Roost — confirm price, " +
+        "availability and photos at the source before paying anything." };
+  if (l.consentStatus === "granted" || l.rightsStatus === "rights_holder_supplied" ||
+      l.rightsStatus === "partner_licensed")
+    return { tier: "poster_confirmed", label: "Poster-confirmed listing",
+      detail: "Posted to Roost by the rights holder or a licensed partner and moderated." };
+  return { tier: "source_checked", label: "Unconfirmed listing",
+    detail: "Consent not yet confirmed — treat as unverified and inspect in person." };
+}
+
+export interface FreshnessState {
+  checkedDate: string | null; expiresDate: string; daysLeft: number;
+  state: "fresh" | "ageing" | "stale" | "expired"; label: string;
+}
+/** Checked date + recheck-by (expiry) date, counting source-crawl age. */
+export function freshnessState(l: ListingRecord, now = new Date()): FreshnessState {
+  const days = checkedDaysAgo(l, now);
+  const total = expiryDays(l.type);
+  const daysLeft = total - days;
+  const checkedDate = (l.sourceCheckedAt ?? l.lastConfirmedAt)?.slice(0, 10) ?? null;
+  const expiresDate = new Date(now.getTime() + daysLeft * 86_400_000).toISOString().slice(0, 10);
+  const state = daysLeft < 0 ? "expired" : days > 7 ? "stale" : days > 3 ? "ageing" : "fresh";
+  const label = state === "expired"
+    ? `Checked ${checkedDate} · recheck overdue — may be gone or repriced`
+    : `Checked ${checkedDate} · recheck by ${expiresDate} (${daysLeft} day${daysLeft === 1 ? "" : "s"} left)`;
+  return { checkedDate, expiresDate, daysLeft, state, label };
+}
+
+/** Price-outlier caution vs same-anchor, same-type peers. Works from n=5
+ *  (new cities are thin) but always names the sample size; below that it
+ *  says so instead of inventing a benchmark. */
+export interface PriceCaution { caution: "low" | "high" | null; label: string | null }
+export function priceOutlierCaution(
+  l: ListingRecord, sample: PriceSampleItem[], campusSlug: string): PriceCaution {
+  const peers = sample.filter(x => x.type === l.type && servesCampus(x, campusSlug) && !x.illustrative);
+  const costs = peers.map(trueWeeklyCost);
+  if (costs.length < 5) return { caution: null, label: null };
+  const med = median(costs)!;
+  const cost = trueWeeklyCost(l);
+  if (cost < med * 0.6)
+    return { caution: "low", label:
+      `Well below similar places here (median $${Math.round(med)}/wk, n=${costs.length}) — ` +
+      "verify in person and never prepay; too-cheap is the classic scam shape." };
+  if (cost > med * 1.8)
+    return { caution: "high", label:
+      `Well above similar places here (median $${Math.round(med)}/wk, n=${costs.length}) — ` +
+      "check what justifies it (ensuite, bills, lease length) before enquiring." };
+  return { caution: null, label: null };
+}
+
+/** Arrangement + bond in plain words, e.g. "Room in share house · bond
+ *  $1,200 (about 3.2 weeks' rent) · bills extra". Unknown stays unknown. */
+export function arrangementLabel(l: ListingRecord): string {
+  const kind = l.type === "room" ? "Room in a share place"
+    : l.type === "sublet" ? "Sublet (fixed term, check landlord consent)"
+    : l.type === "lease_transfer" ? "Lease transfer (check landlord/agent consent)"
+    : l.type === "studio" ? "Studio (self-contained)"
+    : l.type === "homestay" ? "Spare room / homestay"
+    : "Whole property";
+  const bond = l.bond === undefined ? "bond not stated — ask"
+    : l.bond === 0 ? "no bond stated as $0 — confirm"
+    : `bond $${l.bond.toLocaleString("en-AU")} (about ${(l.bond / l.rentPerWeek).toFixed(1)} weeks' rent)`;
+  const bills = l.billsUnknown ? "bills not stated"
+    : l.billsIncluded ? "bills included"
+    : `bills extra (~$${l.estimatedBillsPerWeek ?? 35}/wk est.)`;
+  return `${kind} · ${bond} · ${bills}`;
+}
+
+export interface Dealbreakers {
+  furnishedOnly?: boolean; ensuiteOnly?: boolean; billsIncludedOnly?: boolean;
+  /** Hide places whose availability is unknown or after this date. */
+  availableBy?: string;
+}
+/** Hard filters: a place that does not state the must-have fails it.
+ *  Unknown never passes a dealbreaker — that is the point of one. */
+export function matchesDealbreakers(l: ListingRecord, d: Dealbreakers): boolean {
+  if (d.furnishedOnly && l.furnished !== true) return false;
+  if (d.ensuiteOnly && l.ensuite !== true) return false;
+  if (d.billsIncludedOnly && !(l.billsIncluded && !l.billsUnknown)) return false;
+  if (d.availableBy && (!l.availableFrom || l.availableFrom > d.availableBy)) return false;
+  return true;
+}
+
+/** New since the visitor's last visit to this anchor (local only). First
+ *  visit (no timestamp) marks nothing new. */
+export function isNewSinceVisit(l: ListingRecord, lastVisitIso: string | null): boolean {
+  if (!lastVisitIso) return false;
+  const checked = Date.parse(l.sourceCheckedAt ?? l.lastConfirmedAt);
+  const last = Date.parse(lastVisitIso);
+  return Number.isFinite(checked) && Number.isFinite(last) && checked > last;
+}
+
+/** One copyable enquiry pack for a whole shortlist: summary lines, source
+ *  links and the per-place questions, so a seeker can work through sources
+ *  in one sitting. No contact details are included or sent by Roost. */
+export function enquiryPack(listings: ListingRecord[]): string {
+  const lines = [`Roost enquiry pack — ${listings.length} place${listings.length === 1 ? "" : "s"}`,
+    "Confirm availability, price and photos at each source. Never pay bond or rent before inspecting.", ""];
+  listings.forEach((l, i) => {
+    lines.push(`${i + 1}. ${l.title} — ${l.suburb}${l.city ? `, ${l.city}` : ""}`);
+    lines.push(`   True cost about $${Math.round(trueWeeklyCost(l))}/week · ${arrangementLabel(l)}`);
+    lines.push(`   ${trustTier(l).label} · ${freshnessState(l).label}`);
+    if (l.sourceUrl) lines.push(`   Source: ${l.sourceUrl}`);
+    const missing = missingFields(l);
+    if (missing.length) {
+      lines.push("   Ask:");
+      for (const m of missing) lines.push(`   - ${m.question}`);
+    }
+    lines.push("");
+  });
+  return lines.join("\n").trimEnd();
 }
 
 // ---------------------------------------------------------------------------
