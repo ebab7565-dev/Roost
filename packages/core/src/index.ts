@@ -251,6 +251,36 @@ export function checkedDaysAgo(
     ? Math.max(0, Math.floor((now.getTime() - t) / 86_400_000)) + sourceCrawlAgeDays(l)
     : 999;
 }
+/** Effective expiry counts source-crawl age: a room whose source page was
+ *  already 20 days old when checked is expired, not "checked today". */
+export function isEffectivelyExpired(
+  l: Pick<ListingRecord,"sourceCheckedAt"|"lastConfirmedAt"|"observationNotes"|"type">,
+  now = new Date()): boolean {
+  return checkedDaysAgo(l, now) > expiryDays(l.type);
+}
+/** Collapse exact duplicates (same source, title, rent and address) and
+ *  cross-posted duplicates (same exact listed address, rent, type and
+ *  title), keeping the freshest/highest-confidence copy. Distinct rooms
+ *  at one operator address with different titles are kept. */
+export function dedupeListings(listings: ListingRecord[]): ListingRecord[] {
+  const conf = { high: 3, medium: 2, low: 1 } as const;
+  const byKey = new Map<string, ListingRecord>();
+  for (const l of listings) {
+    const title = l.title.toLowerCase().replace(/\s+/g, " ").trim();
+    const addr = (l.listedAddress ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const key = l.sourceUrl
+      ? `src|${l.sourceUrl}|${title}|${l.rentPerWeek}|${addr}|${l.campusSlug ?? ""}`
+      : addr && l.addressPrecision === "exact"
+        ? `addr|${addr}|${l.rentPerWeek}|${l.type}|${title}|${l.campusSlug ?? ""}`
+        : `id|${l.id}`;
+    const prev = byKey.get(key);
+    if (!prev) { byKey.set(key, l); continue; }
+    const fresher = (l.sourceCheckedAt ?? l.lastConfirmedAt) > (prev.sourceCheckedAt ?? prev.lastConfirmedAt);
+    const betterConf = (conf[l.confidence ?? "medium"] ?? 2) > (conf[prev.confidence ?? "medium"] ?? 2);
+    if (fresher || betterConf) byKey.set(key, l);
+  }
+  return [...byKey.values()];
+}
 /** Freshness score counting source-crawl age, so the number on the card
  *  agrees with the stale label beside it. */
 export function freshnessScoreFor(
@@ -274,9 +304,9 @@ export function searchListings(listings: ListingRecord[], f: SearchFilters, now 
   const out = listings.filter(l => {
     if (l.rightsStatus === "private_capture" &&
         !(f.includeStagingObservations && l.observationKind === "public_source" &&
-          l.status === "published" && !isExpired(l.lastConfirmedAt, l.type, now))) return false;
+          l.status === "published" && !isEffectivelyExpired(l, now))) return false;
     if (l.illustrative) { if (!f.includeIllustrative || l.status !== "published") return false; }
-    else if (l.status !== "published" || isExpired(l.lastConfirmedAt, l.type, now)) return false;
+    else if (l.status !== "published" || isEffectivelyExpired(l, now)) return false;
     if (f.campusSlug && !servesCampus(l, f.campusSlug)) return false;
     if (q && !l.suburb.toLowerCase().includes(q) && !l.title.toLowerCase().includes(q)) return false;
     if (f.type && f.type !== "any" && l.type !== f.type) return false;
@@ -294,16 +324,21 @@ export function searchListings(listings: ListingRecord[], f: SearchFilters, now 
     return true;
   });
   const pt = (l: ListingRecord) => l.ptMinutes ?? 45;
+  const deduped = dedupeListings(out);
+  // Stale observations sink in every sort: ageing beyond 3 days is
+  // penalised, beyond 7 days heavily. Expired ones never reach here.
+  const staleDays = (l: ListingRecord) => Math.max(0, checkedDaysAgo(l, now) - 3);
   switch (f.sort ?? "value") {
-    case "cost": return out.sort((a,b) => trueWeeklyCost(a) - trueWeeklyCost(b));
-    case "pt": return out.sort((a,b) => pt(a) - pt(b));
-    case "freshest": return out.sort((a,b) => b.lastConfirmedAt.localeCompare(a.lastConfirmedAt));
-    default: {
-      // Stale observations sink: +$2/day beyond a week since checked.
-      const stalePenalty = (l: ListingRecord) => Math.max(0, checkedDaysAgo(l, now) - 7) * 2;
-      return out.sort((a,b) => (rankingScore(trueWeeklyCost(a), pt(a)) + stalePenalty(a)) -
-        (rankingScore(trueWeeklyCost(b), pt(b)) + stalePenalty(b)));
-    }
+    case "cost": return deduped.sort((a,b) =>
+      (trueWeeklyCost(a) + staleDays(a) * 5) - (trueWeeklyCost(b) + staleDays(b) * 5));
+    case "pt": return deduped.sort((a,b) =>
+      (pt(a) + staleDays(a) * 3) - (pt(b) + staleDays(b) * 3));
+    case "freshest": return deduped.sort((a,b) =>
+      checkedDaysAgo(a, now) - checkedDaysAgo(b, now) ||
+      trueWeeklyCost(a) - trueWeeklyCost(b));
+    default: return deduped.sort((a,b) =>
+      (rankingScore(trueWeeklyCost(a), pt(a)) + staleDays(a) * 5) -
+      (rankingScore(trueWeeklyCost(b), pt(b)) + staleDays(b) * 5));
   }
 }
 export function validateWanted(w: Partial<WantedPost>): string[] {
@@ -608,7 +643,10 @@ export function freshnessState(l: ListingRecord, now = new Date()): FreshnessSta
   const total = expiryDays(l.type);
   const daysLeft = total - days;
   const checkedDate = (l.sourceCheckedAt ?? l.lastConfirmedAt)?.slice(0, 10) ?? null;
-  const expiresDate = new Date(now.getTime() + daysLeft * 86_400_000).toISOString().slice(0, 10);
+  const checkedMs = new Date(l.sourceCheckedAt ?? l.lastConfirmedAt).getTime();
+  const expiresDate = Number.isFinite(checkedMs)
+    ? new Date(checkedMs + (total - sourceCrawlAgeDays(l)) * 86_400_000).toISOString().slice(0, 10)
+    : new Date(now.getTime() + daysLeft * 86_400_000).toISOString().slice(0, 10);
   const state = daysLeft < 0 ? "expired" : days > 7 ? "stale" : days > 3 ? "ageing" : "fresh";
   const label = state === "expired"
     ? `Checked ${checkedDate} · recheck overdue — may be gone or repriced`

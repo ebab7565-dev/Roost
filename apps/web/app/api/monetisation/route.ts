@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isPublicDemoMode, monetisationState } from "../../../lib/env";
 import { createAdBidDraft, createPromotionDraft } from "../../../lib/store";
 export const dynamic = "force-dynamic";
-export async function GET(){ return NextResponse.json(monetisationState()); }
+export async function GET(){ return NextResponse.json({ ...monetisationState(), publicDemo: isPublicDemoMode() }); }
 export async function POST(req:Request){
   if (isPublicDemoMode()) return NextResponse.json(
     { ok:false, errors:["public_demo_read_only_submissions_disabled"] }, { status:403 });

@@ -142,7 +142,7 @@ describe("API city + dealbreaker gates", () => {
     process.env.NESTEGG_STAGING = "1";
     const res = await getListings(req("/api/listings?campus=usyd-camperdown&city=Sydney&max=3000"));
     const body = await res.json() as { listings: { city?: string }[]; realSourceCount: number };
-    if (Date.now() < Date.parse("2027-01-04T00:00:00Z")) expect(body.realSourceCount).toBe(111);
+    expect(body.realSourceCount).toBeGreaterThan(0); expect(body.realSourceCount).toBeLessThanOrEqual(111);
     expect(body.listings.every(l => l.city === "Sydney")).toBe(true);
     const res2 = await getListings(req("/api/listings?campus=usyd-camperdown&city=Perth&max=3000"));
     expect((await res2.json() as { listings: unknown[] }).listings).toEqual([]);

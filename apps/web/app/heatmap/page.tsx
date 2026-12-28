@@ -5,7 +5,7 @@ import HeatMap from "./HeatMap";
 
 interface Data { pins: HeatPin[]; suburbs: SuburbStat[]; cities: CityStat[];
   checkedDates: string[]; exactPins: number; suburbPins: number;
-  listedAddressPins: number; snapshotNote: string }
+  listedAddressPins: number; catalogueTotal?: number; excludedExpired?: number; snapshotNote: string }
 const CITIES = ["Melbourne", "Sydney", "Brisbane", "Perth", "Adelaide"];
 // Cream -> orange -> maroon, discrete bins (no gradient slop, legend in $).
 const BIN_COLOURS = ["#f3d9ae", "#eda25c", "#e86a17", "#b03a2e", "#7c1d22"];
@@ -55,7 +55,8 @@ export default function HeatmapPage() {
       <div className="resultsHead"><div>
         <h1 className="pageTitle">Price heatmap</h1>
         <p className="muted">Research listings snapshot, checked {data.checkedDates.join(" and ")}.
-          Every listing is pinned: {data.exactPins} exact-address pins (geocoded, as publicly listed)
+          Every unexpired listing is pinned ({data.pins.length} of {data.catalogueTotal ?? data.pins.length};
+          {data.excludedExpired ?? 0} expired checks hidden): {data.exactPins} exact-address pins (geocoded, as publicly listed)
           and {data.suburbPins} approximate suburb pins spread around the suburb centre for readability —
           not addresses. {data.listedAddressPins} listings show a publicly listed address/street.</p>
         <p className="muted small">{data.snapshotNote} Suburb change is shown only where the same suburb

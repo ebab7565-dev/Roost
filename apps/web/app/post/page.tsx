@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { TYPE_LABELS, trueWeeklyCost, validateListing, type ListingType } from "@roost/core";
+import DemoNotice, { friendlyErrors } from "../DemoNotice";
 
 export default function PostPage() {
   const [v, setV] = useState({ title:"", suburb:"Clayton", campusSlug:"monash-clayton", type:"room" as ListingType,
@@ -52,13 +53,14 @@ export default function PostPage() {
       body: JSON.stringify({ listing, posterContact: v.posterContact }) });
     const d = await r.json();
     setResult(r.ok ? `Submitted to moderation. Listing id ${d.listing.id}. Keep your reconfirm token private: ${d.reconfirmToken} (dev only — production emails it). Rooms/sublets expire in 7 days, others 14, unless reconfirmed.`
-      : `Not submitted: ${(d.errors ?? []).join(", ")}`);
+      : `Not submitted: ${friendlyErrors(d.errors)}.`);
     } catch { setResult("Not submitted: network error, please try again."); }
     finally { setSubmitting(false); }
   };
   return (
     <section className="results postPage">
       <h1>Post a listing</h1>
+      <DemoNotice action="Posting" />
       <p className="muted">Free. Optional promotion is built but not launched; no payment is taken now. Contact is relay-only — no public email or phone.
         Every listing and photo is held for moderation first. Dev: photo hashes and rights records are stored, image bytes await approved storage.</p>
       <form className="formGrid postCard" onSubmit={e => e.preventDefault()}>

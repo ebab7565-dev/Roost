@@ -70,7 +70,7 @@ export default function Image() {
               maxWidth: 900,
             }}
           >
-            Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.
+            Rooms ranked by true weekly cost, commute estimate and checked-date freshness.
           </div>
           <div
             style={{
@@ -84,7 +84,7 @@ export default function Image() {
               fontFamily: "monospace",
             }}
           >
-            1585 ROOMS · MELBOURNE SYDNEY BRISBANE PERTH ADELAIDE&nbsp;&nbsp;·&nbsp;&nbsp;CHECKED 27–28 DEC&nbsp;&nbsp;·&nbsp;&nbsp;PUBLIC DEMO
+            RESEARCH DEMO · MELBOURNE SYDNEY BRISBANE PERTH ADELAIDE · CHECKED 27–28 DEC 2026
           </div>
         </div>
       </div>

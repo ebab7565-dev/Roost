@@ -7,12 +7,13 @@ import { heatmapData, suburbStats, type HeatPin } from "./heatmap";
 import { POST as monetisationPost } from "../app/api/monetisation/route";
 
 describe("heatmap honesty", () => {
-  const data = heatmapData();
-  it("pins every one of the 1585 research listings", () => {
-    expect(data.pins).toHaveLength(1585);
-    expect(data.exactPins + data.suburbPins).toBe(1585);
-    expect(data.exactPins).toBe(25);
-    expect(data.suburbPins).toBe(1560);
+  const data = heatmapData(new Date("2026-12-28T12:00:00Z"));
+  it("pins unexpired research listings; expired checks hidden", () => {
+    expect(data.catalogueTotal).toBe(1585);
+    expect(data.pins.length + data.excludedExpired).toBe(1585);
+    expect(data.excludedExpired).toBeGreaterThan(0);
+    expect(data.exactPins + data.suburbPins).toBe(data.pins.length);
+    expect(data.exactPins).toBeLessThanOrEqual(25);
   });
   it("exact pins only where a listed address was geocoded; others approximate", () => {
     for (const p of data.pins) {
@@ -22,7 +23,7 @@ describe("heatmap honesty", () => {
       }
       if (p.addressPrecision === "suburb") expect(p.listedAddress).toBeUndefined();
     }
-    expect(data.listedAddressPins).toBe(523);
+    expect(data.listedAddressPins).toBeLessThanOrEqual(523);
   });
   it("checked dates are the only time axis; change needs comparable samples", () => {
     expect(data.checkedDates).toEqual(["2026-12-27", "2026-12-28"]);
