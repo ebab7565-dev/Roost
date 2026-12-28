@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { enquiryPack, type ListingRecord } from "@roost/core";
+import { decodeShortlistShare, encodeShortlistShare, enquiryPack, type ListingRecord } from "@roost/core";
 import ListingCard, { useStoredIds } from "../ListingCard";
 
 function readNotes(): Record<string, string> {
@@ -17,16 +17,33 @@ export default function ShortlistPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const { ids: shortIds } = useStoredIds("roost-shortlist");
   const compare = useStoredIds("roost-compare");
+  const [sharedIds, setSharedIds] = useState<string[]>([]);
   useEffect(() => {
+    // Shared shortlist link (?share=id,id): ids only, never notes/contact.
+    requestAnimationFrame(() => setSharedIds(decodeShortlistShare(new URLSearchParams(window.location.search).get("share"))));
     fetch("/api/listings?illustrative=1").then(r => r.json())
       .then(d => { setAll(d.listings ?? []); setNotes(readNotes()); });
   }, []);
-  const short = all.filter(l => shortIds.includes(l.id));
+  const viewingShared = sharedIds.length > 0;
+  const short = all.filter(l => (viewingShared ? sharedIds : shortIds).includes(l.id));
   const copyPack = async () => {
     try {
       await navigator.clipboard.writeText(enquiryPack(short));
       setPackNote("Enquiry pack copied — summaries, source links and questions for every saved place. Paste it wherever you keep notes; Roost sends nothing.");
     } catch { setPackNote("Copy failed — your browser blocked clipboard access."); }
+  };
+  const copyShareLink = async () => {
+    const url = `${window.location.origin}/shortlist?share=${encodeShortlistShare(shortIds)}`;
+    try { await navigator.clipboard.writeText(url);
+      setPackNote("Share link copied — it carries listing ids only, never your notes or contact details. Anyone with the link can view this shortlist.");
+    } catch { setPackNote(`Copy this share link: ${url}`); }
+  };
+  const downloadPack = () => {
+    const blob = new Blob([enquiryPack(short)], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "roost-enquiry-pack.txt"; a.click();
+    URL.revokeObjectURL(a.href);
+    setPackNote("Enquiry pack downloaded — summaries, source links and questions. Roost sends nothing.");
   };
   const setNote = (id: string, value: string) => {
     const next = { ...notes, [id]: value };
@@ -37,10 +54,14 @@ export default function ShortlistPage() {
     <section className="results">
       <div className="resultsHead">
         <div><h1 className="pageTitle">Shortlist</h1>
-          <p className="muted">{short.length} saved place{short.length === 1 ? "" : "s"} · saved on this device only until accounts exist</p></div>
+          <p className="muted">{short.length} saved place{short.length === 1 ? "" : "s"} · {viewingShared ? "shared shortlist (view only)" : "saved on this device only until accounts exist"}</p></div>
         <div className="shortlistActions">
           {short.length > 0 && <button type="button" className="compareBtn" onClick={copyPack}>
             Copy enquiry pack ({short.length})</button>}
+          {short.length > 0 && <button type="button" className="compareBtn" onClick={downloadPack}>
+            Download enquiry pack</button>}
+          {!viewingShared && short.length > 0 && <button type="button" className="compareBtn" onClick={copyShareLink}>
+            Copy share link</button>}
           {short.length >= 2 && <Link className="primaryBtn" href="/compare"
             onClick={() => compare.setIds(shortIds.slice(0, 4))}>Compare these</Link>}
         </div>

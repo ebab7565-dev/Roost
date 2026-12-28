@@ -369,7 +369,7 @@ export function postWanted(
   repo.save(db);
   return { ok: true, errors: [], wanted };
 }
-export function listWanted(campusSlug?: string): (WantedPost & { matchCount: number })[] {
+export function listWanted(campusSlug?: string, catalogue: ListingRecord[] = []): (WantedPost & { matchCount: number })[] {
   expireStale();
   const db = repo.load();
   return db.wanted
@@ -379,7 +379,7 @@ export function listWanted(campusSlug?: string): (WantedPost & { matchCount: num
       notes: w.notes ? scrubContactDetails(w.notes).text : w.notes,
       householdPref: w.householdPref ? scrubContactDetails(w.householdPref).text : w.householdPref,
       reportCount: undefined,
-      matchCount: wantedMatches(w, db.listings).length,
+      matchCount: wantedMatches(w, [...db.listings, ...catalogue]).length,
     }));
 }
 /** Aggregate-only wanted demand for the post form. Never returns posts. */

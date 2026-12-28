@@ -37,7 +37,8 @@ export default function WantedPage() {
     {note&&<p role="status">{note}</p>}
     <h2>Looking now ({rows.length})</h2><div className="wantedGrid">
     {rows.map(w=><article key={w.id} className="wantedCard"><h3>{w.displayName||"Room seeker"}</h3>
-      <p><strong>Up to ${w.maxTrueCost}/week</strong> · {w.suburbs.join(", ")||"any suburb"} · {w.types.join(", ")}{w.moveInBy?` · by ${w.moveInBy}`:""} · {w.matchCount} current match{w.matchCount===1?"":"es"}</p>
+      <p><strong>Up to ${w.maxTrueCost}/week</strong> · {w.suburbs.join(", ")||"any suburb"} · {w.types.join(", ")}{w.moveInBy?` · by ${w.moveInBy}`:""} · {w.matchCount} current match{w.matchCount===1?"":"es"} in the research snapshot</p>
+      <p><a className="sourceLink" href={`/search?campus=${w.campusSlug}&max=${w.maxTrueCost}`}>See matching places →</a></p>
       {facts(w).length>0&&<div className="profileFacts">{facts(w).map(f=><span key={f}>{f}</span>)}</div>}
       {w.notes&&<p>{w.notes}</p>}
       <label>Your display name<input value={reply[w.id]?.name??""} onChange={e=>setReply(p=>({...p,[w.id]:{name:e.target.value,message:p[w.id]?.message??""}}))} /></label>

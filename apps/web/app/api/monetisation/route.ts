@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { monetisationState } from "../../../lib/env";
+import { isPublicDemoMode, monetisationState } from "../../../lib/env";
 import { createAdBidDraft, createPromotionDraft } from "../../../lib/store";
 export const dynamic = "force-dynamic";
 export async function GET(){ return NextResponse.json(monetisationState()); }
 export async function POST(req:Request){
+  if (isPublicDemoMode()) return NextResponse.json(
+    { ok:false, errors:["public_demo_read_only_submissions_disabled"] }, { status:403 });
   const state=monetisationState(); const b=await req.json().catch(()=>null);
   if(!b) return NextResponse.json({ok:false,errors:["body_required"]},{status:400});
   // Drafts are safe to create; activation/payment stays off until launch switches.

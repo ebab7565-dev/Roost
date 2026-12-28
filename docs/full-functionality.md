@@ -27,3 +27,28 @@ Built, not launched commercially.
 - Existing auth roles/guards, repository adapter, moderation queue, audit,
   rate limits, photo rights/moderation and email consent templates remain.
 - Public demo stays read-only, noindex, non-commercial; write APIs return 403.
+
+## Build-all pass (2026-12-28)
+- `/heatmap`: every one of the 1585 research listings pinned on a static
+  lat/lng scatter (no API key/tiles). 25 exact-address pins (geocoded as
+  publicly listed), 1560 approximate suburb pins spread around suburb
+  centres; 523 show a publicly listed address/street. City + checked-date
+  filters, rent-quintile legend, click pin for summary + Source link.
+  Suburb median/range/n shown; change only where the same suburb has
+  >=5 observations on each of two checked dates, labelled a sample shift
+  between different listings. Checked dates are the only time axis.
+- `/alerts`: local-first saved searches matched against the snapshot.
+  Email alerts wait for hosted accounts/email approval; nothing is sent.
+- Shortlist sharing (`?share=` ids only, never notes/contact) and
+  enquiry-pack copy + download.
+- `/operator`: aggregate dashboard + per-source permission status
+  (all research-only, 0 publishable consented supply). No outreach.
+- `/trust`: scam check, bond/lease checklist, report flow
+  (browser-local + copied in the read-only demo).
+- `/account`: accounts/DB/auth/photo/moderation readiness, real posting
+  flow, local profile draft. No password collected; hosted services off.
+- Room Wanted match counts now match against the research catalogue in
+  staging/demo, with a link to matching places; replies stay in Roost.
+- Migration 0006: alert subscriptions, shortlist shares, source
+  permissions, price observations (checked history only), checklist
+  progress — RLS enabled. Monetisation writes now also 403 in demo.
