@@ -31,7 +31,7 @@ export const RLS_REQUIRED_TABLES = [
   "commute_cache", "poster_contacts", "enquiries", "reconfirm_tokens",
   "profiles", "wanted_replies", "promotions", "ad_bids", "ad_impressions",
   "alert_subscriptions", "shortlist_shares", "source_permissions",
-  "price_observations", "checklist_progress",
+  "price_observations", "checklist_progress", "photo_audit_events",
 ] as const;
 
 function rlsEnabledTables(sql: string): Set<string> {

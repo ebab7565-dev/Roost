@@ -48,12 +48,16 @@ describe("photo importer rights", () => {
       licenceRef: "CC BY 4.0 https://example.org/licence" }))).toEqual([]);
   });
   it("only approved photos display, cover first", () => {
-    const a = photo({ storageKey: "a.jpg", moderationStatus: "approved", sortOrder: 1 });
-    const b = photo({ storageKey: "b.jpg", moderationStatus: "approved", sortOrder: 0, isCover: false });
-    const c = photo({ storageKey: "c.jpg", moderationStatus: "pending", sortOrder: 0 });
-    expect(canDisplayPhoto(c)).toBe(false);
-    expect(orderedPhotos([a, b, c]).map(p => p.storageKey)).toEqual(["b.jpg", "a.jpg"]);
-    expect(orderedPhotos([{ ...a, isCover: true }, b]).map(p => p.storageKey)).toEqual(["a.jpg", "b.jpg"]);
+    const rights = { rightsApprover: "Poster", rightsScope: "this listing",
+      rightsGrantedAt: "2026-12-28T00:00:00Z", suppliedByRightsHolder: true };
+    const a = photo({ ...rights, storageKey: "a.jpg", moderationStatus: "approved", sortOrder: 1 });
+    const b = photo({ ...rights, storageKey: "b.jpg", moderationStatus: "approved", sortOrder: 0, isCover: false });
+    const c = photo({ ...rights, storageKey: "c.jpg", moderationStatus: "pending", sortOrder: 0 });
+    const ctx = { featureEnabled: true, listingEnabled: true, operatorEnabled: true };
+    expect(canDisplayPhoto(c, ctx)).toBe(false);
+    expect(canDisplayPhoto(a)).toBe(false); // flag off by default
+    expect(orderedPhotos([a, b, c], ctx).map(p => p.storageKey)).toEqual(["b.jpg", "a.jpg"]);
+    expect(orderedPhotos([{ ...a, isCover: true }, b], ctx).map(p => p.storageKey)).toEqual(["a.jpg", "b.jpg"]);
   });
   it("import normalisation dedupes by hash and marks cover", () => {
     const h = "a".repeat(64);

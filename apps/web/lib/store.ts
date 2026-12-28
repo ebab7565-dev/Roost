@@ -1,3 +1,4 @@
+import { photoImportEnabled } from "./env";
 /**
  * Phase 1 store: business logic over a repository adapter
  * (lib/repository.ts). Dev persistence is a labelled JSON file; production
@@ -243,7 +244,12 @@ export function publicSearch(filters: SearchFilters, illustrative: ListingRecord
     observationKind: l.observationKind, ptMinutes: l.ptMinutes, ptMode: l.ptMode,
     distanceKm: l.distanceKm, ptBasis: l.ptBasis,
     ptWalkMinutes: l.ptWalkMinutes, ptWaitMinutes: l.ptWaitMinutes, ptRideMinutes: l.ptRideMinutes,
-    photos: orderedPhotos(l.photos ?? []),
+    photoDisplayEnabled: photoImportEnabled() && l.photoImportEnabled === true &&
+      l.operatorPhotoImportEnabled === true,
+    photos: orderedPhotos(l.photos ?? [], {
+      featureEnabled: photoImportEnabled(),
+      listingEnabled: l.photoImportEnabled === true,
+      operatorEnabled: l.operatorPhotoImportEnabled === true }),
     listedAddress: l.listedAddress, addressPrecision: l.addressPrecision,
     latitude: l.latitude, longitude: l.longitude, geocodeSource: l.geocodeSource,
   } as ListingRecord));

@@ -29,6 +29,32 @@ export interface ListingPhoto {
   sortOrder: number;
   isCover?: boolean;
   credit?: string;
+  /** Permission record: who approved, for what scope, when, until when.
+   *  All required before display (except licensed stock, licenceRef only). */
+  rightsApprover?: string;
+  rightsScope?: string;
+  rightsGrantedAt?: string;
+  rightsExpiresAt?: string;
+  /** True only when the file/URL was supplied by the rights holder
+   *  themselves. Never set for scraped/copied/hotlinked source photos. */
+  suppliedByRightsHolder?: boolean;
+  operatorId?: string;
+  /** Takedown/revoke: set = never display again until re-approved. */
+  revokedAt?: string;
+  revokeReason?: string;
+}
+export interface PhotoDisplayContext {
+  /** Global feature flag. Off by default everywhere. */
+  featureEnabled?: boolean;
+  operatorEnabled?: boolean;
+  listingEnabled?: boolean;
+  now?: string;
+}
+export interface PhotoAuditEvent {
+  photoId?: string; listingId?: string; operatorId?: string;
+  action: "imported_pending" | "approved" | "rejected" | "revoked" | "reinstated";
+  actor: string; at: string; reason?: string;
+  rightsBasis?: PhotoRightsBasis; rightsApprover?: string; rightsScope?: string;
 }
 
 export interface ListingInput {
@@ -56,6 +82,10 @@ export interface ListingInput {
   rightToListDeclared?: boolean; photoNames?: string[];
   /** Rights-cleared photos only (see ListingPhoto). Observations carry none. */
   photos?: ListingPhoto[];
+  operatorId?: string;
+  /** Per-listing / per-operator enable for permission-gated photos. */
+  photoImportEnabled?: boolean;
+  operatorPhotoImportEnabled?: boolean;
   /** Address exactly as publicly listed by the source/poster, if any.
    *  Never inferred from photos, maps or neighbouring listings. */
   listedAddress?: string;
@@ -68,6 +98,8 @@ export interface ListingRecord extends ListingInput {
   id: string; status: ListingStatus; createdAt: string; expiresAt: string;
   riskFlags: string[]; duplicateOf?: string; illustrative?: boolean;
   ptMinutes?: number; ptMode?: string; distanceKm?: number; reportCount?: number;
+  /** Set server-side only when flag + operator + listing enables all pass. */
+  photoDisplayEnabled?: boolean;
   /** How ptMinutes was derived, e.g. fixture timetable estimate vs real GTFS. */
   ptBasis?: string; ptWalkMinutes?: number; ptWaitMinutes?: number; ptRideMinutes?: number;
   /** Accuracy labelling for staging observations (real-source vs illustrative). */
@@ -766,6 +798,13 @@ export function validatePhoto(p: ListingPhoto): string[] {
   if (p.photoHash !== undefined && !/^[a-f0-9]{64}$/i.test(p.photoHash))
     e.push("photo_hash_must_be_sha256_hex");
   if (!Number.isInteger(p.sortOrder) || p.sortOrder < 0) e.push("photo_sort_order_invalid");
+  for (const [v, code] of [[p.rightsGrantedAt, "photo_rights_granted_at_invalid"],
+      [p.rightsExpiresAt, "photo_rights_expiry_invalid"],
+      [p.revokedAt, "photo_revoked_at_invalid"]] as const)
+    if (v !== undefined && Number.isNaN(Date.parse(v))) e.push(code);
+  if (p.rightsGrantedAt && p.rightsExpiresAt &&
+      Date.parse(p.rightsExpiresAt) <= Date.parse(p.rightsGrantedAt))
+    e.push("photo_rights_expiry_before_grant");
   if (containsContactDetails([p.alt, p.credit].filter(Boolean).join(" ")))
     e.push("photo_contact_details_not_allowed");
   return e;
@@ -780,12 +819,27 @@ export function validatePhotos(photos: ListingPhoto[]): string[] {
 }
 /** Display gate: approved + valid rights record. Pending/rejected or
  *  unlicensed photos never render; card falls back to labelled suburb art. */
-export function canDisplayPhoto(p: ListingPhoto): boolean {
-  return p.moderationStatus === "approved" && validatePhoto(p).length === 0;
+/** Complete permission record required for display. Licensed stock needs
+ *  only its licence reference; every other basis needs approver, scope,
+ *  grant date and rights-holder-supplied file/URL. */
+export function hasCompleteRightsRecord(p: ListingPhoto): boolean {
+  if (p.rightsBasis === "licensed_stock_illustrative") return Boolean(p.licenceRef?.trim());
+  return Boolean(p.rightsApprover?.trim() && p.rightsScope?.trim() &&
+    p.rightsGrantedAt && !Number.isNaN(Date.parse(p.rightsGrantedAt)) &&
+    p.suppliedByRightsHolder === true);
+}
+export function canDisplayPhoto(p: ListingPhoto, ctx: PhotoDisplayContext = {}): boolean {
+  if (!ctx.featureEnabled || !ctx.listingEnabled) return false;
+  if (p.operatorId && !ctx.operatorEnabled) return false;
+  if (p.moderationStatus !== "approved" || p.revokedAt) return false;
+  const now = Date.parse(ctx.now ?? new Date().toISOString());
+  if (p.rightsExpiresAt && Date.parse(p.rightsExpiresAt) <= now) return false;
+  return validatePhoto(p).length === 0 && hasCompleteRightsRecord(p);
 }
 /** Gallery order: cover first, then sortOrder, stable. Approved only. */
-export function orderedPhotos(photos: ListingPhoto[] = []): ListingPhoto[] {
-  return photos.filter(canDisplayPhoto)
+export function orderedPhotos(photos: ListingPhoto[] = [],
+    ctx: PhotoDisplayContext = {}): ListingPhoto[] {
+  return photos.filter(p => canDisplayPhoto(p, ctx))
     .map((p, i) => ({ p, i }))
     .sort((a, b) => Number(b.p.isCover ?? false) - Number(a.p.isCover ?? false)
       || a.p.sortOrder - b.p.sortOrder || a.i - b.i)
@@ -804,6 +858,104 @@ export function normalisePhotoImport(photos: ListingPhoto[]):
   }
   if (kept.length && !kept.some(p => p.isCover)) kept[0] = { ...kept[0]!, isCover: true };
   return { photos: kept, duplicates, errors: validatePhotos(kept) };
+}
+
+/** Moderation / takedown transitions. Every change returns an audit event
+ *  the caller must persist. Approval is blocked without a complete rights
+ *  record; revoke (takedown) takes effect immediately in canDisplayPhoto. */
+export function transitionPhoto(p: ListingPhoto,
+    action: PhotoAuditEvent["action"], actor: string,
+    opts: { at?: string; reason?: string; listingId?: string } = {}):
+    { photo: ListingPhoto; event: PhotoAuditEvent; errors: string[] } {
+  const at = opts.at ?? new Date().toISOString();
+  const errors: string[] = [];
+  let photo = { ...p };
+  if (!actor?.trim()) errors.push("photo_audit_actor_required");
+  if (action === "approved") {
+    if (p.moderationStatus !== "pending") errors.push("photo_not_pending_moderation");
+    if (p.revokedAt) errors.push("photo_revoked_cannot_approve");
+    errors.push(...validatePhoto(p));
+    if (!hasCompleteRightsRecord(p)) errors.push("photo_rights_record_incomplete");
+    if (!errors.length) photo = { ...p, moderationStatus: "approved" };
+  } else if (action === "rejected") {
+    if (p.moderationStatus !== "pending") errors.push("photo_not_pending_moderation");
+    if (!errors.length) photo = { ...p, moderationStatus: "rejected" };
+  } else if (action === "revoked") {
+    if (!opts.reason?.trim()) errors.push("photo_revoke_reason_required");
+    if (!errors.length) photo = { ...p, revokedAt: at, revokeReason: opts.reason };
+  } else if (action === "reinstated") {
+    if (!p.revokedAt) errors.push("photo_not_revoked");
+    if (!hasCompleteRightsRecord(p)) errors.push("photo_rights_record_incomplete");
+    if (!errors.length) photo = { ...p, revokedAt: undefined, revokeReason: undefined,
+      moderationStatus: "pending" };
+  }
+  return { photo, errors: [...new Set(errors)], event: {
+    photoId: p.id, listingId: opts.listingId, operatorId: p.operatorId,
+    action, actor, at, reason: opts.reason, rightsBasis: p.rightsBasis,
+    rightsApprover: p.rightsApprover, rightsScope: p.rightsScope } };
+}
+
+/** Bulk import ONLY inside a documented approval scope. The batch must be
+ *  supplied/authorised by the rights holder (their feed, file list or
+ *  upload) — this never fetches, scrapes or copies portal/Facebook photos.
+ *  Every item must target a listing inside the approved scope; anything
+ *  outside scope is rejected, not imported. Imports land pending. */
+export interface ApprovedPhotoBatch {
+  operatorId: string;
+  rightsBasis: PhotoRightsBasis;
+  rightsApprover: string;
+  rightsScope: string;
+  rightsGrantedAt: string;
+  rightsExpiresAt?: string;
+  licenceRef?: string;
+  /** Listing ids the approval covers. Empty = nothing is in scope. */
+  approvedListingIds: string[];
+  /** Attestation the files/URLs were supplied by the rights holder. */
+  suppliedByRightsHolder: true;
+  items: { listingId: string; storageKey: string; alt: string;
+    photoHash?: string; credit?: string; isCover?: boolean }[];
+}
+export function bulkImportApprovedPhotos(batch: ApprovedPhotoBatch,
+    existingHashes: string[] = [], actor = "importer", at?: string):
+    { imported: { listingId: string; photo: ListingPhoto }[];
+      rejected: { listingId: string; storageKey: string; errors: string[] }[];
+      events: PhotoAuditEvent[] } {
+  const imported: { listingId: string; photo: ListingPhoto }[] = [];
+  const rejected: { listingId: string; storageKey: string; errors: string[] }[] = [];
+  const events: PhotoAuditEvent[] = [];
+  const scope = new Set(batch.approvedListingIds);
+  const seen = new Set(existingHashes.map(h => h.toLowerCase()));
+  const perListing = new Map<string, number>();
+  for (const item of batch.items) {
+    const errors: string[] = [];
+    if (!scope.has(item.listingId)) errors.push("photo_listing_outside_approved_scope");
+    if (batch.suppliedByRightsHolder !== true) errors.push("photo_not_supplied_by_rights_holder");
+    const h = item.photoHash?.toLowerCase();
+    if (h && seen.has(h)) errors.push("photo_duplicate_hash");
+    const n = perListing.get(item.listingId) ?? 0;
+    const photo: ListingPhoto = {
+      storageKey: item.storageKey, alt: item.alt, credit: item.credit,
+      rightsBasis: batch.rightsBasis, licenceRef: batch.licenceRef,
+      attested: batch.rightsBasis === "direct_poster_upload" ||
+        batch.rightsBasis === "consented_relay_attestation" ? true : undefined,
+      rightsApprover: batch.rightsApprover, rightsScope: batch.rightsScope,
+      rightsGrantedAt: batch.rightsGrantedAt, rightsExpiresAt: batch.rightsExpiresAt,
+      suppliedByRightsHolder: true, operatorId: batch.operatorId,
+      moderationStatus: "pending", photoHash: item.photoHash,
+      sortOrder: n, isCover: item.isCover ?? n === 0 };
+    errors.push(...validatePhoto(photo));
+    if (!hasCompleteRightsRecord(photo)) errors.push("photo_rights_record_incomplete");
+    if (errors.length) { rejected.push({ listingId: item.listingId,
+      storageKey: item.storageKey, errors: [...new Set(errors)] }); continue; }
+    if (h) seen.add(h);
+    perListing.set(item.listingId, n + 1);
+    imported.push({ listingId: item.listingId, photo });
+    events.push({ listingId: item.listingId, operatorId: batch.operatorId,
+      action: "imported_pending", actor, at: at ?? new Date().toISOString(),
+      rightsBasis: batch.rightsBasis, rightsApprover: batch.rightsApprover,
+      rightsScope: batch.rightsScope });
+  }
+  return { imported, rejected, events };
 }
 
 /** Map-pin privacy: exact pin only with a publicly listed exact address

@@ -20,6 +20,7 @@ export const OPTIONAL_ENV = [
   "NESTEGG_ALLOW_DEV_MODERATION", "NESTEGG_REPOSITORY",
   "NESTEGG_DEV_STORE", "ROOST_ADS_ENABLED", "ROOST_PROMOTIONS_ENABLED",
   "ROOST_PAYMENTS_ENABLED", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+  "ROOST_PHOTO_IMPORT_ENABLED",
   "STORAGE_BUCKET", "STORAGE_ACCESS_KEY_ID", "STORAGE_SECRET_ACCESS_KEY",
 ] as const;
 
@@ -65,6 +66,12 @@ export function monetisationState(env: EnvMap = process.env) {
     weeklyPromotionFeeCents: 999,
     adSlotInterval: 8,
   };
+}
+/** Permission-gated listing photos: OFF by default. Only an explicit
+ *  ROOST_PHOTO_IMPORT_ENABLED=1 outside staging/public-demo enables them,
+ *  and per-operator + per-listing enables still apply in core. */
+export function photoImportEnabled(env: EnvMap = process.env): boolean {
+  return !isResearchCatalogueMode(env) && env.ROOST_PHOTO_IMPORT_ENABLED === "1";
 }
 export interface EnvValidation { ok: boolean; missing: string[]; warnings: string[]; }
 
