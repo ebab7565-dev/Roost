@@ -15,7 +15,7 @@ Eb approved a public, non-commercial demonstration on Vercel Hobby on
 
 ## Demo guardrails in code
 
-- 1550 research observations (Melbourne 300, Sydney 317, Brisbane 329, Perth 300, Adelaide 304; checked 27–28 Dec 2026) are labelled as research/demo, with source name,
+- 1585 research observations (Melbourne 308, Sydney 317, Brisbane 338, Perth 313, Adelaide 309; checked 27–28 Dec 2026) are labelled as research/demo, with source name,
   source link, checked date, confidence, stale/expiry labels and exact address
   only where publicly listed.
 - Neighbourhood photos are licensed and labelled illustrative; listing photos

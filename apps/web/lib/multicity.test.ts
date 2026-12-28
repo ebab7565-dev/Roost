@@ -13,18 +13,18 @@ import { observationCatalogue, stagingObservations, stagingObservationsForCampus
 import { MemoryRepository, setRepository } from "./store";
 
 const CITY_COUNTS: Record<string, number> = {
-  Melbourne: 300, Sydney: 317, Brisbane: 329, Perth: 300, Adelaide: 304,
+  Melbourne: 308, Sydney: 317, Brisbane: 338, Perth: 313, Adelaide: 309,
 };
 const ANCHOR_COUNTS: Record<string, number> = {
   "usyd-camperdown": 111, "uts-city": 134, "unsw-kensington": 77,
   "macquarie-university": 52, "sydney-cbd": 102, "rpa-hospital": 54,
-  "prince-of-wales-hospital": 71, "uq-st-lucia": 111, "qut-gardens-point": 87,
-  "griffith-nathan": 66, "brisbane-cbd": 198, "royal-brisbane-hospital": 78,
-  "pa-hospital": 111, "uwa-crawley": 23, "curtin-bentley": 122, "ecu-joondalup": 37,
-  "murdoch-university": 41, "perth-cbd": 147, "royal-perth-hospital": 110,
-  "fiona-stanley-hospital": 41, "adelaide-university-city": 214,
-  "flinders-bedford-park": 57, "adelaide-cbd": 278, "royal-adelaide-hospital": 149,
-  "flinders-medical-centre": 57,
+  "prince-of-wales-hospital": 71, "uq-st-lucia": 116, "qut-gardens-point": 91,
+  "griffith-nathan": 69, "brisbane-cbd": 204, "royal-brisbane-hospital": 79,
+  "pa-hospital": 114, "uwa-crawley": 28, "curtin-bentley": 128, "ecu-joondalup": 38,
+  "murdoch-university": 43, "perth-cbd": 157, "royal-perth-hospital": 111,
+  "fiona-stanley-hospital": 43, "adelaide-university-city": 218,
+  "flinders-bedford-park": 59, "adelaide-cbd": 282, "royal-adelaide-hospital": 150,
+  "flinders-medical-centre": 58,
 };
 beforeEach(() => { setRepository(new MemoryRepository()); delete process.env.NESTEGG_PRODUCTION_MODE; });
 afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PUBLIC_DEMO;
@@ -53,7 +53,7 @@ describe("five-city catalogue", () => {
   });
   it("new-city listings: checked 2026-12-28, https source, sane PT, no contact details", () => {
     const fresh = stagingObservations.filter(l => l.city && l.city !== "Melbourne");
-    expect(fresh.length).toBe(2528);
+    expect(fresh.length).toBe(2589);
     for (const l of fresh) {
       expect(l.sourceCheckedAt).toBe("2026-12-28T00:00:00Z");
       expect(l.sourceUrl).toMatch(/^https:\/\//);

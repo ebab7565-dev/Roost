@@ -222,3 +222,7 @@ SUBURB_PHOTOS["Noble Park"] = SUBURB_PHOTOS["Springvale South"]!;
 SUBURB_PHOTOS["Ormond"] = SUBURB_PHOTOS["Caulfield South"]!;
 SUBURB_PHOTOS["South Yarra"] = SUBURB_PHOTOS["Prahran"]!;
 SUBURB_PHOTOS["Southbank"] = SUBURB_PHOTOS["Melbourne CBD"]!;
+SUBURB_PHOTOS["Brooklyn"] = SUBURB_PHOTOS["Footscray"]!;
+SUBURB_PHOTOS["Werribee"] = SUBURB_PHOTOS["Footscray"]!;
+SUBURB_PHOTOS["Clyde North"] = SUBURB_PHOTOS["Clayton"]!;
+SUBURB_PHOTOS["Moonee Ponds"] = SUBURB_PHOTOS["North Melbourne"]!;
