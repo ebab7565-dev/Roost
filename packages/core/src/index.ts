@@ -229,7 +229,7 @@ export interface SearchFilters {
   availableBy?: string;
   /** With availableBy: hide places that state no availability date. */
   availableByHard?: boolean;
-  minLeaseWeeks?: number; household?: string; includeIllustrative?: boolean;
+  minLeaseWeeks?: number; household?: string; maxHousehold?: number; maxPtMinutes?: number; includeIllustrative?: boolean;
   /** Private staging only: factual public-source observations with source links.
    *  Never set in production mode; proper rights methodology is pre-launch. */
   includeStagingObservations?: boolean;
@@ -289,6 +289,8 @@ export function searchListings(listings: ListingRecord[], f: SearchFilters, now 
     if (f.availableBy && f.availableByHard && !l.availableFrom) return false;
     if (f.minLeaseWeeks && (l.leaseWeeks ?? 0) < f.minLeaseWeeks) return false;
     if (f.household && f.household !== "any" && l.genderSplit !== f.household) return false;
+    if (f.maxHousehold && (l.householdCount === undefined || l.householdCount > f.maxHousehold)) return false;
+    if (f.maxPtMinutes && (l.ptMinutes === undefined || l.ptMinutes > f.maxPtMinutes)) return false;
     return true;
   });
   const pt = (l: ListingRecord) => l.ptMinutes ?? 45;

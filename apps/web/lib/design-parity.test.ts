@@ -25,7 +25,7 @@ describe("POC design parity contracts", () => {
     expect(home).toContain("A place to land, with people who fit");
     expect(home).toContain("HERO_PHOTO");
     expect(home).toContain("Have a room to fill? Post a listing");
-    for (const label of ["Near", "Suburb or stop", "Listing type", "Max per week", "Refine", "Move in by"])
+    for (const label of ["Near", "Suburb or stop", "Listing type", "Max per week", "Refine", "Move-in date", "Max people", "Min stay (weeks)", "Max commute (min)", "Furnished", "Ensuite", "Bills included"])
       expect(bar).toContain(label);
     // No proof-fact filler, no popular/stats/how-it-works sections on home.
     for (const banned of ["proofFacts", "True weekly cost</strong>", "Ranked by PT time",
@@ -69,8 +69,8 @@ describe("POC design parity contracts", () => {
   it("card is carsales parity: photo, four specs, household box, footer type, flush View source", () => {
     const card = read("ListingCard.tsx");
     for (const s of ["galleryMain", "View source", "household", "heartBtn", "compareBtn",
-      "Illustrative listing", "Direct listing", "specTable", "cardMeta",
-      "PT to campus", "Distance", "Bed / bath", "Available"])
+      "Illustrative listing", "Direct listing", "compactSpecs", "cardMeta",
+      "SpecIcon", "compactSpecs", "Public transport", "Available ${availableLabel}"])
       expect(card).toContain(s);
     // No rank eyebrow, no pill badge, suburb not repeated in the title.
     expect(card).not.toContain("best value");

@@ -344,3 +344,28 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .profileFacts span{border:1px solid var(--line);padding:3px 8px;font-size:12px;font-weight:600}
 .promotionBox{grid-column:1/-1;border:1px solid var(--amber);background:#fff8ec;padding:16px}
 @media(max-width:760px){.wantedGrid{grid-template-columns:1fr}.searchBar{grid-template-columns:1fr 1fr}}
+.compactSpecs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);font-family:var(--font-plex-mono),"IBM Plex Mono",monospace}
+.compactSpecs span{white-space:nowrap}
+.cardFooter{margin-top:10px}
+
+.compactSpecs span{display:inline-flex;align-items:center;gap:5px}.compactSpecs svg{color:var(--muted);flex:none}
+/* Home search: clear hairline sections both ways, stacked rows and fields. */
+.searchBar>label:nth-child(-n+3){border-bottom:1px solid var(--line)}
+.searchBar>label:nth-child(3){border-right:0}
+.searchBar>label:nth-child(4),.searchBar>label:nth-child(5){border-right:1px solid var(--line)}
+@media(max-width:760px){
+  .searchBar>label{border-bottom:1px solid var(--line)}
+  .searchBar>label:nth-child(odd){border-right:1px solid var(--line)}
+  .searchBar>label:nth-child(even){border-right:0}
+  .searchBar>label:nth-child(5){grid-column:1/-1;border-right:0}
+}
+.refine summary{display:flex;align-items:center;gap:6px}
+.refine summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s ease;margin-top:-3px}
+.refine[open] summary::after{transform:rotate(225deg);margin-top:3px}
+
+.refineGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:10px;background:var(--card)}
+.refineGrid label{border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;max-width:none}
+.refineGrid label:nth-child(3n){border-right:0}
+.refineGrid label:nth-last-child(-n+3){border-bottom:0}
+.refineGrid .check{flex-direction:row;align-items:center;font-size:14px;color:var(--ink)}
+@media(max-width:760px){.refineGrid{grid-template-columns:1fr 1fr}.refineGrid label:nth-child(3n){border-right:1px solid var(--line)}.refineGrid label:nth-child(even){border-right:0}.refineGrid label:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.refineGrid label:nth-last-child(-n+2){border-bottom:0}}
