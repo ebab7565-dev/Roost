@@ -18,7 +18,7 @@ export const metadata = {
   description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
   openGraph: {
     title: "Roost — A place to land, with people who fit",
-    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 138 Melbourne rooms checked 27 Dec.",
+    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 300 Melbourne rooms checked 27–28 Dec.",
     type: "website",
     locale: "en_AU",
     siteName: "Roost",

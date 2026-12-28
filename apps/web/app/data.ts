@@ -50,7 +50,7 @@ function observationToRecord(o: ObservationJson, campusSlug: string): ListingRec
   return {
     // Campus-suffixed id: the same place serving two campuses has a
     // campus-specific PT estimate, so each campus view is its own record.
-    id: `obs-${createHash("sha256").update(o.sourceUrl).digest("hex").slice(0, 12)}-${campusSlug}`,
+    id: `obs-${createHash("sha256").update(`${o.sourceUrl}|${o.title}|${o.listedAddress ?? ""}|${o.rentPerWeek}`).digest("hex").slice(0, 12)}-${campusSlug}`,
     title: o.title, suburb: o.suburb, campusSlug, campusSlugs, type,
     rentPerWeek: o.rentPerWeek, billsIncluded: o.billsIncluded ?? false,
     billsUnknown: o.billsIncluded === null || o.billsIncluded === undefined,
@@ -89,7 +89,7 @@ export function stagingObservationsForCampus(campusSlug: string): ListingRecord[
     .filter(o => (o.campusSlugs?.length ? o.campusSlugs : ["monash-clayton"]).includes(campusSlug))
     .map(o => observationToRecord(o, campusSlug));
 }
-/** Every campus view of every observation (173 records from 138 places). */
+/** Every campus view of every observation (443 records from 300 places). */
 export const stagingObservations: ListingRecord[] = observationCatalogue.flatMap(o =>
   (o.campusSlugs?.length ? o.campusSlugs : ["monash-clayton"])
     .map(campusSlug => observationToRecord(o, campusSlug)));

@@ -4,5 +4,12 @@
     "imported": 38,
     "catalogue": 37,
     "changes": []
+  },
+  {
+    "at": "2026-12-28T00:00:00Z",
+    "imported": 162,
+    "catalogue": 300,
+    "changes": [],
+    "note": "Source expansion: PBSA operators, aggregators/universities/homestay, portals/community/registers; 6 cross-source duplicates and 1 no-campus listing excluded"
   }
 ]

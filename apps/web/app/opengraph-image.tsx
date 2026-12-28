@@ -84,7 +84,7 @@ export default function Image() {
               fontFamily: "monospace",
             }}
           >
-            138 MELBOURNE ROOMS&nbsp;&nbsp;·&nbsp;&nbsp;CHECKED 27 DEC&nbsp;&nbsp;·&nbsp;&nbsp;PUBLIC DEMO
+            300 MELBOURNE ROOMS&nbsp;&nbsp;·&nbsp;&nbsp;CHECKED 27–28 DEC&nbsp;&nbsp;·&nbsp;&nbsp;PUBLIC DEMO
           </div>
         </div>
       </div>

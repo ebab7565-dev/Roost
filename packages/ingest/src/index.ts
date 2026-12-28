@@ -65,8 +65,8 @@ export interface Observation {
   householdCount?: number | null; ageRange?: string | null; genderSplit?: string | null;
   furnished?: boolean | null; ensuite?: boolean | null;
   campusSlugs?: string[]; minStay?: string | null; leaseMonths?: number | null;
-  /** Only when the source publicly lists it. Audit 2026-12-27: 0 of 138
-   *  observations carry an exact street address; street names only. */
+  /** Only when the source publicly lists it. Exact pins also need
+   *  coordinates + geocode source; otherwise precision stays street/suburb. */
   listedAddress?: string | null;
   addressPrecision?: "exact" | "street" | "suburb" | null;
   latitude?: number | null; longitude?: number | null;
@@ -74,12 +74,15 @@ export interface Observation {
   sourceName: string; sourceUrl: string; checkedAt: string;
   confidence: "high" | "medium" | "low"; summary: string; notes?: string;
 }
-export function observationKey(o: Pick<Observation,"sourceUrl"|"suburb"|"rentPerWeek"|"type">): string {
-  try { const u = new URL(o.sourceUrl); return `${u.hostname}${u.pathname}`.toLowerCase().replace(/\/$/,""); }
-  catch { return `${o.suburb}|${o.type}|${o.rentPerWeek}`.toLowerCase(); }
+export function observationKey(o: Pick<Observation,"sourceUrl"|"suburb"|"rentPerWeek"|"type"|"title"|"listedAddress">): string {
+  // One property/rate-card page can carry several distinct room types, so
+  // identity is source page + title + listed address, not URL alone.
+  const identity = `${o.title}|${o.listedAddress ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
+  try { const u = new URL(o.sourceUrl); return `${u.hostname}${u.pathname}|${identity}`.toLowerCase().replace(/\/$/,""); }
+  catch { return `${o.suburb}|${o.type}|${o.rentPerWeek}|${identity}`.toLowerCase(); }
 }
 const CONFIDENCE_RANK = { high: 3, medium: 2, low: 1 } as const;
-/** Dedupe by source URL: newest check wins, confidence breaks ties, and
+/** Dedupe by source page + room identity: newest check wins, confidence breaks ties, and
  *  campusSlugs/notes from the losing copy are preserved (union). */
 export function dedupeObservations(obs: Observation[]): { kept: Observation[]; duplicates: Observation[] } {
   const seen = new Map<string, Observation>(); const duplicates: Observation[] = [];

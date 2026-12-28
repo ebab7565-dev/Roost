@@ -309,6 +309,13 @@ export const SUBURB_COORDS: Record<string, { lat: number; lng: number }> = {
   "springvale": { lat: -37.950, lng: 145.153 }, "springvale south": { lat: -37.975, lng: 145.145 },
   "st kilda east": { lat: -37.862, lng: 144.995 }, "thornbury": { lat: -37.755, lng: 145.005 },
   "west melbourne": { lat: -37.807, lng: 144.935 },
+  "bentleigh": { lat: -37.918, lng: 145.038 }, "bentleigh east": { lat: -37.912, lng: 145.065 },
+  "box hill north": { lat: -37.808, lng: 145.125 }, "brunswick east": { lat: -37.770, lng: 144.978 },
+  "brunswick west": { lat: -37.764, lng: 144.924 }, "coburg": { lat: -37.742, lng: 144.966 },
+  "collingwood": { lat: -37.800, lng: 144.986 }, "footscray": { lat: -37.801, lng: 144.900 },
+  "glen huntly": { lat: -37.894, lng: 145.040 }, "mitcham": { lat: -37.817, lng: 145.189 },
+  "noble park": { lat: -37.972, lng: 145.180 }, "ormond": { lat: -37.903, lng: 145.040 },
+  "south yarra": { lat: -37.839, lng: 144.992 }, "southbank": { lat: -37.825, lng: 144.966 },
 };
 const CAMPUS_PT: Record<string, { mode: string; waitMinutes: number }> = {
   "monash-clayton": { mode: "Bus (rough est.)", waitMinutes: 7 },
