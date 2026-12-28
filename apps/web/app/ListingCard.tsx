@@ -181,15 +181,11 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           onTouchEnd={e => { const x = e.changedTouches[0]?.clientX;
             if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 40) step(x < touchX ? 1 : -1);
             setTouchX(null); }}>
-          {listing.sourceUrl ? (
-            <a className="gallerySourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer"
-              aria-label={`View listing photographs: open original listing on ${sourceDomain} in a new tab`}>
-              <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
-                sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
-              <span className="gallerySourceAffordance">View listing photographs ↗</span>
-            </a>) : (
-            <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
-              sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />)}
+          <Image className="cardPhoto" src={frame.src} alt={frame.alt} fill unoptimized
+            sizes="(max-width: 900px) 100vw, 560px" style={{ objectPosition: frame.position }} />
+          {listing.sourceUrl && (
+            <a className="gallerySourceButton" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={`Source: open original listing on ${sourceDomain} in a new tab`}>Source ↗</a>)}
           {frames.length > 1 && <>
             <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
             <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
@@ -238,7 +234,6 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {compareNote && <p className="cardWarn" role="status">{compareNote}</p>}
         {open && (
           <div className="expanded">
-            {listing.sourceUrl && <a className="listingPhotosLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">View listing photographs ↗</a>}
         <p className="cardMeta">{(listing.ptMode ?? "PT").replace(" (est.)", "")} · {stayLabel}</p>
         <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
@@ -358,10 +353,10 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         )}
       </div>
       {open && (listing.sourceUrl
-        ? <a className="viewSource" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">View source on {sourceDomain} ↗</a>
+        ? <a className="viewSource" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">Source · {sourceDomain} ↗</a>
         : <button type="button" className="viewSource" onClick={() => setSourceNote(listing.illustrative
             ? "Illustrative listing — in the live product this opens the original post. Nothing here is available to rent."
-            : "Direct listing — there is no external post. Message the poster through the Roost relay above.")}>View source</button>)}
+            : "Direct listing — there is no external post. Message the poster through the Roost relay above.")}>Source</button>)}
     </article>
   );
 }

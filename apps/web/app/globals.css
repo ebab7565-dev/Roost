@@ -3,8 +3,7 @@
    cream paper (Eb theme, distinct from Perch tram green). --green/--amber
    variable names retained from the port, values are maroon/orange.
    Real Melbourne photography, IBM Plex, hairlines,
-   square corners, no gradients, no filler. Marketplace blue is used only
-   on View source, as in the POC. */
+   square corners, no gradients, no filler. Source actions use Roost maroon. */
 :root{
   --ink:#341114; --muted:#75544c; --green:#7c1d22; --green-dark:#4a1116;
   --amber:#e86a17; --paper:#faf1e3; --card:#fffaf1; --line:#e6d5c3;
@@ -159,7 +158,7 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
 .photoCredit a,footer a{text-decoration:underline;text-underline-offset:2px}
 .sourceNote{background:#fdf3d7;border-top:1px solid #d9a62e;padding:10px 14px;
   font-size:14px;margin:14px -20px -16px}
-.viewSource{display:block;width:100%;background:var(--blue);color:#fff;border:0;
+.viewSource{display:block;width:100%;background:var(--green);color:#fff;border:0;
   border-radius:0;margin:0;min-height:48px;padding:14px;font:inherit;font-size:16px;
   font-weight:700;cursor:pointer}
 .warn{background:#fdf0e2;border:1px solid var(--amber);border-radius:2px;padding:12px 14px}
@@ -301,13 +300,11 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .secondaryDetails{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .secondaryDetails summary{cursor:pointer;font-weight:700;color:var(--green)}
 
-.gallerySourceLink{position:absolute;inset:0;display:block;cursor:pointer}
-.gallerySourceLink:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
-.gallerySourceAffordance{position:absolute;right:8px;bottom:8px;z-index:3;background:var(--blue,#1d4ed8);
-  color:#fff;font-size:12px;font-weight:700;padding:5px 10px}
+.gallerySourceButton{position:absolute;right:8px;bottom:8px;z-index:3;background:var(--green);
+  color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border:1px solid rgba(255,255,255,.65)}
+.gallerySourceButton:hover{background:var(--green-dark)}
 .galleryMain .galleryArrow,.galleryMain .galleryDots{z-index:3}
 
-.listingPhotosLink{display:block;padding:8px 14px;font-size:13px;font-weight:700;color:var(--blue,#1d4ed8);text-decoration:underline;text-underline-offset:2px;border-bottom:1px solid var(--line,#e5ddd0)}
 
 .demoBanner{margin:0;padding:10px 20px;background:#fdf0e2;border-bottom:1px solid var(--amber);color:var(--ink);font-size:14px;line-height:1.45}
 .demoBanner a{font-weight:700}

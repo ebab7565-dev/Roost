@@ -28,7 +28,7 @@ export default function SiteDetails() {
         confidence, and expires or is labelled stale as that check ages. Exact addresses appear
         only where the source publicly listed them. Roost does not copy or hotlink listing
         photographs; neighbourhood photography is licensed and labelled illustrative, and
-        “View listing photographs” opens the original source.</p>
+        the maroon “Source” button opens the original source.</p>
       <p>Availability, price and household details may have changed since the checked date.
         Always verify on the source, inspect in person, and never pay bond or rent before
         verifying identity and right to rent. The demo takes no payments and sends no enquiries
