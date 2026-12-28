@@ -66,9 +66,9 @@ describe("POC design parity contracts", () => {
       expect(search).toContain(s);
     expect(search).not.toContain("<label>Campus");
   });
-  it("card is carsales parity: photo, four specs, household box, footer type, flush View source", () => {
+  it("card is carsales parity: photo, four specs, household box, footer type, flush Source", () => {
     const card = read("ListingCard.tsx");
-    for (const s of ["galleryMain", "View source", "household", "heartBtn", "compareBtn",
+    for (const s of ["galleryMain", "Source ·", "household", "heartBtn", "compareBtn",
       "Illustrative listing", "Direct listing", "compactSpecs", "cardMeta",
       "SpecIcon", "compactSpecs", "Public transport", "Available ${availableLabel}"])
       expect(card).toContain(s);

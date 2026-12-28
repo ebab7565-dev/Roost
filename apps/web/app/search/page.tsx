@@ -57,8 +57,7 @@ function SearchInner() {
     const ctrl = new AbortController();
     fetch(`/api/listings?${p}`, { signal: ctrl.signal }).then(r => r.json())
       .then(d => { setError(false); setPublicDemo(Boolean(d.publicDemo)); setAdsEnabled(Boolean(d.monetisation?.adsEnabled)); setPriceSample(d.priceSample ?? []);
-        setResults((d.listings ?? []).filter((l: ListingRecord) =>
-        true)); setLoaded(true); })
+        setResults(d.listings ?? []); setLoaded(true); })
       .catch(e => { if (e?.name !== "AbortError") { setError(true); setLoaded(true); } });
     return () => ctrl.abort();
   }, [f, campus, city]);

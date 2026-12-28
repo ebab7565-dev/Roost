@@ -24,11 +24,13 @@ describe("gallery and map", () => {
       "ArrowLeft", "ArrowRight", "onTouchStart", "Show map", "approximate centre",
       "OpenStreetMap contributors", "Neighbourhood photo — illustrative, not the property", "galleryMain",
       "orderedPhotos", "pinPrecision", "exact address as listed",
-      "View listing photographs", "gallerySourceLink", "open original listing"])
+      "gallerySourceButton", "Source ↗", "open original listing"])
       expect(card).toContain(s);
     // One gallery only: main picture area, no duplicate below.
     expect(card.match(/galleryMain/g)).toHaveLength(1);
     expect(card).not.toContain('className="gallery"');
+    expect(card).not.toContain("View listing photographs");
+    expect(card).not.toContain("gallerySourceLink");
   });
 });
 
@@ -76,10 +78,10 @@ describe("neighbourhood photos", () => {
     expect(starts.size).toBeGreaterThan(1);
     expect(galleryFor("Clayton", "x")).toHaveLength(SUBURB_PHOTOS["Clayton"]!.length);
   });
-  it("card labels neighbourhood photo and links listing photographs", () => {
+  it("card labels neighbourhood photo and links only via Source button", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
     for (const s of ["Neighbourhood photo — illustrative, not the property",
-      "View listing photographs ↗", "listingPhotosLink", "galleryFor(listing.suburb, seed, listing.city)"])
+      "gallerySourceButton", "Source ↗", "galleryFor(listing.suburb, seed, listing.city)"])
       expect(card).toContain(s);
   });
 });
