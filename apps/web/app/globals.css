@@ -362,3 +362,10 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .refine summary{display:flex;align-items:center;gap:6px}
 .refine summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s ease;margin-top:-3px}
 .refine[open] summary::after{transform:rotate(225deg);margin-top:3px}
+
+.refineGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);margin-top:10px;background:var(--card)}
+.refineGrid label{border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0;max-width:none}
+.refineGrid label:nth-child(3n){border-right:0}
+.refineGrid label:nth-last-child(-n+3){border-bottom:0}
+.refineGrid .check{flex-direction:row;align-items:center;font-size:14px;color:var(--ink)}
+@media(max-width:760px){.refineGrid{grid-template-columns:1fr 1fr}.refineGrid label:nth-child(3n){border-right:1px solid var(--line)}.refineGrid label:nth-child(even){border-right:0}.refineGrid label:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.refineGrid label:nth-last-child(-n+2){border-bottom:0}}

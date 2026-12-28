@@ -25,7 +25,7 @@ describe("POC design parity contracts", () => {
     expect(home).toContain("A place to land, with people who fit");
     expect(home).toContain("HERO_PHOTO");
     expect(home).toContain("Have a room to fill? Post a listing");
-    for (const label of ["Near", "Suburb or stop", "Listing type", "Max per week", "Refine", "Move in by"])
+    for (const label of ["Near", "Suburb or stop", "Listing type", "Max per week", "Refine", "Move-in date", "Max people", "Min stay (weeks)", "Max commute (min)", "Furnished", "Ensuite", "Bills included"])
       expect(bar).toContain(label);
     // No proof-fact filler, no popular/stats/how-it-works sections on home.
     for (const banned of ["proofFacts", "True weekly cost</strong>", "Ranked by PT time",

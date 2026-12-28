@@ -7,7 +7,7 @@ import { CITIES, anchorBySlug, anchorsForCity, cityBySlug, type CitySlug } from 
 
 const DEFAULTS = { q: "", type: "any", max: "900", maxPt: "120", availableBy: "",
   minLease: "", household: "any", sort: "value", illustrative: false,
-  moveIn: "", moveOut: "", furnished: false, ensuite: false, billsIncluded: false };
+  moveIn: "", moveOut: "", furnished: false, ensuite: false, billsIncluded: false, maxHousehold: "" };
 
 function SearchInner() {
   const params = useSearchParams();
@@ -30,7 +30,11 @@ function SearchInner() {
   }, [anchorSlug]);
   const [f, setF] = useState({ ...DEFAULTS, q: params.get("q") ?? "",
     type: params.get("type") || "any", max: params.get("max") || "900",
-    availableBy: params.get("availableBy") ?? "", illustrative: params.get("illustrative") === "1" });
+    availableBy: params.get("availableBy") ?? "", illustrative: params.get("illustrative") === "1",
+    maxPt: params.get("maxPt") || "120", minLease: params.get("minLease") ?? "",
+    household: params.get("household") || "any", maxHousehold: params.get("maxHousehold") ?? "",
+    moveIn: params.get("moveIn") ?? "", furnished: params.get("furnished") === "1",
+    ensuite: params.get("ensuite") === "1", billsIncluded: params.get("billsIncluded") === "1" });
   const [results, setResults] = useState<ListingRecord[]>([]);
   const [priceSample, setPriceSample] = useState<PriceSampleItem[]>([]);
   const [loaded, setLoaded] = useState(false); const [error, setError] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
@@ -43,6 +47,8 @@ function SearchInner() {
     if (f.availableBy) p.set("availableBy", f.availableBy);
     if (f.minLease) p.set("minLease", f.minLease);
     if (f.household !== "any") p.set("household", f.household);
+    if (f.maxHousehold) p.set("maxHousehold", f.maxHousehold);
+    if (f.maxPt !== "120") p.set("maxPt", f.maxPt);
     p.set("sort", f.sort);
     if (f.illustrative) p.set("illustrative", "1");
     if (f.furnished) p.set("furnished", "1");
@@ -52,7 +58,7 @@ function SearchInner() {
     fetch(`/api/listings?${p}`, { signal: ctrl.signal }).then(r => r.json())
       .then(d => { setError(false); setPublicDemo(Boolean(d.publicDemo)); setAdsEnabled(Boolean(d.monetisation?.adsEnabled)); setPriceSample(d.priceSample ?? []);
         setResults((d.listings ?? []).filter((l: ListingRecord) =>
-        (l.ptMinutes ?? 45) <= Number(f.maxPt))); setLoaded(true); })
+        true)); setLoaded(true); })
       .catch(e => { if (e?.name !== "AbortError") { setError(true); setLoaded(true); } });
     return () => ctrl.abort();
   }, [f, campus, city]);
@@ -65,6 +71,7 @@ function SearchInner() {
   if (f.availableBy) chips.push(["availableBy", `Available by ${f.availableBy}`]);
   if (f.minLease) chips.push(["minLease", `Lease ${f.minLease}+ wks`]);
   if (f.household !== "any") chips.push(["household", `Household ${f.household}`]);
+  if (f.maxHousehold) chips.push(["maxHousehold", `Max ${f.maxHousehold} people`]);
   if (f.illustrative) chips.push(["illustrative", "Illustrative seed on"]);
   if (f.moveIn) chips.push(["moveIn", `Move in ${f.moveIn}`]);
   if (f.moveOut) chips.push(["moveOut", `Move out ${f.moveOut}`]);
@@ -111,7 +118,8 @@ function SearchInner() {
               minimum stay. Unknown dates are labelled unclear, never guessed.</p>
             <label>Available by (must state a date)<input type="date" value={f.availableBy} onChange={e => set("availableBy", e.target.value)} /></label>
             <label>Min lease (weeks)<input type="number" value={f.minLease} onChange={e => set("minLease", e.target.value)} /></label>
-            <label>Household<select value={f.household} onChange={e => set("household", e.target.value)}>
+            <label>Max people in household<input type="number" min="1" max="20" value={f.maxHousehold} onChange={e => set("maxHousehold", e.target.value)} placeholder="Any" /></label>
+            <label>Household mix<select value={f.household} onChange={e => set("household", e.target.value)}>
               <option value="any">Any</option><option value="M+F">M+F</option><option value="F">F</option><option value="M">M</option></select></label>
             <p className="muted small"><strong>Must-haves (dealbreakers).</strong> A place that
               does not state the must-have is hidden — unknown never passes.</p>

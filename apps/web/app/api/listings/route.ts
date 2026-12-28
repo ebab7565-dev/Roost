@@ -17,6 +17,8 @@ export async function GET(req: Request) {
     availableBy: p.get("availableBy") ?? undefined,
     minLeaseWeeks: p.get("minLease") ? Number(p.get("minLease")) : undefined,
     household: p.get("household") ?? undefined,
+    maxHousehold: p.get("maxHousehold") ? Number(p.get("maxHousehold")) : undefined,
+    maxPtMinutes: p.get("maxPt") ? Number(p.get("maxPt")) : undefined,
     city: p.get("city") ?? undefined,
     furnishedOnly: p.get("furnished") === "1",
     ensuiteOnly: p.get("ensuite") === "1",

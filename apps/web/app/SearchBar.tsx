@@ -31,7 +31,18 @@ export default function SearchBar() {
         <option value="300">Up to $300</option><option value="400">Up to $400</option><option value="500">Up to $500</option></select></label>
       <button type="submit">Search</button>
       <details className="refine"><summary>Refine</summary>
-        <label>Move in by<input type="date" name="availableBy" /></label>
+        <div className="refineGrid">
+        <label>Move-in date<input type="date" name="moveIn" /></label>
+        <label>Available by<input type="date" name="availableBy" /></label>
+        <label>Max people<input type="number" name="maxHousehold" min="1" max="20" placeholder="Any" /></label>
+        <label>Min stay (weeks)<input type="number" name="minLease" min="1" placeholder="Any" /></label>
+        <label>Max commute (min)<input type="number" name="maxPt" min="5" step="5" placeholder="Any" /></label>
+        <label>Household mix<select name="household" defaultValue="any"><option value="any">Any</option><option value="M+F">M+F</option><option value="F">F</option><option value="M">M</option></select></label>
+        <label className="check"><input type="checkbox" name="furnished" value="1" /> Furnished</label>
+        <label className="check"><input type="checkbox" name="ensuite" value="1" /> Ensuite</label>
+        <label className="check"><input type="checkbox" name="billsIncluded" value="1" /> Bills included</label>
+        </div>
+        <p className="muted small">Unknown details never pass a must-have filter.</p>
       </details>
     </form>
   );
