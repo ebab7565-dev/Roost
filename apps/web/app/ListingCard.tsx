@@ -86,9 +86,9 @@ export interface ListingCardProps {
   sample?: PriceSampleItem[]; campusSlug?: string;
   moveIn?: string; moveOut?: string;
   /** Checked since this visitor last viewed the anchor (local tracking). */
-  isNew?: boolean;
+  isNew?: boolean; promoted?: boolean;
 }
-export default function ListingCard({ listing, sample, campusSlug, moveIn, moveOut, isNew }: ListingCardProps) {
+export default function ListingCard({ listing, sample, campusSlug, moveIn, moveOut, isNew, promoted }: ListingCardProps) {
   const [open, setOpen] = useState(false);
   const [sourceNote, setSourceNote] = useState(""); const [compareNote, setCompareNote] = useState("");
   const [msg, setMsg] = useState(""); const [reply, setReply] = useState(""); const [note, setNote] = useState("");
@@ -151,7 +151,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
     <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">
       {listing.sourceName ?? sourceDomain} ↗</a>) : null;
   return (
-    <article className={open ? "card lifted" : "card"}
+    <article className={`${open ? "card lifted" : "card"}${promoted ? " adCard" : ""}`}
       onClick={e => {
         if ((e.target as HTMLElement).closest("button,a,input,textarea,select,label,details")) return;
         if (window.getSelection()?.toString()) return;
@@ -200,39 +200,13 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
               : "Neighbourhood photo — illustrative, not the property"}</span></>}
           {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
         </div>); })()}
-      {listing.sourceUrl && (
-        <a className="listingPhotosLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">
-          View listing photographs ↗</a>)}
-      <div className="cardBody">
+      <div className="cardBody">{promoted && <span className="adLabel">PROMOTED</span>}
         <button type="button" className="cardToggle" onClick={() => setOpen(!open)} aria-expanded={open}>
           <h3>{cleanTitle(listing)}</h3>
-          <span className="subtitle">{subtitleFor(listing)}</span>
         </button>
         <p className="price">${Math.round(trueCost)}<span className="perWeek">/week</span>{" "}
           <span>{listing.billsIncluded ? "incl. bills" : `incl. est. bills · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35}`}</span></p>
-        <dl className="specTable">
-          <div><dt>PT to campus</dt><dd>{listing.ptMinutes ?? "—"} min · {(listing.ptMode ?? "PT").replace(" (est.)", "")}</dd></div>
-          <div><dt>Distance</dt><dd>{listing.distanceKm ?? "—"} km</dd></div>
-          <div><dt>Bed / bath</dt><dd>{bedLabel} · {listing.bathrooms ?? "—"} bath</dd></div>
-          <div><dt>Available</dt><dd>{availableLabel} · {stayLabel}</dd></div>
-        </dl>
-        <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}
-          {listing.genderSplit === "F" ? " · Women only (per source)"
-            : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
-        {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
-          ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
-          : listing.listedAddress} <span>(as listed)</span></p>}
-        <p className="cardMeta"><span className={`trustChip trust-${trust.tier}`}>{trust.label}</span>
-          {isNew && <span className="newBadge">New since your last visit</span>}</p>
-        <p className="cardMeta">{fresh.label}</p>
-        <p className="cardMeta">{arrangementLabel(listing)}</p>
-        <p className="cardMeta">{accuracyLabel(listing)}</p>
-        {caution?.label && <p className="cardWarn" role="note">{caution.label}</p>}
-        {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
-        {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
-          {fit.label} — {fit.reason}</p>}
-        {listing.riskFlags.length > 0 && (
-          <p className="cardWarn">Risk flagged — inspect in person, never prepay.</p>)}
+        <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}</p>
         <div className="cardFooter">
           <button type="button" className="heartBtn" onClick={() => short.toggle(listing.id)}
             aria-pressed={short.ids.includes(listing.id)}
@@ -251,6 +225,29 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {compareNote && <p className="cardWarn" role="status">{compareNote}</p>}
         {open && (
           <div className="expanded">
+            {listing.sourceUrl && <a className="listingPhotosLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">View listing photographs ↗</a>}
+        <dl className="specTable">
+          <div><dt>PT to campus</dt><dd>{listing.ptMinutes ?? "—"} min · {(listing.ptMode ?? "PT").replace(" (est.)", "")}</dd></div>
+          <div><dt>Distance</dt><dd>{listing.distanceKm ?? "—"} km</dd></div>
+          <div><dt>Bed / bath</dt><dd>{bedLabel} · {listing.bathrooms ?? "—"} bath</dd></div>
+          <div><dt>Available</dt><dd>{availableLabel} · {stayLabel}</dd></div>
+        </dl>
+        <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
+        {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
+          ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
+          : listing.listedAddress} <span>(as listed)</span></p>}
+        <p className="cardMeta"><span className={`trustChip trust-${trust.tier}`}>{trust.label}</span>
+          {isNew && <span className="newBadge">New since your last visit</span>}</p>
+        <p className="cardMeta">{fresh.label}</p>
+        <p className="cardMeta">{arrangementLabel(listing)}</p>
+        <p className="cardMeta">{accuracyLabel(listing)}</p>
+        {caution?.label && <p className="cardWarn" role="note">{caution.label}</p>}
+        {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
+        {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
+          {fit.label} — {fit.reason}</p>}
+        {listing.riskFlags.length > 0 && (
+          <p className="cardWarn">Risk flagged — inspect in person, never prepay.</p>)}
+
             {(suburbCentre(listing.suburb, listing.city) || listing.latitude !== undefined) && (
               <div className="mapBox">
                 <button type="button" className="compareBtn" aria-expanded={mapOpen}

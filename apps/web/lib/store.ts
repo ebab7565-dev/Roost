@@ -10,18 +10,18 @@ import {
   assertCanPublish, expiresAtFor, findDuplicate, isExpired, rateLimitAllows,
   reconfirmTokenUsable, riskFlags, scrubContactDetails, searchListings,
   orderedPhotos, validateEnquiry, validateListing, validateWanted, wantedDemand, wantedMatches,
-  type WantedDemand, type WantedDemandCriteria,
+  type WantedDemand, type WantedDemandCriteria, promotedListingQuote, runAdAuction, validateAdBid, type AdBid,
   type ListingInput, type ListingRecord, type SearchFilters, type WantedPost,
 } from "@roost/core";
 import { estimateForSuburb } from "@roost/geo";
 import { moderationAccess } from "./auth";
 import {
   selectRepository, type AuditEntry, type DbShape, type Enquiry,
-  type RoostRepository, type Report,
+  type RoostRepository, type Report, type WantedReply, type Promotion,
 } from "./repository";
 
 export { FileRepository, JsonFileRepository, MemoryRepository, PostgresRepository } from "./repository";
-export type { AuditEntry, DbShape, Enquiry, RoostRepository, Report, Repository } from "./repository";
+export type { AuditEntry, DbShape, Enquiry, RoostRepository, Report, Repository, WantedReply, Promotion } from "./repository";
 
 let repo: RoostRepository = selectRepository();
 /**
@@ -373,7 +373,7 @@ export function listWanted(campusSlug?: string): (WantedPost & { matchCount: num
   expireStale();
   const db = repo.load();
   return db.wanted
-    .filter(w => w.status === "published" && (!campusSlug || w.campusSlug === campusSlug))
+    .filter(w => w.status === "published" && w.visibility !== "matched_only" && (!campusSlug || w.campusSlug === campusSlug))
     .map(w => ({
       ...w,
       notes: w.notes ? scrubContactDetails(w.notes).text : w.notes,
@@ -387,7 +387,40 @@ export function wantedDemandPreview(criteria: WantedDemandCriteria): WantedDeman
   expireStale();
   return wantedDemand(repo.load().wanted, criteria);
 }
+/** Replies stay inside Roost. Contact details are scrubbed, sender identity
+ *  is a display name only, and every reply is held for moderation. */
+export function replyToWanted(wantedId:string, senderName:string, message:string, rateKey="anon"):
+  {ok:boolean;errors:string[];reply?:WantedReply} {
+  const db=repo.load();
+  if (!checkRate(db,`wanted-reply:${wantedId}:${rateKey}`,5) || !checkRate(db,`wanted-reply:${rateKey}`,20)) {repo.save(db);return{ok:false,errors:["rate_limited_try_later"]};}
+  const w=db.wanted.find(x=>x.id===wantedId);
+  if (!w || w.status!=="published") {repo.save(db);return{ok:false,errors:["wanted_not_available"]};}
+  if (senderName.trim().length<1 || senderName.length>80) return{ok:false,errors:["display_name_required"]};
+  if (message.trim().length<10 || message.length>2000) return{ok:false,errors:["message_length_invalid"]};
+  const clean=scrubContactDetails(message); const cleanName=scrubContactDetails(senderName.trim()).text;
+  const reply:WantedReply={id:randomUUID(),wantedId,senderName:cleanName,message:clean.text,
+    at:new Date().toISOString(),status:"pending_moderation",contactDetailsScrubbed:clean.scrubbed};
+  db.wantedReplies.push(reply);
+  audit(db,"student","wanted_reply_submitted",{type:"wanted",id:wantedId},clean.scrubbed?"contact_details_scrubbed":undefined);
+  repo.save(db); return{ok:true,errors:[],reply};
+}
+export function createPromotionDraft(listingId:string,weeks=1):{ok:boolean;errors:string[];promotion?:Promotion;quote?:ReturnType<typeof promotedListingQuote>} {
+  const db=repo.load(); const l=db.listings.find(x=>x.id===listingId);
+  if(!l) return{ok:false,errors:["listing_not_found"]};
+  const quote=promotedListingQuote(weeks);
+  const promotion:Promotion={id:randomUUID(),listingId,weeks:quote.weeks,totalCents:quote.totalCents,status:"draft",createdAt:new Date().toISOString()};
+  db.promotions.push(promotion); repo.save(db); return{ok:true,errors:[],promotion,quote};
+}
+export function createAdBidDraft(input:Omit<AdBid,"id"|"spentCents"|"status">):{ok:boolean;errors:string[];bid?:AdBid} {
+  const errors=validateAdBid(input); if(errors.length)return{ok:false,errors};
+  const db=repo.load(); const bid:AdBid={...input,id:randomUUID(),spentCents:0,status:"draft"};
+  db.adBids.push(bid); repo.save(db); return{ok:true,errors:[],bid};
+}
+export function selectAdListing(filters:{city?:string;type?:never;maxTrueCost?:number}={}) {
+  const db=repo.load(); const result=runAdAuction(db.adBids,db.listings,filters);
+  return result.winner ? {listing:db.listings.find(l=>l.id===result.winner!.listingId),clearingPriceCents:result.clearingPriceCents} : null;
+}
 export function _resetForTests(): void { repo.save({
   listings: [], wanted: [], audit: [], enquiries: [], reports: [], tokens: [],
-  posterContacts: {}, rate: {},
+  posterContacts: {}, rate: {}, wantedReplies: [], adBids: [], promotions: [],
 }); }

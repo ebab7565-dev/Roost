@@ -59,7 +59,7 @@ export default function PostPage() {
   return (
     <section className="results postPage">
       <h1>Post a listing</h1>
-      <p className="muted">Free. No payments through Roost, ever. Contact is relay-only — no public email or phone.
+      <p className="muted">Free. Optional promotion is built but not launched; no payment is taken now. Contact is relay-only — no public email or phone.
         Every listing and photo is held for moderation first. Dev: photo hashes and rights records are stored, image bytes await approved storage.</p>
       <form className="formGrid postCard" onSubmit={e => e.preventDefault()}>
         <label>Title<input value={v.title} onChange={e=>set("title",e.target.value)} placeholder="Sunny room near Clayton station" /></label>
@@ -98,6 +98,15 @@ export default function PostPage() {
         <label>Your email for relay + reconfirm (never public)<input type="email" value={v.posterContact} onChange={e=>set("posterContact",e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={v.rightToListDeclared} onChange={e=>set("rightToListDeclared",e.target.checked)} />
           I declare I have the right to list this place and the details are accurate.</label>
+      <div className="promotionBox">
+        <h4>Promote this listing (coming soon)</h4>
+        <p>After moderation, you will be able to promote for <strong>$9.99 per week</strong>.
+          No auto-renew. Paid placement is labelled, matched to search filters, and never buys a trust badge.
+          Payments are switched off until launch, so nothing is charged today.</p>
+        <label>Promotion weeks<select defaultValue="1"><option value="1">1 week · $9.99</option>
+          <option value="2">2 weeks · $19.98</option><option value="4">4 weeks · $39.96</option></select></label>
+        <button type="button" disabled>Promotion not launched yet</button>
+      </div>
       <div className="featureBox demandBox" aria-live="polite">
         <h4>Demand for a place like this</h4>
         <p>{demand ? demand.label : "Checking published room-wanted posts…"}</p>
