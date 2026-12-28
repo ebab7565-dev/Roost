@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { HeatPin, SuburbStat, CityStat } from "../../lib/heatmap";
+import HeatMap from "./HeatMap";
 
 interface Data { pins: HeatPin[]; suburbs: SuburbStat[]; cities: CityStat[];
   checkedDates: string[]; exactPins: number; suburbPins: number;
@@ -12,8 +13,6 @@ function bins(rents: number[]): number[] {
   const v = [...rents].sort((a, b) => a - b);
   return [0.2, 0.4, 0.6, 0.8].map(q => v[Math.min(v.length - 1, Math.floor(q * v.length))] ?? 0);
 }
-const colourFor = (rent: number, edges: number[]) =>
-  BIN_COLOURS[edges.filter(e => rent > e).length]!;
 
 export default function HeatmapPage() {
   const [data, setData] = useState<Data | null>(null);
@@ -21,6 +20,14 @@ export default function HeatmapPage() {
   const [date, setDate] = useState("all");
   const [selected, setSelected] = useState<HeatPin | null>(null);
   const [suburb, setSuburb] = useState<string>("");
+  const [focus, setFocus] = useState<{ lat: number; lng: number; zoom: number; key: string } | null>(null);
+  const focusSeq = useRef(0);
+  const focusPins = (rows: HeatPin[], zoom: number) => {
+    if (!rows.length) return;
+    setFocus({ lat: rows.reduce((a, r) => a + r.lat, 0) / rows.length,
+      lng: rows.reduce((a, r) => a + r.lng, 0) / rows.length, zoom,
+      key: `${rows[0]!.id}:${rows.length}:${++focusSeq.current}` });
+  };
   useEffect(() => { fetch("/api/heatmap").then(r => r.json()).then(setData).catch(() => setData(null)); }, []);
   const pins = useMemo(() => (data?.pins ?? []).filter(p =>
     p.city === city && (date === "all" || p.checkedDate === date)), [data, city, date]);
@@ -41,12 +48,6 @@ export default function HeatmapPage() {
   }, [pins, data, city, date]);
   if (!data) return <section className="results"><h1 className="pageTitle">Price heatmap</h1>
     <p className="muted">Loading the research snapshot…</p></section>;
-  const W = 960, H = 560, PAD = 36;
-  const lats = pins.map(p => p.lat), lngs = pins.map(p => p.lng);
-  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-  const x = (lng: number) => PAD + (lng - minLng) / Math.max(0.001, maxLng - minLng) * (W - 2 * PAD);
-  const y = (lat: number) => H - PAD - (lat - minLat) / Math.max(0.001, maxLat - minLat) * (H - 2 * PAD);
   const cityStat = data.cities.find(c => c.city === city);
   const suburbPins = suburb ? pins.filter(p => p.suburb === suburb) : [];
   return (
@@ -81,20 +82,13 @@ export default function HeatmapPage() {
           {i === 0 ? `≤ $${edges[0]}` : i === 4 ? `> $${edges[3]}` : `$${edges[i - 1]! + 1}–$${edges[i]}`}</span>)}
         <span className="muted">rent/week, {city} quintiles · ringed pin = exact listed address</span>
       </div>
-      <svg className="heatMap" viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={`Map scatter of ${pins.length} research listings in ${city}, coloured by rent`}>
-        {pins.map(p => (
-          <circle key={p.id} cx={x(p.lng)} cy={y(p.lat)} r={p.pinKind === "exact" ? 6 : 4.5}
-            fill={colourFor(p.rentPerWeek, edges)} fillOpacity={0.82}
-            stroke={selected?.id === p.id ? "#341114" : p.pinKind === "exact" ? "#341114" : "#fffaf1"}
-            strokeWidth={selected?.id === p.id ? 2.5 : 1}
-            onClick={() => { setSelected(p); setSuburb(p.suburb); }} style={{ cursor: "pointer" }}>
-            <title>{p.title} — ${p.rentPerWeek}/week, {p.suburb}</title>
-          </circle>))}
-      </svg>
-      <p className="muted small">Static scatter from latitude/longitude — no map API key, no tiles.
-        Approximate pins are spread around suburb centres; only ringed pins sit at a listed address.
-        Click a pin for its summary and source.</p>
+      <HeatMap pins={pins} edges={edges} binColours={BIN_COLOURS}
+        fitKey={`${city}:${date}`} focus={focus} selectedId={selected?.id ?? null}
+        onSelect={p => { setSelected(p); setSuburb(p.suburb); }} />
+      <p className="muted small">Interactive map — drag to pan, scroll or pinch to zoom.
+        Ringed pins sit at a listed exact address; other pins are spread around the suburb
+        centre and are not addresses. Click a pin for its summary and source.
+        Map data © OpenStreetMap contributors.</p>
       {selected && (
         <article className="previewBox" aria-live="polite">
           <h2>{selected.title}</h2>
@@ -118,7 +112,7 @@ export default function HeatmapPage() {
           <th>Sample-median change (checked dates only)</th></tr></thead>
         <tbody>{suburbs.map(s => (
           <tr key={s.suburb}>
-            <td><button type="button" className="linkBtn" onClick={() => setSuburb(s.suburb)}>{s.suburb}</button></td>
+            <td><button type="button" className="linkBtn" onClick={() => { setSuburb(s.suburb); focusPins(pins.filter(p => p.suburb === s.suburb), 13); }}>{s.suburb}</button></td>
             <td>{s.n}</td><td>${s.median}</td><td>${s.min}–${s.max}</td>
             <td>{s.change
               ? `${s.change.fromDate} $${s.change.fromMedian} (n=${s.change.fromN}) → ` +
@@ -128,7 +122,7 @@ export default function HeatmapPage() {
           </tr>))}</tbody></table></div>
       {suburb && <div><h2>{suburb} pins ({suburbPins.length})</h2>
         <ul className="heatPinList">{suburbPins.map(p => (
-          <li key={p.id}><button type="button" className="linkBtn" onClick={() => setSelected(p)}>
+          <li key={p.id}><button type="button" className="linkBtn" onClick={() => { setSelected(p); focusPins([p], 15); }}>
             ${p.rentPerWeek}/week — {p.title}</button>{" "}
             <span className="muted small">{p.pinKind === "exact" ? "exact pin" : "approximate suburb pin"}
               {" "}· checked {p.checkedDate} · {p.sourceName}</span></li>))}</ul></div>}
