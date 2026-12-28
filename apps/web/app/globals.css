@@ -344,3 +344,8 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .profileFacts span{border:1px solid var(--line);padding:3px 8px;font-size:12px;font-weight:600}
 .promotionBox{grid-column:1/-1;border:1px solid var(--amber);background:#fff8ec;padding:16px}
 @media(max-width:760px){.wantedGrid{grid-template-columns:1fr}.searchBar{grid-template-columns:1fr 1fr}}
+.compactSpecs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);font-family:var(--font-plex-mono),"IBM Plex Mono",monospace}
+.compactSpecs span{white-space:nowrap}
+.cardFooter{margin-top:10px}
+
+.compactSpecs span{display:inline-flex;align-items:center;gap:5px}.compactSpecs svg{color:var(--muted);flex:none}

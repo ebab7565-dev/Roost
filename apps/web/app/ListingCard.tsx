@@ -69,6 +69,13 @@ const Chevron = ({ open }: { open: boolean }) => (
     stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 );
 
+const SpecIcon = ({ kind }: { kind: "pt" | "pin" | "bed" | "date" }) => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    {kind === "pt" && <><rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".5" fill="currentColor"/><circle cx="15" cy="14" r=".5" fill="currentColor"/></>}
+    {kind === "pin" && <><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></>}
+    {kind === "bed" && <><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></>}
+    {kind === "date" && <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></>}
+  </svg>);
 export function cleanTitle(listing: ListingRecord) {
   const esc = listing.suburb.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return listing.title.replace(new RegExp(`^${esc}\\s*[—-]\\s*`, "i"), "");
@@ -207,6 +214,12 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         <p className="price">${Math.round(trueCost)}<span className="perWeek">/week</span>{" "}
           <span>{listing.billsIncluded ? "incl. bills" : `incl. est. bills · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35}`}</span></p>
         <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}</p>
+        <p className="compactSpecs">
+          <span aria-label={`Public transport ${listing.ptMinutes ?? "not stated"} minutes`}><SpecIcon kind="pt" />{listing.ptMinutes ?? "—"} min</span>
+          <span aria-label={`Distance ${listing.distanceKm ?? "not stated"} kilometres`}><SpecIcon kind="pin" />{listing.distanceKm ?? "—"} km</span>
+          <span aria-label={`${bedLabel}, ${listing.bathrooms ?? "not stated"} bathrooms`}><SpecIcon kind="bed" />{listing.bedrooms === 0 ? "Studio" : listing.bedrooms ?? "—"} · {listing.bathrooms ?? "—"}</span>
+          <span aria-label={`Available ${availableLabel}`}><SpecIcon kind="date" />{availableLabel === "Not stated" ? "—" : availableLabel}</span>
+        </p>
         <div className="cardFooter">
           <button type="button" className="heartBtn" onClick={() => short.toggle(listing.id)}
             aria-pressed={short.ids.includes(listing.id)}
@@ -226,12 +239,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {open && (
           <div className="expanded">
             {listing.sourceUrl && <a className="listingPhotosLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">View listing photographs ↗</a>}
-        <dl className="specTable">
-          <div><dt>PT to campus</dt><dd>{listing.ptMinutes ?? "—"} min · {(listing.ptMode ?? "PT").replace(" (est.)", "")}</dd></div>
-          <div><dt>Distance</dt><dd>{listing.distanceKm ?? "—"} km</dd></div>
-          <div><dt>Bed / bath</dt><dd>{bedLabel} · {listing.bathrooms ?? "—"} bath</dd></div>
-          <div><dt>Available</dt><dd>{availableLabel} · {stayLabel}</dd></div>
-        </dl>
+        <p className="cardMeta">{(listing.ptMode ?? "PT").replace(" (est.)", "")} · {stayLabel}</p>
         <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
           ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
