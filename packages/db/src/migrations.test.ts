@@ -15,7 +15,7 @@ describe("migration set", () => {
     const files = realMigrations();
     expect(files.map(f => f.name)).toEqual([
       "0001_init.sql", "0002_phase1.sql", "0003_hardening.sql",
-      "0004_photos_address_pins.sql",
+      "0004_photos_address_pins.sql", "0005_full_functionality.sql",
     ]);
     expect(validateMigrationSet(files)).toEqual([]);
     expect(RLS_REQUIRED_TABLES).toContain("poster_contacts");

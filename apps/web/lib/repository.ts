@@ -14,7 +14,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { ListingRecord, WantedPost } from "@roost/core";
+import type { AdBid, ListingRecord, WantedPost } from "@roost/core";
 import { assertProductionEnv, isProductionMode, isResearchCatalogueMode, type EnvMap } from "./env";
 
 export interface AuditEntry {
@@ -31,14 +31,19 @@ export interface Report {
   listingId?: string; reason: string; at: string;
 }
 export interface TokenRecord { listingId: string; tokenHash: string; expiresAt: string; usedAt?: string; }
+export interface WantedReply { id:string; wantedId:string; senderName:string; message:string;
+  at:string; status:"pending_moderation"|"delivered"|"rejected"; contactDetailsScrubbed?:boolean; }
+export interface Promotion { id:string; listingId:string; weeks:number; totalCents:number;
+  status:"draft"|"pending_payment"|"active"|"paused"|"refunded"|"expired"; createdAt:string; }
 export interface DbShape {
   listings: ListingRecord[]; wanted: WantedPost[]; audit: AuditEntry[];
   enquiries: Enquiry[]; reports: Report[]; tokens: TokenRecord[];
   posterContacts: Record<string, string>; rate: Record<string, number[]>;
+  wantedReplies: WantedReply[]; adBids: AdBid[]; promotions: Promotion[];
 }
 export const emptyDb = (): DbShape => ({
   listings: [], wanted: [], audit: [], enquiries: [], reports: [], tokens: [],
-  posterContacts: {}, rate: {},
+  posterContacts: {}, rate: {}, wantedReplies: [], adBids: [], promotions: [],
 });
 
 /** The adapter contract the store depends on. Async Postgres implementation

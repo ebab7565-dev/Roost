@@ -16,6 +16,7 @@ const RLS_REQUIRED = [
   "shortlists", "saved_searches", "alert_consents", "wanted_posts", "reports",
   "moderation_actions", "audit_log", "partners", "partner_feeds", "feed_runs",
   "commute_cache", "poster_contacts", "enquiries", "reconfirm_tokens",
+  "profiles", "wanted_replies", "promotions", "ad_bids", "ad_impressions",
 ];
 
 const names = readdirSync(dir).filter(n => n.endsWith(".sql")).sort();

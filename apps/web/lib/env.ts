@@ -18,7 +18,9 @@ export const OPTIONAL_ENV = [
   "PTV_API_KEY", "SENTRY_DSN", "NEXT_PUBLIC_SITE_URL",
   "NESTEGG_PRODUCTION_MODE", "NESTEGG_STAGING", "NESTEGG_PUBLIC_DEMO",
   "NESTEGG_ALLOW_DEV_MODERATION", "NESTEGG_REPOSITORY",
-  "NESTEGG_DEV_STORE",
+  "NESTEGG_DEV_STORE", "ROOST_ADS_ENABLED", "ROOST_PROMOTIONS_ENABLED",
+  "ROOST_PAYMENTS_ENABLED", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+  "STORAGE_BUCKET", "STORAGE_ACCESS_KEY_ID", "STORAGE_SECRET_ACCESS_KEY",
 ] as const;
 
 export function isProductionMode(env: EnvMap = process.env): boolean {
@@ -51,6 +53,19 @@ export function isResearchCatalogueMode(env: EnvMap = process.env): boolean {
   return isStagingMode(env) || isPublicDemoMode(env);
 }
 
+/** Monetisation is built but off unless every explicit switch is on.
+ *  Public demo/staging can never charge or serve paid ads. */
+export function monetisationState(env: EnvMap = process.env) {
+  const demo = isResearchCatalogueMode(env);
+  const payments = !demo && env.ROOST_PAYMENTS_ENABLED === "1" && Boolean(env.STRIPE_SECRET_KEY?.trim());
+  return {
+    adsEnabled: payments && env.ROOST_ADS_ENABLED === "1",
+    promotionsEnabled: payments && env.ROOST_PROMOTIONS_ENABLED === "1",
+    paymentsEnabled: payments,
+    weeklyPromotionFeeCents: 999,
+    adSlotInterval: 8,
+  };
+}
 export interface EnvValidation { ok: boolean; missing: string[]; warnings: string[]; }
 
 export function validateEnv(env: EnvMap = process.env): EnvValidation {
@@ -70,6 +85,10 @@ export function validateEnv(env: EnvMap = process.env): EnvValidation {
   }
   if (!isResearchCatalogueMode(env) && env.NESTEGG_REPOSITORY === "postgres" && !env.DATABASE_URL?.trim())
     missing.push("DATABASE_URL");
+  if (env.ROOST_PAYMENTS_ENABLED === "1" && !env.STRIPE_SECRET_KEY?.trim()) missing.push("STRIPE_SECRET_KEY");
+  if (env.ROOST_PAYMENTS_ENABLED === "1" && !env.STRIPE_WEBHOOK_SECRET?.trim()) missing.push("STRIPE_WEBHOOK_SECRET");
+  if (isResearchCatalogueMode(env) && (env.ROOST_ADS_ENABLED === "1" || env.ROOST_PROMOTIONS_ENABLED === "1" || env.ROOST_PAYMENTS_ENABLED === "1"))
+    warnings.push("Monetisation switches are ignored in staging/public demo mode");
   if (env.NESTEGG_REPOSITORY && !["dev-json", "memory", "postgres"].includes(env.NESTEGG_REPOSITORY))
     warnings.push(`NESTEGG_REPOSITORY=${env.NESTEGG_REPOSITORY} is not a known adapter (dev-json|memory|postgres)`);
   return { ok: missing.length === 0, missing: [...new Set(missing)], warnings };

@@ -81,6 +81,11 @@ export interface WantedPost {
   moveInBy?: string; leaseWeeks?: number; types: ListingType[]; notes?: string;
   householdPref?: string; createdAt: string; expiresAt: string; status: WantedStatus;
   reportCount?: number;
+  /** Social profile (all optional except display name when supplied). */
+  displayName?: string; city?: string; occupation?: string; ageRange?: string;
+  lifestyle?: string; pets?: string; smoking?: string; cleanliness?: string;
+  socialLevel?: string; visibility?: "public" | "matched_only";
+  replyMode?: "roost_only";
 }
 
 export function trueWeeklyCost(l: Pick<ListingInput,"rentPerWeek"|"billsIncluded"|"estimatedBillsPerWeek">): number {
@@ -307,9 +312,13 @@ export function validateWanted(w: Partial<WantedPost>): string[] {
   if ((w.suburbs?.length ?? 0) > 8 || (w.suburbs ?? []).some(s => !s.trim() || s.length > 60)) e.push("suburbs_invalid");
   if (w.moveInBy && Number.isNaN(Date.parse(w.moveInBy))) e.push("move_in_by_invalid");
   if (w.leaseWeeks !== undefined && (w.leaseWeeks < 1 || w.leaseWeeks > 156)) e.push("lease_weeks_out_of_range");
-  const publicText = [w.notes, w.householdPref, ...(w.suburbs ?? [])].filter(Boolean).join(" ");
+  const profileText = [w.displayName,w.city,w.occupation,w.ageRange,w.lifestyle,w.pets,w.smoking,w.cleanliness,w.socialLevel];
+  const publicText = [w.notes, w.householdPref, ...profileText, ...(w.suburbs ?? [])].filter(Boolean).join(" ");
   if (containsContactDetails(publicText)) e.push("contact_details_not_allowed_use_relay");
   if ((w.notes?.length ?? 0) > 1000 || (w.householdPref?.length ?? 0) > 200) e.push("text_too_long");
+  if (profileText.some(x => (x?.length ?? 0) > 160)) e.push("profile_text_too_long");
+  if (w.visibility && !["public","matched_only"].includes(w.visibility)) e.push("visibility_invalid");
+  if (w.replyMode && w.replyMode !== "roost_only") e.push("reply_mode_invalid");
   return e;
 }
 /** Relay enquiry validation. The reply address is relay-only and never shown
@@ -792,4 +801,75 @@ export function pinPrecision(l: Pick<ListingInput,
     return "exact";
   if (l.addressPrecision === "street" && l.listedAddress) return "street";
   return "suburb";
+}
+
+
+// ---------------------------------------------------------------------------
+// Monetisation readiness (built, not launched). Every function is pure and
+// defaults are off at the env/API layer. Ads are ordinary cards inserted at
+// every eighth position; they never pop up, bypass filters, buy trust, hide
+// warnings, or extend expiry.
+// ---------------------------------------------------------------------------
+export const AD_SLOT_INTERVAL = 8;
+export const PROMOTED_WEEKLY_FEE_CENTS = 999;
+export interface AdBid {
+  id: string; listingId: string; advertiserId: string;
+  /** Auto-bid ceiling in cents per 7-day slot. */
+  maxBidCents: number; dailyCapCents: number; totalCapCents: number;
+  spentCents: number; status: "draft"|"active"|"paused"|"exhausted"|"rejected";
+  city?: string; types?: ListingType[]; maxTrueCost?: number;
+}
+export interface AdAuctionResult { winner?: AdBid; clearingPriceCents: number; eligible: AdBid[]; }
+export function adBidEligible(bid: AdBid, listing: ListingRecord, filters: {city?:string;type?:ListingType|"any";maxTrueCost?:number} = {}): boolean {
+  if (bid.status !== "active" || bid.listingId !== listing.id) return false;
+  if (listing.status !== "published" || listing.illustrative || listing.observationKind === "public_source") return false;
+  if (listing.riskFlags.length > 0 || isExpired(listing.lastConfirmedAt, listing.type)) return false;
+  if (!canPublish(listing.rightsStatus)) return false;
+  if (bid.maxBidCents < 100 || bid.dailyCapCents < bid.maxBidCents || bid.totalCapCents < bid.maxBidCents) return false;
+  if (bid.spentCents + bid.maxBidCents > bid.totalCapCents) return false;
+  if (filters.city && listing.city && filters.city !== listing.city) return false;
+  if (filters.type && filters.type !== "any" && filters.type !== listing.type) return false;
+  if (filters.maxTrueCost && trueWeeklyCost(listing) > filters.maxTrueCost) return false;
+  if (bid.city && listing.city && bid.city !== listing.city) return false;
+  if (bid.types?.length && !bid.types.includes(listing.type)) return false;
+  return true;
+}
+/** Second-price auto-bid auction: winner pays one cent above runner-up,
+ *  never above its ceiling/caps. Ties break by earliest id for determinism. */
+export function runAdAuction(bids: AdBid[], listings: ListingRecord[], filters: {city?:string;type?:ListingType|"any";maxTrueCost?:number} = {}): AdAuctionResult {
+  const byId = new Map(listings.map(l=>[l.id,l]));
+  const eligible = bids.filter(b=>{const l=byId.get(b.listingId); return l ? adBidEligible(b,l,filters) : false;})
+    .sort((a,b)=>b.maxBidCents-a.maxBidCents || a.id.localeCompare(b.id));
+  const winner = eligible[0];
+  if (!winner) return { clearingPriceCents:0, eligible };
+  const runner = eligible[1]?.maxBidCents ?? 99;
+  return { winner, eligible, clearingPriceCents: Math.min(winner.maxBidCents, runner + 1) };
+}
+export type SearchSlot<T> = { kind:"organic"; item:T } | { kind:"ad"; item:T; slot:number };
+/** Insert an ad card as every 8th card without removing organic results. */
+export function insertAdSlots<T>(organic: T[], ads: T[], interval = AD_SLOT_INTERVAL): SearchSlot<T>[] {
+  if (interval < 2 || !ads.length) return organic.map(item=>({kind:"organic",item}));
+  const out: SearchSlot<T>[]=[]; let adIndex=0;
+  for (const item of organic) {
+    if ((out.length + 1) % interval === 0) {
+      out.push({kind:"ad", item:ads[adIndex++ % ads.length]!, slot:out.length+1});
+    }
+    out.push({kind:"organic",item});
+  }
+  return out;
+}
+export interface PromotionQuote { weeks:number; weeklyFeeCents:number; totalCents:number; startsAfterModeration:true; autoRenews:false; }
+export function promotedListingQuote(weeks = 1): PromotionQuote {
+  const w = Math.max(1, Math.min(12, Math.floor(weeks || 1)));
+  return { weeks:w, weeklyFeeCents:PROMOTED_WEEKLY_FEE_CENTS, totalCents:w*PROMOTED_WEEKLY_FEE_CENTS,
+    startsAfterModeration:true, autoRenews:false };
+}
+export function validateAdBid(b: Partial<AdBid>): string[] {
+  const e:string[]=[];
+  if (!b.listingId) e.push("listing_required");
+  if (!b.advertiserId) e.push("advertiser_required");
+  if (!b.maxBidCents || b.maxBidCents < 100 || b.maxBidCents > 20000) e.push("bid_out_of_range");
+  if (!b.dailyCapCents || b.dailyCapCents < (b.maxBidCents ?? 0)) e.push("daily_cap_below_bid");
+  if (!b.totalCapCents || b.totalCapCents < (b.maxBidCents ?? 0) || b.totalCapCents > 100000) e.push("total_cap_invalid");
+  return e;
 }

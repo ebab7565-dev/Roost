@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { publicSearch, submitListing } from "../../../lib/store";
 import { seedListings, stagingObservations, stagingObservationsForCampus } from "../../data";
-import { isPublicDemoMode, isResearchCatalogueMode } from "../../../lib/env";
+import { isPublicDemoMode, isResearchCatalogueMode, monetisationState } from "../../../lib/env";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
     campusSlugs: l.campusSlugs, illustrative: l.illustrative,
     rentPerWeek: l.rentPerWeek, billsIncluded: l.billsIncluded,
     estimatedBillsPerWeek: l.estimatedBillsPerWeek })) : [];
-  return NextResponse.json({ listings, priceSample, publicDemo,
+  return NextResponse.json({ listings, priceSample, publicDemo, monetisation: monetisationState(),
     illustrativeIncluded: !prod && !publicDemo && p.get("illustrative") === "1",
     stagingObservationsIncluded: !prod && staging,
     researchObservationsIncluded: !prod && staging,
