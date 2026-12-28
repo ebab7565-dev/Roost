@@ -13,12 +13,12 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://roost-ebab7565-5934.vercel.app"),
+  metadataBase: new URL("https://roost-au.vercel.app"),
   title: "Roost — A place to land, with people who fit",
-  description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
+  description: "Rooms ranked by true weekly cost, commute estimate and checked-date freshness. Household details shown only where the source states them.",
   openGraph: {
     title: "Roost — A place to land, with people who fit",
-    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 1585 research rooms across Melbourne, Sydney, Brisbane, Perth and Adelaide, checked 27–28 Dec. Source-checked, not poster-confirmed.",
+    description: "Public demo: source-checked research rooms across Melbourne, Sydney, Brisbane, Perth and Adelaide, checked 27–28 Dec 2026 with recheck dates on every card. Not poster-confirmed, not Roost inventory.",
     type: "website",
     locale: "en_AU",
     siteName: "Roost",
@@ -26,7 +26,7 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Roost — A place to land, with people who fit",
-    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
+    description: "Rooms ranked by true weekly cost, commute estimate and checked-date freshness. Public research demo — source-checked, not poster-confirmed.",
   },
   // Staging (and anything that is not production mode) stays out of indexes.
   ...(process.env.NESTEGG_PRODUCTION_MODE === "1"
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           from public sources, checked on the date shown and linked to the original listing.
           They are not Roost inventory and may have changed or filled. Neighbourhood photos are
           illustrative, not the property. No payments, enquiries or submissions in this demo.{" "}
-          <Link href="/site-details#demo">About this demo and takedown</Link>
+          <Link href="/site-details#demo">About this demo and takedown</Link> · Takedown: <a href="mailto:roost.rooms@gmail.com?subject=Roost%20takedown%20or%20correction">roost.rooms@gmail.com</a>
         </p>)}
       <main>{children}</main>
       <CompareTray />

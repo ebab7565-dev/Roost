@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { TYPE_LABELS, trueWeeklyCost, type ListingRecord, type WantedPost } from "@roost/core";
+import DemoNotice from "../DemoNotice";
 interface Queue { pending: ListingRecord[]; wantedPending: WantedPost[];
   photoQueue?: { listingId: string; title: string; suburb: string;
     photos: { storageKey: string; alt: string; rightsBasis: string; licenceRef?: string;
@@ -17,6 +18,7 @@ export default function ModeratePage() {
   return (
     <section className="results">
       <h1>Moderation queue</h1>
+      <DemoNotice action="Moderation" />
       <p className="warn">Dev only — no moderator auth in Phase 1, so this queue is disabled unless the server runs locally with NESTEGG_ALLOW_DEV_MODERATION=1 (never in production). Production requires a moderator role, and bans/appeals stay human-owned.</p>
       <h2>Listings ({q.pending.length})</h2>
       {q.pending.length === 0 && <p>Listing queue is empty. Submit a listing via Post a listing.</p>}

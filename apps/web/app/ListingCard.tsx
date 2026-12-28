@@ -123,8 +123,8 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         { id: listing.id, kind, at: new Date().toISOString(), text }]));
     } catch { /* storage unavailable; copyable text below still works */ }
     navigator.clipboard?.writeText(text).catch(() => {});
-    setReportNote("Saved in this browser and copied — the read-only demo cannot send reports yet, " +
-      "so nothing was transmitted. Rechecks use these reports once accounts exist.");
+    setReportNote("Saved in this browser and copied — the read-only demo cannot send reports, " +
+      "so nothing was transmitted. Email it to roost.rooms@gmail.com for correction or takedown.");
   };
   const fit = moveIn ? dateFit(listing, moveIn, moveOut || undefined) : null;
   const money = (n: number) => `$${Math.round(n).toLocaleString("en-AU")}`;
@@ -208,7 +208,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           <h3>{cleanTitle(listing)}</h3>
         </button>
         <p className="price">${Math.round(trueCost)}<span className="perWeek">/week</span>{" "}
-          <span>{listing.billsIncluded ? "incl. bills" : `incl. est. bills · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35}`}</span></p>
+          <span>{listing.billsIncluded ? "incl. bills" : listing.billsUnknown ? `bills not stated · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35} est.` : `incl. est. bills · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35}`}</span></p>
         <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}</p>
         <p className="compactSpecs">
           <span aria-label={`Public transport ${listing.ptMinutes ?? "not stated"} minutes`}><SpecIcon kind="pt" />{listing.ptMinutes ?? "—"} min</span>
@@ -216,6 +216,11 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           <span aria-label={`${bedLabel}, ${listing.bathrooms ?? "not stated"} bathrooms`}><SpecIcon kind="bed" />{listing.bedrooms === 0 ? "Studio" : listing.bedrooms ?? "—"} · {listing.bathrooms ?? "—"}</span>
           <span aria-label={`Available ${availableLabel}`}><SpecIcon kind="date" />{availableLabel === "Not stated" ? "—" : availableLabel}</span>
         </p>
+        <p className="cardMeta honestyLine">{listing.illustrative
+          ? "Illustrative — not a real listing"
+          : listing.observationKind === "public_source"
+            ? `Research listing · checked ${fresh.checkedDate ?? "date unknown"} · ${fresh.state === "expired" ? "recheck overdue" : fresh.state === "stale" ? "stale — recheck at source" : `recheck by ${fresh.expiresDate}`}`
+            : `Poster listing · checked ${fresh.checkedDate ?? "date unknown"} · recheck by ${fresh.expiresDate}`}</p>
         <div className="cardFooter">
           <button type="button" className="heartBtn" onClick={() => short.toggle(listing.id)}
             aria-pressed={short.ids.includes(listing.id)}

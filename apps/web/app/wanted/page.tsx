@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { WantedPost } from "@roost/core";
 import { CITIES, anchorsForCity, cityBySlug, type CitySlug } from "../anchors";
+import DemoNotice, { friendlyErrors } from "../DemoNotice";
 type Row = WantedPost & { matchCount: number };
 export default function WantedPage() {
   const [rows,setRows]=useState<Row[]>([]); const [note,setNote]=useState("");
@@ -11,11 +12,11 @@ export default function WantedPage() {
   const load=useCallback(()=>{fetch(`/api/wanted?campus=${v.campusSlug}`).then(r=>r.json()).then(d=>setRows(d.wanted??[]));},[v.campusSlug]);
   useEffect(load,[load]);
   const set=(k:string,val:unknown)=>setV(p=>({...p,[k]:val}));
-  const submit=async()=>{const r=await fetch("/api/wanted",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...v,city:cityBySlug(city).name,suburbs:v.suburbs.split(",").map(s=>s.trim()).filter(Boolean),types:[v.type],moveInBy:v.moveInBy||undefined,replyMode:"roost_only"})});const d=await r.json();setNote(r.ok?"Submitted for moderation. Replies stay inside Roost; share contact details later only if you choose.":`Not posted: ${(d.errors??[]).join(", ")}`);load();};
-  const sendReply=async(id:string)=>{const r=await fetch("/api/wanted/replies",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wantedId:id,senderName:reply[id]?.name??"",message:reply[id]?.message??""})});const d=await r.json();setNote(r.ok?"Reply sent inside Roost and held for moderation. No contact details shared.":`Reply not sent: ${(d.errors??[]).join(", ")}`);};
+  const submit=async()=>{const r=await fetch("/api/wanted",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...v,city:cityBySlug(city).name,suburbs:v.suburbs.split(",").map(s=>s.trim()).filter(Boolean),types:[v.type],moveInBy:v.moveInBy||undefined,replyMode:"roost_only"})});const d=await r.json();setNote(r.ok?"Submitted for moderation. Replies stay inside Roost; share contact details later only if you choose.":`Not posted: ${friendlyErrors(d.errors)}.`);load();};
+  const sendReply=async(id:string)=>{const r=await fetch("/api/wanted/replies",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({wantedId:id,senderName:reply[id]?.name??"",message:reply[id]?.message??""})});const d=await r.json();setNote(r.ok?"Reply sent inside Roost and held for moderation. No contact details shared.":`Reply not sent: ${friendlyErrors(d.errors)}.`);};
   const facts=(w:Row)=>[w.occupation,w.ageRange,w.lifestyle,w.pets,w.smoking,w.cleanliness,w.socialLevel].filter(Boolean) as string[];
   const field=(label:string,key:string,ph="")=>(<label>{label}<input value={String(v[key as keyof typeof v])} placeholder={ph} onChange={e=>set(key,e.target.value)} /></label>);
-  return(<section className="results"><div className="wantedHero"><h1>Room wanted</h1>
+  return(<section className="results"><div className="wantedHero"><h1>Room wanted</h1><DemoNotice action="Room Wanted posting and replies" />
     <p className="muted">Post who you are and what you need. Replies happen inside Roost first. You choose if and when to share contact details later. No public email or phone.</p></div>
     <form className="formGrid" onSubmit={e=>e.preventDefault()}>
       {field("Display name","displayName","First name or nickname")}
@@ -44,7 +45,7 @@ export default function WantedPage() {
       <label>Your display name<input value={reply[w.id]?.name??""} onChange={e=>setReply(p=>({...p,[w.id]:{name:e.target.value,message:p[w.id]?.message??""}}))} /></label>
       <label>Reply in Roost<textarea rows={3} value={reply[w.id]?.message??""} placeholder="Tell them about the room. Contact details are scrubbed." onChange={e=>setReply(p=>({...p,[w.id]:{name:p[w.id]?.name??"",message:e.target.value}}))} /></label>
       <button type="button" className="primaryBtn" onClick={()=>sendReply(w.id)}>Reply in Roost</button>
-      <button type="button" className="linkBtn" onClick={async()=>{const r=await fetch("/api/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:w.id,targetType:"wanted",reason:"reported from wanted board"})});setNote(r.ok?"Thanks — reported for moderator review.":"Could not report right now.");load();}}>Report</button>
+      <button type="button" className="linkBtn" onClick={async()=>{const r=await fetch("/api/report",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:w.id,targetType:"wanted",reason:"reported from wanted board"})});setNote(r.ok?"Thanks — reported for moderator review.":"Report not sent: public demo is read-only. Email roost.rooms@gmail.com instead.");load();}}>Report</button>
     </article>)}</div>
     {rows.length===0&&<p className="muted">No public wanted posts near this anchor yet. Matched-only posts stay private.</p>}
   </section>);

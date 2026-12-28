@@ -29,7 +29,7 @@ Built, not launched commercially.
 - Public demo stays read-only, noindex, non-commercial; write APIs return 403.
 
 ## Build-all pass (2026-12-28)
-- `/heatmap`: every one of the 1585 research listings pinned on a real
+- `/heatmap`: every unexpired research listing pinned (expired checks hidden) on a real
   interactive Leaflet map with OpenStreetMap tiles (no API key; suburb/city
   labels from the tiles, zoom/pan, attribution shown). 25 exact-address pins (geocoded as
   publicly listed), 1560 approximate suburb pins spread around suburb

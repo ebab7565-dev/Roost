@@ -38,7 +38,7 @@ export default function TrustPage() {
         { at: new Date().toISOString(), text }]));
       await navigator.clipboard.writeText(text);
       setNote("Report saved in this browser and copied. The read-only demo cannot send reports yet, " +
-        "so nothing was transmitted — paste it to the operator channel that shared this demo, " +
+        "so nothing was transmitted — email it to roost.rooms@gmail.com, " +
         "and report the original listing at its source too.");
     } catch { setNote("Could not save the report in this browser."); }
   };

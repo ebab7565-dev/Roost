@@ -61,11 +61,11 @@ describe("API campus search + gates", () => {
       const res = await getListings(req(`/api/listings?campus=${slug}&max=3000`));
       const body = await res.json() as { listings: { campusSlug: string; observationKind?: string }[];
         realSourceCount: number };
-      // Expiry may drop a few as checked dates age; at catalogue date all show.
+      // Effective expiry (incl. source-crawl age) hides stale checks, so
+      // visible count is at most the catalogue count for the campus.
       expect(body.realSourceCount).toBeGreaterThan(0);
+      expect(body.realSourceCount).toBeLessThanOrEqual(EXPECTED[slug]!);
       expect(body.listings.every(l => l.campusSlug === slug)).toBe(true);
-      if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
-        expect(body.realSourceCount).toBe(EXPECTED[slug]);
     }
   });
   it("production mode excludes staging observations entirely", async () => {
@@ -83,8 +83,8 @@ describe("API campus search + gates", () => {
     const body = await res.json() as { listings: unknown[];
       priceSample: { type: string }[] };
     expect(body.listings.length).toBeLessThan(76);
-    if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
-      expect(body.priceSample).toHaveLength(78);
+    expect(body.priceSample.length).toBeGreaterThan(body.listings.length);
+    expect(body.priceSample.length).toBeLessThanOrEqual(78);
   });
   it("public demo shows labelled research catalogue and blocks writes", async () => {
     process.env.NESTEGG_PUBLIC_DEMO = "1";
@@ -96,8 +96,8 @@ describe("API campus search + gates", () => {
     expect(body.researchObservationsIncluded).toBe(true);
     expect(body.illustrativeIncluded).toBe(false);
     expect(body.listings.every(l => !l.illustrative && l.sourceUrl && l.sourceCheckedAt)).toBe(true);
-    if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
-      expect(body.realSourceCount).toBe(EXPECTED["monash-clayton"]);
+    expect(body.realSourceCount).toBeGreaterThan(0);
+    expect(body.realSourceCount).toBeLessThanOrEqual(EXPECTED["monash-clayton"]!);
     const post = (path: string) => new Request(`http://localhost${path}`, {
       method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
     expect((await postListing(post("/api/listings"))).status).toBe(403);

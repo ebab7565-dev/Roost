@@ -138,7 +138,7 @@ function SearchInner() {
       <div className="resultsMain">
         <div className="resultsHead">
           <p className="resultsCount">{results.length} place{results.length === 1 ? "" : "s"} near {anchor.name}
-            <span className="muted"> · {realCount} {publicDemo ? "research observations" : "real-source"}, checked dates on cards{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
+            <span className="muted"> · {realCount} {publicDemo ? "research listings, not poster-confirmed" : "real-source"} · checked + recheck-by on every card · expired hidden{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
             <option value="cost">True weekly cost, low first</option>
@@ -153,6 +153,9 @@ function SearchInner() {
             <button key={k} type="button" onClick={() => clearChip(k)}>{label} ×</button>))}
             <button type="button" className="linkBtn" onClick={() => setF(DEFAULTS)}>Clear all</button>
           </div>)}
+        {publicDemo && anchorSlug !== "monash-clayton" && <p className="muted small">Demo focus is Monash Clayton first;
+          other anchors are research coverage, not equal liquidity. <button type="button" className="linkBtn"
+          onClick={() => { setCity("melbourne"); setAnchorSlug("monash-clayton"); }}>Back to Monash Clayton</button></p>}
         <h2 className="organicHead">All rooms</h2><div className="grid">
           {(adsEnabled && !publicDemo ? insertAdSlots(results, results.slice(0,1)) : results.map(item=>({kind:"organic" as const,item}))).map((slot,i) =>
             slot.kind === "ad" ? (
@@ -164,7 +167,9 @@ function SearchInner() {
         {error && <p className="warn" role="alert">Could not load places. Check your connection and try again.</p>}
         {loaded && !error && results.length === 0 && (
           <div className="emptyState"><h2>No places match those filters.</h2>
-            <p className="muted">Try a wider budget or PT time, post a room, or add a room-wanted post.</p>
+            <p className="muted">Try a wider budget or PT time{publicDemo
+              ? ", or browse Monash Clayton — expired research listings are hidden until rechecked."
+              : ", post a room, or add a room-wanted post."}</p>
             <button type="button" className="primaryBtn" onClick={() => setF(DEFAULTS)}>Clear all filters</button>
           </div>)}
       </div>

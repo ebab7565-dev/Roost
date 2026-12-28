@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import DemoNotice, { friendlyErrors } from "../DemoNotice";
 /** Consented relay: paste your own text/link. Nothing is fetched or scraped. */
 export default function CapturePage() {
   const [text, setText] = useState(""); const [preview, setPreview] = useState<unknown>(null);
@@ -17,15 +18,16 @@ export default function CapturePage() {
       estimatedBillsPerWeek: 30, bond: p.bond ? Number(p.bond) : undefined, availableFrom:"2027-02-01", leaseWeeks:26,
       consentStatus:"unsure", sourceUrl: p.sourceUrl, description:"Private capture — confirm details before any public listing." } });
     if (r.ok) { setSavedId(d.listing.id); setNote("Saved as private_capture. It cannot publish until the rights holder confirms and moderation approves."); }
-    else setNote(`Not saved: ${(d.errors ?? []).join(", ")}`);
+    else setNote(`Not saved: ${friendlyErrors(d.errors)}.`);
   };
   const confirm = async () => {
     const { r, d } = await call({ action:"confirm_rights", id: savedId, declared: attested });
-    setNote(r.ok ? "Rights-holder confirmation recorded. Listing is now in the moderation queue — still not public." : `Not confirmed: ${(d.errors ?? []).join(", ")}`);
+    setNote(r.ok ? "Rights-holder confirmation recorded. Listing is now in the moderation queue — still not public." : `Not confirmed: ${friendlyErrors(d.errors)}.`);
   };
   return (
     <section className="results">
       <h1>Relay a listing you have rights to</h1>
+      <DemoNotice action="Relay capture" />
       <p className="muted">Paste your own listing text or a link for your own comparison, or cross-post a place you have the
         right to list. Roost never scrapes Facebook, REA, Domain or Flatmates, and nothing is fetched from your link.
         Captures are private by default and can never auto-publish.</p>

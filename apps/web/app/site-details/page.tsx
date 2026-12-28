@@ -35,10 +35,10 @@ export default function SiteDetails() {
         to posters; contact happens only through the original listing.</p>
       <p><strong>Takedown or correction:</strong> if you are the poster or rights holder and want
         a research card corrected or removed, use the source link on the card to identify it and
-        contact the Roost operator through the channel that shared this demo link, quoting the
-        suburb, source and checked date. A dedicated monitored takedown address must be added
-        before commercial launch; until then the operator should remove or correct the card in
-        the next catalogue refresh and redeploy.</p>
+        email <a href="mailto:roost.rooms@gmail.com?subject=Roost%20takedown%20or%20correction">
+        roost.rooms@gmail.com</a> quoting the suburb, source link and checked date. The operator
+        removes or corrects the card in the next catalogue refresh and redeploy, and replies to
+        confirm. Commercial launch still needs a monitored takedown process with a named owner.</p>
       <h2 id="privacy">Privacy policy (draft)</h2>
       <p>Draft for Eb/legal approval before commercial launch — not legal advice. The public demo
         is read-only, uses an in-memory store, accepts no submissions or enquiries, and shortlists
@@ -59,7 +59,10 @@ export default function SiteDetails() {
         individual public pages, original summaries, source attribution and links, no copied
         listing photos or copy, and no bulk scraping or unofficial scraper APIs. Private capture
         is for your own comparison and never auto-publishes. The catalogue checked 27–28 Dec 2026
-        holds 1585 places: Melbourne 308, Sydney 317, Brisbane 338, Perth 313, Adelaide 309. New-city
+        holds 1585 places: Melbourne 308, Sydney 317, Brisbane 338, Perth 313, Adelaide 309.
+        Expired checks are hidden from search and the heatmap (rooms/sublets 7 days, others 14,
+        counting how old the source page already was when checked), so the visible count falls
+        until listings are rechecked. New-city
         depth is thin and student-accommodation-heavy; cards say source-checked, never
         poster-confirmed, and show checked and recheck-by dates.</p>
       <h2 id="photography">Photography</h2>

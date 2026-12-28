@@ -1,5 +1,6 @@
 import { suburbCentre } from "../app/geo";
 import { observationCatalogue } from "../app/data";
+import { expiryDays } from "@roost/core";
 
 /**
  * Honest price heatmap over the research catalogue. Checked dates are the
@@ -30,8 +31,17 @@ export function medianOf(xs: number[]): number {
   return v.length ? (v.length % 2 ? v[m]! : (v[m - 1]! + v[m]!) / 2) : 0;
 }
 
-export function heatPins(): HeatPin[] {
-  return observationCatalogue.map((o, i) => {
+/** Effective age counts source-crawl age recorded in notes, matching
+ *  search expiry: expired research listings are hidden, not pinned. */
+export function observationExpired(o: (typeof observationCatalogue)[number], now = new Date()): boolean {
+  const crawl = Number((o.notes ?? "").match(/crawl(?: was)? (\d+) days? old/i)?.[1] ?? 0);
+  const age = Math.max(0, Math.floor((now.getTime() - new Date(o.checkedAt).getTime()) / 86_400_000)) + crawl;
+  const type = (["room","sublet","lease_transfer","studio","whole_property","homestay"].includes(o.type)
+    ? o.type : "room") as Parameters<typeof expiryDays>[0];
+  return age > expiryDays(type);
+}
+export function heatPins(now = new Date()): HeatPin[] {
+  return observationCatalogue.filter(o => !observationExpired(o, now)).map((o, i) => {
     const city = o.city ?? "Melbourne";
     const exact = o.addressPrecision === "exact" && Boolean(o.listedAddress) &&
       o.latitude != null && o.longitude != null;
@@ -91,15 +101,18 @@ export function cityStats(pins: HeatPin[]): CityStat[] {
   }).sort((a, b) => b.n - a.n);
 }
 
-export function heatmapData() {
-  const pins = heatPins();
+export function heatmapData(now = new Date()) {
+  const pins = heatPins(now);
+  const excludedExpired = observationCatalogue.length - pins.length;
   return {
     pins, suburbs: suburbStats(pins), cities: cityStats(pins),
     checkedDates: [...new Set(pins.map(p => p.checkedDate))].sort(),
     exactPins: pins.filter(p => p.pinKind === "exact").length,
     suburbPins: pins.filter(p => p.pinKind === "suburb").length,
     listedAddressPins: pins.filter(p => p.listedAddress).length,
-    snapshotNote: "Snapshot of research listings by checked date only. " +
+    catalogueTotal: observationCatalogue.length, excludedExpired,
+    snapshotNote: "Snapshot of unexpired research listings by checked date only. " +
+      "Expired checks (rooms/sublets 7 days, others 14, counting source-page age) are hidden. " +
       "No earlier history exists in Roost, so no trend is invented.",
   };
 }
