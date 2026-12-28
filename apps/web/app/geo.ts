@@ -281,6 +281,14 @@ export const CITY_SUBURB_CENTRES: Record<string, [number, number]> = {
   "Adelaide:West Lakes Shore": [-34.893, 138.484],
   "Adelaide:Woodville Gardens": [-34.877, 138.549],
   "Adelaide:Woodville South": [-34.892, 138.545],
+  "Brisbane:Warner": [-27.326, 152.954], "Brisbane:Tarragindi": [-27.526, 153.028],
+  "Brisbane:Cleveland": [-27.525, 153.263], "Brisbane:Tanah Merah": [-27.689, 153.149],
+  "Melbourne:Brooklyn": [-37.816, 144.851], "Melbourne:Werribee": [-37.9, 144.66],
+  "Melbourne:Clyde North": [-38.093, 145.337], "Melbourne:Moonee Ponds": [-37.766, 144.924],
+  "Perth:Hillarys": [-31.795, 115.746], "Perth:Beeliar": [-32.132, 115.808],
+  "Perth:Cloverdale": [-31.959, 115.925], "Perth:Scarborough": [-31.894, 115.757],
+  "Perth:Innaloo": [-31.9, 115.793], "Adelaide:North Plympton": [-34.955, 138.55],
+  "Adelaide:Athol Park": [-34.857, 138.53], "Adelaide:Clapham": [-34.989, 138.607],
 };
 export function suburbCentre(suburb: string, city?: string): [number, number] | undefined {
   return (city ? CITY_SUBURB_CENTRES[`${city}:${suburb}`] : undefined) ?? SUBURB_CENTRES[suburb];

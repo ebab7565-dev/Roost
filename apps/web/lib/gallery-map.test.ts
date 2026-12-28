@@ -10,7 +10,7 @@ describe("gallery and map", () => {
       expect(suburbCentre(o.suburb, o.city ?? "Melbourne"), `${o.city ?? "Melbourne"}:${o.suburb}`).toBeDefined();
       expect(o.sourceUrl).toMatch(/^https:\/\//);
     }
-    expect(observations).toHaveLength(1550);
+    expect(observations).toHaveLength(1585);
   });
   it("osm embed carries marker and no api key", () => {
     const url = osmEmbedUrl(-37.923, 145.12);
@@ -46,7 +46,7 @@ describe("neighbourhood photos", () => {
   it("every Melbourne suburb has a Commons photo set; expansion cities use licensed city sets", () => {
     const obs = observations as { suburb: string; city?: string }[];
     const suburbs = new Set(obs.filter(o => !o.city || o.city === "Melbourne").map(o => o.suburb));
-    expect(suburbs.size).toBe(56);
+    expect(suburbs.size).toBe(60);
     for (const city of ["Sydney", "Brisbane", "Perth", "Adelaide"]) {
       const set = CITY_PHOTOS[city];
       expect(set?.length, city).toBeGreaterThanOrEqual(2);
