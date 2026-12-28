@@ -359,3 +359,6 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
   .searchBar>label:nth-child(even){border-right:0}
   .searchBar>label:nth-child(5){grid-column:1/-1;border-right:0}
 }
+.refine summary{display:flex;align-items:center;gap:6px}
+.refine summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s ease;margin-top:-3px}
+.refine[open] summary::after{transform:rotate(225deg);margin-top:3px}
