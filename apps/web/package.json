@@ -9,10 +9,14 @@
   },
   "dependencies": {
     "@roost/core": "*",
+    "@roost/geo": "*",
+    "@roost/ingest": "*",
+    "leaflet": "^1.9.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@roost/ingest": "*",
-    "@roost/geo": "*"
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23"
   }
 }
