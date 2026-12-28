@@ -349,3 +349,13 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .cardFooter{margin-top:10px}
 
 .compactSpecs span{display:inline-flex;align-items:center;gap:5px}.compactSpecs svg{color:var(--muted);flex:none}
+/* Home search: clear hairline sections both ways, stacked rows and fields. */
+.searchBar>label:nth-child(-n+3){border-bottom:1px solid var(--line)}
+.searchBar>label:nth-child(3){border-right:0}
+.searchBar>label:nth-child(4),.searchBar>label:nth-child(5){border-right:1px solid var(--line)}
+@media(max-width:760px){
+  .searchBar>label{border-bottom:1px solid var(--line)}
+  .searchBar>label:nth-child(odd){border-right:1px solid var(--line)}
+  .searchBar>label:nth-child(even){border-right:0}
+  .searchBar>label:nth-child(5){grid-column:1/-1;border-right:0}
+}
