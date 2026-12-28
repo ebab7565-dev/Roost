@@ -24,6 +24,13 @@ export const SUBURB_CENTRES: Record<string, [number, number]> = {
   "Reservoir": [-37.718, 145.011], "Richmond": [-37.824, 145.001],
   "Springvale South": [-37.963, 145.138], "St Kilda East": [-37.863, 145.001],
   "Thornbury": [-37.754, 145.005], "West Melbourne": [-37.809, 144.941],
+  "Bentleigh": [-37.918, 145.038], "Bentleigh East": [-37.912, 145.065],
+  "Box Hill North": [-37.808, 145.125], "Brunswick East": [-37.770, 144.978],
+  "Brunswick West": [-37.764, 144.924], "Coburg": [-37.742, 144.966],
+  "Collingwood": [-37.800, 144.986], "Footscray": [-37.801, 144.900],
+  "Glen Huntly": [-37.894, 145.040], "Mitcham": [-37.817, 145.189],
+  "Noble Park": [-37.972, 145.180], "Ormond": [-37.903, 145.040],
+  "South Yarra": [-37.839, 144.992], "Southbank": [-37.825, 144.966],
 };
 export const ANCHOR_CENTRES: Record<string, [number, number]> = {
   "monash-clayton": [-37.911, 145.134], "monash-caulfield": [-37.877, 145.045],

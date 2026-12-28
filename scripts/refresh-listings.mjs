@@ -15,12 +15,18 @@ if (input.endsWith(".csv")) {
   incoming = rows.filter(Boolean).map(r => Object.fromEntries(cols.map((c,i) => [c, r.split(",")[i]?.trim() ?? ""])))
     .map(r => ({ ...r, rentPerWeek: Number(r.rentPerWeek) }));
 } else incoming = JSON.parse(readFileSync(input, "utf8"));
-const key = o => { try { const u = new URL(o.sourceUrl); return `${u.hostname}${u.pathname}`.toLowerCase().replace(/\/$/,""); } catch { return o.sourceUrl; } };
+const key = o => { const id = `${o.title ?? ""}|${o.listedAddress ?? o.address ?? ""}`.toLowerCase().replace(/\s+/g," ").trim(); try { const u = new URL(o.sourceUrl); return `${u.hostname}${u.pathname}|${id}`.toLowerCase().replace(/\/$/,""); } catch { return `${o.sourceUrl}|${id}`; } };
 const contact = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:\+?61[\s-]?4\d{2}|04\d{2})[\s-]?\d{3}[\s-]?\d{3}/i;
 const valid = o => /^https:\/\//.test(o.sourceUrl ?? "") && Number(o.rentPerWeek) > 0 &&
   Number.isFinite(Date.parse(o.checkedAt)) && Date.parse(o.checkedAt) <= Date.now() + 86_400_000 &&
   !contact.test(JSON.stringify(o));
-incoming = incoming.filter(valid);
+incoming = incoming.filter(valid).map(o => {
+  const listedAddress = o.listedAddress ?? o.address ?? null;
+  const rest = { ...o }; delete rest.address;
+  return { ...rest, listedAddress,
+    addressPrecision: o.latitude != null && o.longitude != null ? (o.addressPrecision ?? "exact")
+      : listedAddress ? "street" : "suburb" };
+});
 const prev = new Map(existing.map(o => [key(o), o]));
 const changes = [];
 for (const o of incoming) {

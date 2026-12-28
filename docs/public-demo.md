@@ -15,7 +15,7 @@ Eb approved a public, non-commercial demonstration on Vercel Hobby on
 
 ## Demo guardrails in code
 
-- 138 research observations are labelled as research/demo, with source name,
+- 300 research observations (checked 27–28 Dec 2026) are labelled as research/demo, with source name,
   source link, checked date, confidence, stale/expiry labels and exact address
   only where publicly listed.
 - Neighbourhood photos are licensed and labelled illustrative; listing photos

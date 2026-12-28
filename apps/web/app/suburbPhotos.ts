@@ -205,3 +205,20 @@ export const SUBURB_PHOTOS: Record<string, SuburbPhoto[]> = {
     { src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Flagstaff_Gardens_Dudley_Street_-_Storm_%2854849055046%29.jpg/1280px-Flagstaff_Gardens_Dudley_Street_-_Storm_%2854849055046%29.jpg", alt: "Flagstaff Gardens from Dudley Street", credit: "Flagstaff Gardens from Dudley Street \\\\u2014 CC BY, via Wikimedia Commons, via Wikimedia Commons", filePage: "https://commons.wikimedia.org/wiki/File:Flagstaff_Gardens_Dudley_Street_-_Storm_(54849055046).jpg", position: "50% 55%" },
   ],
 };
+
+// Source-expansion suburbs without a verified local Commons set yet reuse a
+// neighbouring set; alt text and credits name the suburb actually pictured.
+SUBURB_PHOTOS["Bentleigh"] = SUBURB_PHOTOS["Caulfield South"]!;
+SUBURB_PHOTOS["Bentleigh East"] = SUBURB_PHOTOS["Caulfield South"]!;
+SUBURB_PHOTOS["Box Hill North"] = SUBURB_PHOTOS["Box Hill"]!;
+SUBURB_PHOTOS["Brunswick East"] = SUBURB_PHOTOS["Brunswick"]!;
+SUBURB_PHOTOS["Brunswick West"] = SUBURB_PHOTOS["Brunswick"]!;
+SUBURB_PHOTOS["Coburg"] = SUBURB_PHOTOS["Brunswick"]!;
+SUBURB_PHOTOS["Collingwood"] = SUBURB_PHOTOS["Richmond"]!;
+SUBURB_PHOTOS["Footscray"] = SUBURB_PHOTOS["Kensington"]!;
+SUBURB_PHOTOS["Glen Huntly"] = SUBURB_PHOTOS["Caulfield South"]!;
+SUBURB_PHOTOS["Mitcham"] = SUBURB_PHOTOS["Box Hill"]!;
+SUBURB_PHOTOS["Noble Park"] = SUBURB_PHOTOS["Springvale South"]!;
+SUBURB_PHOTOS["Ormond"] = SUBURB_PHOTOS["Caulfield South"]!;
+SUBURB_PHOTOS["South Yarra"] = SUBURB_PHOTOS["Prahran"]!;
+SUBURB_PHOTOS["Southbank"] = SUBURB_PHOTOS["Melbourne CBD"]!;

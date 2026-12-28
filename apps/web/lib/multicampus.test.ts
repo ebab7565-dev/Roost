@@ -9,34 +9,36 @@ import { observationCatalogue, stagingObservations, stagingObservationsForCampus
 import { MemoryRepository, postWanted, moderateWanted, setRepository } from "./store";
 
 const EXPECTED: Record<string, number> = {
-  "monash-clayton": 53, "monash-caulfield": 20, "unimelb-parkville": 20,
-  "rmit-city": 20, "deakin-burwood": 22, "latrobe-bundoora": 20, "swinburne-hawthorn": 18,
+  "monash-clayton": 76, "monash-caulfield": 31, "unimelb-parkville": 124,
+  "rmit-city": 123, "deakin-burwood": 28, "latrobe-bundoora": 35, "swinburne-hawthorn": 26,
 };
 beforeEach(() => { setRepository(new MemoryRepository()); delete process.env.NESTEGG_PRODUCTION_MODE; });
 afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PUBLIC_DEMO;
   delete process.env.NESTEGG_PRODUCTION_MODE; });
 
 describe("all-campuses staging catalogue", () => {
-  it("138 unique places, 173 campus views, counts per campus", () => {
-    expect(observationCatalogue).toHaveLength(138);
-    expect(new Set(observationCatalogue.map(o => o.sourceUrl)).size).toBe(138);
-    expect(stagingObservations).toHaveLength(173);
+  it("300 unique places, 443 campus views, counts per campus", () => {
+    expect(observationCatalogue).toHaveLength(300);
+    expect(new Set(observationCatalogue.map(o => `${o.sourceUrl}|${o.title}`)).size).toBe(300);
+    expect(stagingObservations).toHaveLength(443);
     for (const slug of CAMPUS_SLUGS)
       expect(stagingObservationsForCampus(slug)).toHaveLength(EXPECTED[slug]!);
   });
   it("median rent per campus", () => {
     const med = (slug: string) => median(stagingObservationsForCampus(slug).map(l => l.rentPerWeek));
-    expect(med("monash-clayton")).toBe(280);
-    expect(med("unimelb-parkville")).toBe(350);
-    expect(med("latrobe-bundoora")).toBe(267.5);
-    expect(med("swinburne-hawthorn")).toBe(320);
+    expect(med("monash-clayton")).toBe(300);
+    expect(med("unimelb-parkville")).toBe(464);
+    expect(med("latrobe-bundoora")).toBe(280);
+    expect(med("swinburne-hawthorn")).toBe(334.5);
   });
   it("shared UniMelb/RMIT places get campus-specific PT", () => {
     const uni = stagingObservationsForCampus("unimelb-parkville");
     const rmit = stagingObservationsForCampus("rmit-city");
-    expect(uni.map(l => l.sourceUrl).sort()).toEqual(rmit.map(l => l.sourceUrl).sort());
-    const parkvilleUni = uni.find(l => l.suburb === "Parkville")!;
-    const parkvilleRmit = rmit.find(l => l.suburb === "Parkville")!;
+    const shared = uni.filter(l => l.campusSlugs?.includes("rmit-city"));
+    expect(shared.length).toBeGreaterThan(100);
+    expect(rmit.some(l => l.title === shared[0]!.title)).toBe(true);
+    const parkvilleUni = uni.find(l => l.suburb === "Parkville" && l.campusSlugs?.includes("rmit-city"))!;
+    const parkvilleRmit = rmit.find(l => l.title === parkvilleUni.title)!;
     expect(parkvilleUni.ptMinutes).toBeLessThan(parkvilleRmit.ptMinutes!);
     expect(parkvilleUni.id).not.toBe(parkvilleRmit.id);
     expect(parkvilleUni.campusSlugs).toEqual(["unimelb-parkville", "rmit-city"]);
@@ -80,9 +82,9 @@ describe("API campus search + gates", () => {
     const res = await getListings(req("/api/listings?campus=monash-clayton&max=250"));
     const body = await res.json() as { listings: unknown[];
       priceSample: { type: string }[] };
-    expect(body.listings.length).toBeLessThan(53);
+    expect(body.listings.length).toBeLessThan(76);
     if (Date.now() < Date.parse("2027-01-03T00:00:00Z"))
-      expect(body.priceSample).toHaveLength(53);
+      expect(body.priceSample).toHaveLength(76);
   });
   it("public demo shows labelled research catalogue and blocks writes", async () => {
     process.env.NESTEGG_PUBLIC_DEMO = "1";

@@ -17,7 +17,7 @@ const obs = (over: Partial<Observation> = {}): Observation => ({
   checkedAt: "2026-12-27T00:00:00Z", confidence: "high", summary: "Original summary.", ...over,
 });
 describe("staging refresh loop", () => {
-  it("dedupes by source URL, newest check wins", () => {
+  it("dedupes by source page and room identity, newest check wins", () => {
     const { kept, duplicates } = dedupeObservations([obs(), obs({ rentPerWeek: 260, checkedAt: "2026-12-28T00:00:00Z" })]);
     expect(kept).toHaveLength(1); expect(kept[0]?.rentPerWeek).toBe(260); expect(duplicates).toHaveLength(1);
   });

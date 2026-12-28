@@ -10,7 +10,7 @@ describe("gallery and map", () => {
       expect(SUBURB_CENTRES[o.suburb], o.suburb).toBeDefined();
       expect(o.sourceUrl).toMatch(/^https:\/\//);
     }
-    expect(observations).toHaveLength(138);
+    expect(observations).toHaveLength(300);
   });
   it("osm embed carries marker and no api key", () => {
     const url = osmEmbedUrl(-37.923, 145.12);
@@ -45,7 +45,7 @@ import { galleryFor, photoFor } from "../app/ListingPhoto";
 describe("neighbourhood photos", () => {
   it("every observation suburb has a Commons photo set with credits", () => {
     const suburbs = new Set((observations as { suburb: string }[]).map(o => o.suburb));
-    expect(suburbs.size).toBe(42);
+    expect(suburbs.size).toBe(56);
     for (const s of suburbs) {
       const set = SUBURB_PHOTOS[s];
       expect(set?.length, s).toBeGreaterThanOrEqual(2);
