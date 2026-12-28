@@ -84,7 +84,7 @@ export default function Image() {
               fontFamily: "monospace",
             }}
           >
-            359 ROOMS · MELBOURNE SYDNEY BRISBANE PERTH ADELAIDE&nbsp;&nbsp;·&nbsp;&nbsp;CHECKED 27–28 DEC&nbsp;&nbsp;·&nbsp;&nbsp;PUBLIC DEMO
+            1550 ROOMS · MELBOURNE SYDNEY BRISBANE PERTH ADELAIDE&nbsp;&nbsp;·&nbsp;&nbsp;CHECKED 27–28 DEC&nbsp;&nbsp;·&nbsp;&nbsp;PUBLIC DEMO
           </div>
         </div>
       </div>

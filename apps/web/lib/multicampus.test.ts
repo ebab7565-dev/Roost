@@ -17,10 +17,10 @@ afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG
   delete process.env.NESTEGG_PRODUCTION_MODE; });
 
 describe("all-campuses staging catalogue", () => {
-  it("359 unique places (300 Melbourne + 59 expansion), 603 anchor views", () => {
-    expect(observationCatalogue).toHaveLength(359);
-    expect(new Set(observationCatalogue.map(o => `${o.sourceUrl}|${o.title}`)).size).toBe(359);
-    expect(stagingObservations).toHaveLength(603);
+  it("1550 unique places (300 Melbourne + 1250 expansion), 2971 anchor views", () => {
+    expect(observationCatalogue).toHaveLength(1550);
+    expect(new Set(observationCatalogue.map(o => `${o.sourceUrl}|${o.title}`)).size).toBe(1550);
+    expect(stagingObservations).toHaveLength(2971);
     for (const slug of CAMPUS_SLUGS)
       expect(stagingObservationsForCampus(slug)).toHaveLength(EXPECTED[slug]!);
   });

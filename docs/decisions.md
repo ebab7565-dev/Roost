@@ -12,9 +12,9 @@
   city-photo/source handoff, new-since-last-visit (local). Gate that still
   stands: no public launch or marketing of new cities until each has
   consented/licensed supply or a recheck loop that keeps listings inside
-  their expiry window; 14–17 research listings per new city is a demo
-  skeleton, not coverage. Counts: Melbourne 300, Sydney 17, Brisbane 14,
-  Perth 14, Adelaide 14, checked 27–28 Dec 2026.
+  their expiry window; Deep research later on 2026-12-28 took each new city to Melbourne-level
+  depth. Counts: Melbourne 300, Sydney 317, Brisbane 329,
+  Perth 300, Adelaide 304, checked 27–28 Dec 2026.
 - 2026-12-27 Roost name/logo working assets; UniRes rejected (Yugo formerly UniRes; UniRes reservation software).
 - Monash Clayton atomic segment first.
 - Supply: direct/semester turnover shopfront, consented capture/open-data engine, partner feeds plug-in. No scraping.

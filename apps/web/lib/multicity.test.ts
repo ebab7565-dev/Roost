@@ -13,18 +13,18 @@ import { observationCatalogue, stagingObservations, stagingObservationsForCampus
 import { MemoryRepository, setRepository } from "./store";
 
 const CITY_COUNTS: Record<string, number> = {
-  Melbourne: 300, Sydney: 17, Brisbane: 14, Perth: 14, Adelaide: 14,
+  Melbourne: 300, Sydney: 317, Brisbane: 329, Perth: 300, Adelaide: 304,
 };
 const ANCHOR_COUNTS: Record<string, number> = {
-  "usyd-camperdown": 11, "uts-city": 11, "unsw-kensington": 3,
-  "macquarie-university": 3, "sydney-cbd": 10, "rpa-hospital": 11,
-  "prince-of-wales-hospital": 3, "uq-st-lucia": 4, "qut-gardens-point": 11,
-  "griffith-nathan": 4, "brisbane-cbd": 11, "royal-brisbane-hospital": 2,
-  "pa-hospital": 3, "uwa-crawley": 7, "curtin-bentley": 5, "ecu-joondalup": 1,
-  "murdoch-university": 1, "perth-cbd": 11, "royal-perth-hospital": 10,
-  "fiona-stanley-hospital": 1, "adelaide-university-city": 12,
-  "flinders-bedford-park": 2, "adelaide-cbd": 12, "royal-adelaide-hospital": 9,
-  "flinders-medical-centre": 2,
+  "usyd-camperdown": 111, "uts-city": 134, "unsw-kensington": 77,
+  "macquarie-university": 52, "sydney-cbd": 102, "rpa-hospital": 54,
+  "prince-of-wales-hospital": 71, "uq-st-lucia": 111, "qut-gardens-point": 87,
+  "griffith-nathan": 66, "brisbane-cbd": 198, "royal-brisbane-hospital": 78,
+  "pa-hospital": 111, "uwa-crawley": 23, "curtin-bentley": 122, "ecu-joondalup": 37,
+  "murdoch-university": 41, "perth-cbd": 147, "royal-perth-hospital": 110,
+  "fiona-stanley-hospital": 41, "adelaide-university-city": 214,
+  "flinders-bedford-park": 57, "adelaide-cbd": 278, "royal-adelaide-hospital": 149,
+  "flinders-medical-centre": 57,
 };
 beforeEach(() => { setRepository(new MemoryRepository()); delete process.env.NESTEGG_PRODUCTION_MODE; });
 afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PUBLIC_DEMO;
@@ -53,7 +53,7 @@ describe("five-city catalogue", () => {
   });
   it("new-city listings: checked 2026-12-28, https source, sane PT, no contact details", () => {
     const fresh = stagingObservations.filter(l => l.city && l.city !== "Melbourne");
-    expect(fresh.length).toBe(160);
+    expect(fresh.length).toBe(2528);
     for (const l of fresh) {
       expect(l.sourceCheckedAt).toBe("2026-12-28T00:00:00Z");
       expect(l.sourceUrl).toMatch(/^https:\/\//);
@@ -142,7 +142,7 @@ describe("API city + dealbreaker gates", () => {
     process.env.NESTEGG_STAGING = "1";
     const res = await getListings(req("/api/listings?campus=usyd-camperdown&city=Sydney&max=3000"));
     const body = await res.json() as { listings: { city?: string }[]; realSourceCount: number };
-    if (Date.now() < Date.parse("2027-01-04T00:00:00Z")) expect(body.realSourceCount).toBe(11);
+    if (Date.now() < Date.parse("2027-01-04T00:00:00Z")) expect(body.realSourceCount).toBe(111);
     expect(body.listings.every(l => l.city === "Sydney")).toBe(true);
     const res2 = await getListings(req("/api/listings?campus=usyd-camperdown&city=Perth&max=3000"));
     expect((await res2.json() as { listings: unknown[] }).listings).toEqual([]);

@@ -59,7 +59,7 @@ export default function SiteDetails() {
         individual public pages, original summaries, source attribution and links, no copied
         listing photos or copy, and no bulk scraping or unofficial scraper APIs. Private capture
         is for your own comparison and never auto-publishes. The catalogue checked 27–28 Dec 2026
-        holds 359 places: Melbourne 300, Sydney 17, Brisbane 14, Perth 14, Adelaide 14. New-city
+        holds 1550 places: Melbourne 300, Sydney 317, Brisbane 329, Perth 300, Adelaide 304. New-city
         depth is thin and student-accommodation-heavy; cards say source-checked, never
         poster-confirmed, and show checked and recheck-by dates.</p>
       <h2 id="photography">Photography</h2>
