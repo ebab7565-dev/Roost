@@ -10,7 +10,7 @@ describe("gallery and map", () => {
       expect(suburbCentre(o.suburb, o.city ?? "Melbourne"), `${o.city ?? "Melbourne"}:${o.suburb}`).toBeDefined();
       expect(o.sourceUrl).toMatch(/^https:\/\//);
     }
-    expect(observations).toHaveLength(359);
+    expect(observations).toHaveLength(1550);
   });
   it("osm embed carries marker and no api key", () => {
     const url = osmEmbedUrl(-37.923, 145.12);
