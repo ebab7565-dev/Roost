@@ -18,7 +18,7 @@ export const metadata = {
   description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness.",
   openGraph: {
     title: "Roost — A place to land, with people who fit",
-    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 300 Melbourne rooms checked 27–28 Dec.",
+    description: "Rooms and roommates ranked by true weekly cost, commute, household fit and freshness. Public demo with 359 research rooms across Melbourne, Sydney, Brisbane, Perth and Adelaide, checked 27–28 Dec. Source-checked, not poster-confirmed.",
     type: "website",
     locale: "en_AU",
     siteName: "Roost",
@@ -92,7 +92,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <p className="muted small">Illustrative seed listings are labelled and off by default. No payments
           through Roost. Roost is a working name, not trademark cleared.
           {publicDemo && " This public demo is non-commercial, read-only and not indexed."}</p>
-        <p className="muted small">Photography is illustrative suburb photography, not the property in any
+        <p className="muted small">Photography is illustrative suburb/city photography, not the property in any
           listing: {PHOTO_CREDITS.map((p, i) => (
             <span key={p.filePage}>{i > 0 && " · "}
               <a href={p.filePage} target="_blank" rel="noopener noreferrer">{p.credit}</a></span>

@@ -43,7 +43,7 @@ textarea:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outl
 .heroPanel h1{margin:0;font-size:clamp(40px,5.8vw,68px);line-height:1.02;
   letter-spacing:-.025em;font-weight:700}
 .heroPanel>p{margin:8px 0 0;font-size:16px;color:var(--muted)}
-.searchBar{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr auto;gap:0;
+.searchBar{display:grid;grid-template-columns:.8fr 1.25fr 1.1fr 1fr 1fr auto;gap:0;
   margin-top:20px;background:var(--card);border:1px solid var(--line-strong)}
 .searchBar label{display:flex;flex-direction:column;gap:4px;min-width:0;
   padding:8px 12px;border-right:1px solid var(--line);
@@ -235,7 +235,7 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0;font-size:14px}
   .hero{min-height:calc(100svh - 104px)}
   .heroPanel{width:calc(100% - 32px);margin:max(20px,calc(50svh - 397px)) auto 60px;padding:20px 18px 16px}
   .searchBar{grid-template-columns:1fr 1fr}
-  .searchBar label:nth-child(2){border-right:0}
+  .searchBar label:nth-child(even){border-right:0}
   .searchBar label{border-bottom:1px solid var(--line)}
   .searchBar>button{grid-column:1/-1;padding:14px}
   .scrollLink{left:16px}
@@ -311,3 +311,23 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 
 .demoBanner{margin:0;padding:10px 20px;background:#fdf0e2;border-bottom:1px solid var(--amber);color:var(--ink);font-size:14px;line-height:1.45}
 .demoBanner a{font-weight:700}
+
+/* Trust / freshness / shortlist (2026-12-28): same orange+maroon language,
+   square corners, hairlines. */
+.trustChip{display:inline-block;padding:2px 8px;border:1px solid var(--green);
+  color:var(--green);font-size:11px;font-weight:700;letter-spacing:.02em}
+.trust-poster_confirmed{background:var(--green);color:var(--paper)}
+.trust-illustrative{border-color:var(--warn);color:var(--warn)}
+.newBadge{display:inline-block;margin-left:8px;padding:2px 8px;background:var(--amber);
+  color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+.newBanner{border:1px solid var(--amber);background:var(--card);padding:10px 14px;
+  font-size:14px;font-weight:600;margin:0 0 14px}
+.handoffBox{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.handoffBox h4{margin:0 0 6px;font-size:14px}
+.handoffList{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.55;color:var(--muted)}
+.reportRow{display:flex;gap:8px;flex-wrap:wrap}
+.shortlistActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.shortlistItem{display:flex;flex-direction:column;gap:8px}
+.noteLabel{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.noteLabel textarea{border:1px solid var(--line-strong);background:var(--card);
+  color:var(--ink);font:inherit;font-size:14px;font-weight:400;padding:8px 10px;resize:vertical}

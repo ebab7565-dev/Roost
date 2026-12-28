@@ -79,7 +79,7 @@ describe("geo fixture timetable (labelled, not PTV data)", () => {
 describe("multi-campus rough estimates", () => {
   it("every catalogue suburb and campus has coordinates", async () => {
     const { CAMPUS_COORDS, SUBURB_COORDS } = await import("./index");
-    expect(Object.keys(CAMPUS_COORDS)).toHaveLength(7);
+    expect(Object.keys(CAMPUS_COORDS)).toHaveLength(32); // 7 Melbourne + 25 expansion anchors
     for (const s of ["Parkville","Bundoora","Burwood","Hawthorn","Caulfield North","Lalor","Greensborough"])
       expect(SUBURB_COORDS[s.toLowerCase()]).toBeDefined();
   });

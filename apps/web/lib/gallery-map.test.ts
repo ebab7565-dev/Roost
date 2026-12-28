@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SUBURB_CENTRES, osmEmbedUrl } from "../app/geo";
+import { osmEmbedUrl, suburbCentre } from "../app/geo";
 import observations from "../app/observations.json";
 
 describe("gallery and map", () => {
   it("every observation suburb has an approximate centre for the pin", () => {
-    for (const o of observations as { suburb: string; sourceUrl: string }[]) {
-      expect(SUBURB_CENTRES[o.suburb], o.suburb).toBeDefined();
+    for (const o of observations as { suburb: string; city?: string; sourceUrl: string }[]) {
+      expect(suburbCentre(o.suburb, o.city ?? "Melbourne"), `${o.city ?? "Melbourne"}:${o.suburb}`).toBeDefined();
       expect(o.sourceUrl).toMatch(/^https:\/\//);
     }
-    expect(observations).toHaveLength(300);
+    expect(observations).toHaveLength(359);
   });
   it("osm embed carries marker and no api key", () => {
     const url = osmEmbedUrl(-37.923, 145.12);
@@ -41,11 +41,23 @@ describe("address pin audit", () => {
 });
 
 import { SUBURB_PHOTOS } from "../app/suburbPhotos";
-import { galleryFor, photoFor } from "../app/ListingPhoto";
+import { CITY_PHOTOS, galleryFor, photoFor } from "../app/ListingPhoto";
 describe("neighbourhood photos", () => {
-  it("every observation suburb has a Commons photo set with credits", () => {
-    const suburbs = new Set((observations as { suburb: string }[]).map(o => o.suburb));
+  it("every Melbourne suburb has a Commons photo set; expansion cities use licensed city sets", () => {
+    const obs = observations as { suburb: string; city?: string }[];
+    const suburbs = new Set(obs.filter(o => !o.city || o.city === "Melbourne").map(o => o.suburb));
     expect(suburbs.size).toBe(56);
+    for (const city of ["Sydney", "Brisbane", "Perth", "Adelaide"]) {
+      const set = CITY_PHOTOS[city];
+      expect(set?.length, city).toBeGreaterThanOrEqual(2);
+      for (const p of set!) {
+        expect(p.src).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+        expect(p.filePage).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+        expect(p.credit).toContain("Wikimedia Commons");
+      }
+      // A same-named suburb in another city never borrows Melbourne photos.
+      expect(set!.map(p => p.src)).toContain(galleryFor("Kensington", "x", city)[0]!.src);
+    }
     for (const s of suburbs) {
       const set = SUBURB_PHOTOS[s];
       expect(set?.length, s).toBeGreaterThanOrEqual(2);
@@ -67,7 +79,7 @@ describe("neighbourhood photos", () => {
   it("card labels neighbourhood photo and links listing photographs", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
     for (const s of ["Neighbourhood photo — illustrative, not the property",
-      "View listing photographs ↗", "listingPhotosLink", "galleryFor(listing.suburb, seed)"])
+      "View listing photographs ↗", "listingPhotosLink", "galleryFor(listing.suburb, seed, listing.city)"])
       expect(card).toContain(s);
   });
 });

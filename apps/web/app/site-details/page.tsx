@@ -58,10 +58,14 @@ export default function SiteDetails() {
         research catalogue is a labelled exception for demonstration: factual observations from
         individual public pages, original summaries, source attribution and links, no copied
         listing photos or copy, and no bulk scraping or unofficial scraper APIs. Private capture
-        is for your own comparison and never auto-publishes.</p>
+        is for your own comparison and never auto-publishes. The catalogue checked 27–28 Dec 2026
+        holds 359 places: Melbourne 300, Sydney 17, Brisbane 14, Perth 14, Adelaide 14. New-city
+        depth is thin and student-accommodation-heavy; cards say source-checked, never
+        poster-confirmed, and show checked and recheck-by dates.</p>
       <h2 id="photography">Photography</h2>
-      <p>Hero and card photography is real Melbourne photography from Wikimedia Commons, used as
-        illustrative suburb photography — it is not a photo of the property in any listing, and
+      <p>Hero and card photography is real city photography from Wikimedia Commons (Melbourne
+        suburb sets; Sydney, Brisbane, Perth and Adelaide city sets until suburb sets are curated),
+        used as illustrative photography — it is not a photo of the property in any listing, and
         cards say so. Credits: {PHOTO_CREDITS.map((p, i) => (
           <span key={p.filePage}>{i > 0 && "; "}
             <a href={p.filePage} target="_blank" rel="noopener noreferrer">{p.credit}</a></span>
