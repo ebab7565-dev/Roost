@@ -102,6 +102,8 @@ export interface ListingRecord extends ListingInput {
   photoDisplayEnabled?: boolean;
   /** How ptMinutes was derived, e.g. fixture timetable estimate vs real GTFS. */
   ptBasis?: string; ptWalkMinutes?: number; ptWaitMinutes?: number; ptRideMinutes?: number;
+  /** Estimated distance to nearest PT stop/station (model walk component). */
+  nearestPtDistanceKm?: number; nearestPtStop?: string;
   /** Accuracy labelling for staging observations (real-source vs illustrative). */
   sourceName?: string; sourceCheckedAt?: string; observationNotes?: string;
   confidence?: "high" | "medium" | "low";

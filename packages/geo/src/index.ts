@@ -49,6 +49,10 @@ export interface CommuteEstimate {
   basis: "estimate_fixture_timetable" | "estimate_stop_distance_frequency" | "estimate_rough_distance" | "ptv_gtfs";
   attribution: string; label: string;
   walkMinutes: number; waitMinutes: number; rideMinutes: number;
+  /** Estimated walk distance from listing/suburb to nearest PT stop/station.
+   *  Derived from the model's walk component; undefined when walk-to-campus
+   *  is the model and nearest PT is not known. Never listing-stated. */
+  nearestPtDistanceKm?: number;
   distanceKm?: number; routeShortName?: string; headwaySecs?: number;
   walkCapped?: boolean; confidence: "fixture" | "rough" | "gtfs";
 }
@@ -139,6 +143,7 @@ export function estimateFromStop(input: {
     walkMinutes: Math.round(walkMinutes * 10) / 10,
     waitMinutes: Math.round(waitMinutes * 10) / 10,
     rideMinutes,
+    nearestPtDistanceKm: Math.round(Math.max(0, input.walkDistanceKm) * 100) / 100,
     distanceKm: input.distanceKm, routeShortName: input.routeShortName,
     headwaySecs: input.headwaySecs,
     walkCapped: rawWalk > WALK_CAP_MINUTES,
@@ -644,5 +649,9 @@ export function roughEstimateForSuburb(suburb: string, campusSlug = "monash-clay
   const rideMinutes = Math.round(distanceKm * 2.6 + 2);
   return { minutes: walkMinutes + waitMinutes + rideMinutes, mode: pt.mode,
     basis: "estimate_rough_distance", attribution: PTV_ATTRIBUTION, label: PT_ROUGH_LABEL,
-    walkMinutes, waitMinutes, rideMinutes, distanceKm, confidence: "rough" };
+    walkMinutes, waitMinutes, rideMinutes,
+    // 5-minute modelled walk at 5 km/h; suburb-level estimate, not a
+    // measured distance to a named stop.
+    nearestPtDistanceKm: Math.round((walkMinutes / 60) * WALK_KMH * 100) / 100,
+    distanceKm, confidence: "rough" };
 }

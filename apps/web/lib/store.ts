@@ -48,6 +48,8 @@ function applyPtEstimate(listing: ListingRecord): void {
   listing.ptWalkMinutes = pt.walkMinutes;
   listing.ptWaitMinutes = pt.waitMinutes;
   listing.ptRideMinutes = pt.rideMinutes;
+  listing.nearestPtDistanceKm = pt.nearestPtDistanceKm;
+  listing.nearestPtStop = pt.nearestStop;
 }
 function audit(
   db: DbShape, actor: string, event: string,

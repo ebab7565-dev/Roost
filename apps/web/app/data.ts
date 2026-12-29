@@ -13,9 +13,9 @@ const base = { campusSlug: "monash-clayton", consentStatus: "granted" as const,
   lastConfirmedAt: "2026-12-27T00:00:00Z", expiresAt: "2027-01-10T00:00:00Z",
   riskFlags: [], illustrative: true, billsEstimateStated: true };
 export const seedListings: ListingRecord[] = [
-  { ...base, id:"seed-clayton-room", title:"Room near Monash Clayton", suburb:"Clayton", type:"room", rentPerWeek:250, billsIncluded:false, estimatedBillsPerWeek:30, bond:1000, ptMinutes:12, ptMode:"601 bus (est.)", ptBasis:"estimate_fixture_timetable", distanceKm:2.1, bedrooms:4, bathrooms:2, availableFrom:"2027-02-01", leaseWeeks:26, householdCount:3, ageRange:"19–23", genderSplit:"M+F", description:"Illustrative seed listing for layout and ranking tests." },
-  { ...base, id:"seed-huntingdale-sublet", title:"Exchange sublet near Huntingdale Station", suburb:"Huntingdale", type:"sublet", rentPerWeek:230, billsIncluded:true, estimatedBillsPerWeek:0, bond:920, ptMinutes:18, ptMode:"Train + 601 bus (est.)", ptBasis:"estimate_fixture_timetable", distanceKm:3.4, bedrooms:3, bathrooms:1, availableFrom:"2027-01-15", leaseWeeks:20, householdCount:2, ageRange:"20–24", genderSplit:"F", description:"Illustrative seed listing. Consent status would be shown on a real listing." },
-  { ...base, id:"seed-oakleigh-transfer", title:"Lease transfer in Oakleigh", suburb:"Oakleigh", type:"lease_transfer", rentPerWeek:290, billsIncluded:false, estimatedBillsPerWeek:35, bond:1160, ptMinutes:25, ptMode:"900 bus (est.)", ptBasis:"estimate_fixture_timetable", distanceKm:5.2, bedrooms:3, bathrooms:2, availableFrom:"2027-03-01", leaseWeeks:52, householdCount:2, description:"Illustrative seed listing with no age/gender listed." },
+  { ...base, id:"seed-clayton-room", title:"Room near Monash Clayton", suburb:"Clayton", type:"room", rentPerWeek:250, billsIncluded:false, estimatedBillsPerWeek:30, bond:1000, ptMinutes:12, ptMode:"601 bus (est.)", ptBasis:"estimate_fixture_timetable", nearestPtDistanceKm:0.4, nearestPtStop:"Clayton (Wellington Rd) [fixture]", distanceKm:2.1, bedrooms:4, bathrooms:2, availableFrom:"2027-02-01", leaseWeeks:26, householdCount:3, ageRange:"19–23", genderSplit:"M+F", description:"Illustrative seed listing for layout and ranking tests." },
+  { ...base, id:"seed-huntingdale-sublet", title:"Exchange sublet near Huntingdale Station", suburb:"Huntingdale", type:"sublet", rentPerWeek:230, billsIncluded:true, estimatedBillsPerWeek:0, bond:920, ptMinutes:18, ptMode:"Train + 601 bus (est.)", ptBasis:"estimate_fixture_timetable", nearestPtDistanceKm:0.5, nearestPtStop:"Huntingdale Station [fixture]", distanceKm:3.4, bedrooms:3, bathrooms:1, availableFrom:"2027-01-15", leaseWeeks:20, householdCount:2, ageRange:"20–24", genderSplit:"F", description:"Illustrative seed listing. Consent status would be shown on a real listing." },
+  { ...base, id:"seed-oakleigh-transfer", title:"Lease transfer in Oakleigh", suburb:"Oakleigh", type:"lease_transfer", rentPerWeek:290, billsIncluded:false, estimatedBillsPerWeek:35, bond:1160, ptMinutes:25, ptMode:"900 bus (est.)", ptBasis:"estimate_fixture_timetable", nearestPtDistanceKm:0.5, nearestPtStop:"Oakleigh Station [fixture]", distanceKm:5.2, bedrooms:3, bathrooms:2, availableFrom:"2027-03-01", leaseWeeks:52, householdCount:2, description:"Illustrative seed listing with no age/gender listed." },
 ];
 
 /**
@@ -82,6 +82,7 @@ function observationToRecord(o: ObservationJson, campusSlug: string): ListingRec
       bond: o.bond ?? undefined, type, description: o.summary }), illustrative: false,
     ptMinutes: pt.minutes, ptMode: pt.mode, distanceKm: pt.distanceKm, ptBasis: pt.basis,
     ptWalkMinutes: pt.walkMinutes, ptWaitMinutes: pt.waitMinutes, ptRideMinutes: pt.rideMinutes,
+    nearestPtDistanceKm: pt.nearestPtDistanceKm, nearestPtStop: pt.nearestStop,
   };
 }
 /** Observations serving one campus, with that campus's PT estimate. */
