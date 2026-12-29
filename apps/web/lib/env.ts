@@ -20,7 +20,10 @@ export const OPTIONAL_ENV = [
   "NESTEGG_ALLOW_DEV_MODERATION", "NESTEGG_REPOSITORY",
   "NESTEGG_DEV_STORE", "ROOST_ADS_ENABLED", "ROOST_PROMOTIONS_ENABLED",
   "ROOST_PAYMENTS_ENABLED", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET",
+  "ROOST_PHOTO_IMPORT_ENABLED",
   "STORAGE_BUCKET", "STORAGE_ACCESS_KEY_ID", "STORAGE_SECRET_ACCESS_KEY",
+  "AUTH_PROVIDER", "EMAIL_FROM", "STORAGE_PROVIDER", "ROOST_ANALYTICS_ENABLED",
+  "ROOST_CRON_SECRET", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY",
 ] as const;
 
 export function isProductionMode(env: EnvMap = process.env): boolean {
@@ -66,6 +69,12 @@ export function monetisationState(env: EnvMap = process.env) {
     adSlotInterval: 8,
   };
 }
+/** Permission-gated listing photos: OFF by default. Only an explicit
+ *  ROOST_PHOTO_IMPORT_ENABLED=1 outside staging/public-demo enables them,
+ *  and per-operator + per-listing enables still apply in core. */
+export function photoImportEnabled(env: EnvMap = process.env): boolean {
+  return !isResearchCatalogueMode(env) && env.ROOST_PHOTO_IMPORT_ENABLED === "1";
+}
 export interface EnvValidation { ok: boolean; missing: string[]; warnings: string[]; }
 
 export function validateEnv(env: EnvMap = process.env): EnvValidation {
@@ -102,4 +111,27 @@ export function assertProductionEnv(env: EnvMap = process.env): void {
       `Roost production mode is missing required environment variables: ${missing.join(", ")}. ` +
       "Set them in hosting secrets (see .env.example for names). Refusing to fall back to dev storage.",
     );
+}
+
+/** Switch-live readiness by subsystem. Booleans/names only, never values.
+ *  Demo/staging always report not-live regardless of switches. */
+export function launchReadiness(env: EnvMap = process.env) {
+  const demo = isResearchCatalogueMode(env);
+  const has = (...names: string[]) => names.every(n => Boolean(env[n]?.trim()));
+  const money = monetisationState(env);
+  return {
+    mode: isPublicDemoMode(env) ? "public_demo" : isStagingMode(env) ? "staging"
+      : isProductionMode(env) ? "production" : "development",
+    database: !demo && has("DATABASE_URL"),
+    auth: !demo && has("AUTH_SECRET", "SUPABASE_URL", "SUPABASE_ANON_KEY"),
+    storage: !demo && has("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "STORAGE_BUCKET"),
+    email: !demo && has("EMAIL_PROVIDER_API_KEY", "EMAIL_FROM"),
+    payments: money.paymentsEnabled && has("STRIPE_WEBHOOK_SECRET"),
+    ads: money.adsEnabled, promotions: money.promotionsEnabled,
+    photoImport: photoImportEnabled(env),
+    analytics: !demo && env.ROOST_ANALYTICS_ENABLED === "1",
+    jobs: !demo && has("ROOST_CRON_SECRET"),
+    missingForProduction: validateEnv({ ...env, NESTEGG_PRODUCTION_MODE: "1",
+      NESTEGG_STAGING: undefined, NESTEGG_PUBLIC_DEMO: undefined }).missing,
+  };
 }

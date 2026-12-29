@@ -18,7 +18,8 @@ const RLS_REQUIRED = [
   "commute_cache", "poster_contacts", "enquiries", "reconfirm_tokens",
   "profiles", "wanted_replies", "promotions", "ad_bids", "ad_impressions",
   "alert_subscriptions", "shortlist_shares", "source_permissions",
-  "price_observations", "checklist_progress",
+  "price_observations", "checklist_progress", "photo_audit_events",
+  "email_outbox", "relay_threads", "relay_messages", "payment_events", "analytics_events",
 ];
 
 const names = readdirSync(dir).filter(n => n.endsWith(".sql")).sort();

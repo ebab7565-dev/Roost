@@ -59,7 +59,7 @@ export default function AccountPage() {
     <h2>Launch readiness checklist</h2>
     <ul>
       <li>Roles/guards in code: student, poster, operator, moderator, admin.</li>
-      <li>Database migrations 0001–0006 with row-level security on every user table.</li>
+      <li>Database migrations 0001–0008 with row-level security on every user table.</li>
       <li>Photo rights records + photo moderation queue; storage bucket env names documented.</li>
       <li>Still needed before real accounts: approved hosted Postgres/Auth/Storage/Email,
         moderator identity, privacy/terms review, monitored takedown contact.</li>

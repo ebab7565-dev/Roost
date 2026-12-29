@@ -165,7 +165,7 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         setOpen(!open);
       }}
       onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
-      {(() => { const approved = orderedPhotos(listing.photos ?? []);
+      {(() => { const approved = orderedPhotos(listing.photos ?? [], { featureEnabled: listing.photoDisplayEnabled === true, listingEnabled: true, operatorEnabled: true });
         const frames = approved.length
           ? approved.map(p => ({ src: p.storageKey, alt: p.alt, position: "50% 50%", credit: p.credit, filePage: undefined as string | undefined }))
           : galleryFor(listing.suburb, seed, listing.city).map(p => ({ src: p.src, position: p.position,
