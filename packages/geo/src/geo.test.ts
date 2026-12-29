@@ -33,6 +33,9 @@ describe("geo fixture timetable (labelled, not PTV data)", () => {
     expect(oakleigh.minutes).toBeLessThan(springvale.minutes);
     expect(springvale.minutes).toBeLessThan(glenWaverley.minutes);
     expect(clayton.routeShortName).toBe("601");
+    expect(clayton.nearestPtDistanceKm).toBe(0.4);
+    expect(huntingdale.nearestPtDistanceKm).toBe(0.5);
+    expect(clayton.nearestStop).toContain("Clayton");
     expect(glenWaverley.routeShortName).toBe("737");
   });
   it("wait is frequency/2, capped; walk is capped and flagged", () => {
@@ -92,6 +95,9 @@ describe("multi-campus rough estimates", () => {
     expect(uni.minutes).toBeLessThan(rmit.minutes); // Parkville is closer to UniMelb
     expect(uni.walkMinutes + uni.waitMinutes + uni.rideMinutes).toBe(uni.minutes);
     expect(uni.distanceKm).toBeGreaterThan(0);
+    expect(estimateForSuburb("Burwood", "deakin-burwood").nearestPtDistanceKm).toBeUndefined(); // walk-to-campus: nearest PT unknown
+    const roughPt = estimateForSuburb("Brunswick", "unimelb-parkville");
+    expect(roughPt.nearestPtDistanceKm).toBeCloseTo(0.42, 2); // modelled 5-min walk, labelled estimate
   });
   it("near-campus suburbs walk; Clayton fixture corridors preserved", () => {
     expect(estimateForSuburb("Burwood", "deakin-burwood").mode).toContain("Walk");

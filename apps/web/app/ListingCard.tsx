@@ -5,6 +5,7 @@ import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, arrangementLabel, dateFi
 import Image from "next/image";
 import { galleryFor, photoFor } from "./ListingPhoto";
 import { ANCHOR_CENTRES, osmEmbedUrl, osmLinkUrl, suburbCentre } from "./geo";
+import { anchorBySlug } from "./anchors";
 
 // localStorage-backed id lists (shortlist/compare), shared across every card
 // and page via useSyncExternalStore + a same-tab change event. Per-device
@@ -69,9 +70,10 @@ const Chevron = ({ open }: { open: boolean }) => (
     stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 );
 
-const SpecIcon = ({ kind }: { kind: "pt" | "pin" | "bed" | "date" }) => (
+const SpecIcon = ({ kind }: { kind: "pt" | "uni" | "pin" | "bed" | "date" }) => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     {kind === "pt" && <><rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".5" fill="currentColor"/><circle cx="15" cy="14" r=".5" fill="currentColor"/></>}
+    {kind === "uni" && <><path d="m12 4 10 5-10 5L2 9l10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></>}
     {kind === "pin" && <><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></>}
     {kind === "bed" && <><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></>}
     {kind === "date" && <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></>}
@@ -90,12 +92,12 @@ export function subtitleFor(listing: ListingRecord) {
 export interface ListingCardProps {
   listing: ListingRecord;
   /** Unfiltered same-campus sample, for price-context percentile. */
-  sample?: PriceSampleItem[]; campusSlug?: string;
+  sample?: PriceSampleItem[]; campusSlug?: string; anchorSlug?: string;
   moveIn?: string; moveOut?: string;
   /** Checked since this visitor last viewed the anchor (local tracking). */
   isNew?: boolean; promoted?: boolean;
 }
-export default function ListingCard({ listing, sample, campusSlug, moveIn, moveOut, isNew, promoted }: ListingCardProps) {
+export default function ListingCard({ listing, sample, campusSlug, anchorSlug, moveIn, moveOut, isNew, promoted }: ListingCardProps) {
   const [open, setOpen] = useState(false);
   const [sourceNote, setSourceNote] = useState(""); const [compareNote, setCompareNote] = useState("");
   const [msg, setMsg] = useState(""); const [reply, setReply] = useState(""); const [note, setNote] = useState("");
@@ -105,6 +107,9 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
   const missing = missingFields(listing);
   const cost = stayCost(listing, stayWeeks);
   const campus = campusSlug ?? listing.campusSlug ?? "monash-clayton";
+  const anchor = anchorBySlug(anchorSlug ?? campus);
+  const nearestPtLabel = listing.nearestPtDistanceKm === undefined ? "—"
+    : `~${listing.nearestPtDistanceKm.toFixed(1)} km`;
   const context = sample ? priceContext(listing, sample, campus) : null;
   const caution = sample ? priceOutlierCaution(listing, sample, campus) : null;
   const trust = trustTier(listing);
@@ -211,8 +216,14 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
           <span>{listing.billsIncluded ? "incl. bills" : listing.billsUnknown ? `bills not stated · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35} est.` : `incl. est. bills · rent $${listing.rentPerWeek} + ~$${listing.estimatedBillsPerWeek ?? 35}`}</span></p>
         <p className="cardMeta">{TYPE_LABELS[listing.type]} · {listing.suburb}</p>
         <p className="compactSpecs">
-          <span aria-label={`Public transport ${listing.ptMinutes ?? "not stated"} minutes`}><SpecIcon kind="pt" />{listing.ptMinutes ?? "—"} min</span>
-          <span aria-label={`Distance ${listing.distanceKm ?? "not stated"} kilometres`}><SpecIcon kind="pin" />{listing.distanceKm ?? "—"} km</span>
+          <span title="Estimated distance to nearest public transport stop or station"
+            aria-label={listing.nearestPtDistanceKm === undefined
+              ? "Distance to nearest public transport stop or station not stated"
+              : `Estimated distance to nearest public transport stop or station ${listing.nearestPtDistanceKm.toFixed(1)} kilometres`}>
+            <SpecIcon kind="pt" />{nearestPtLabel}</span>
+          <span title={`Estimated public transport time to ${anchor.name}`}
+            aria-label={`Estimated public transport time to ${anchor.name} ${listing.ptMinutes ?? "not stated"} minutes`}>
+            <SpecIcon kind="uni" />{listing.ptMinutes ?? "—"} min</span>
           <span aria-label={`${bedLabel}, ${listing.bathrooms ?? "not stated"} bathrooms`}><SpecIcon kind="bed" />{listing.bedrooms === 0 ? "Studio" : listing.bedrooms ?? "—"} · {listing.bathrooms ?? "—"}</span>
           <span aria-label={`Available ${availableLabel}`}><SpecIcon kind="date" />{availableLabel === "Not stated" ? "—" : availableLabel}</span>
         </p>
@@ -240,6 +251,11 @@ export default function ListingCard({ listing, sample, campusSlug, moveIn, moveO
         {open && (
           <div className="expanded">
         <p className="cardMeta">{(listing.ptMode ?? "PT").replace(" (est.)", "")} · {stayLabel}</p>
+        <p className="cardMeta">Nearest PT {listing.nearestPtDistanceKm === undefined
+          ? "distance not stated (walk-to-campus estimate)"
+          : `~${listing.nearestPtDistanceKm.toFixed(1)} km away (estimated suburb-level walk to stop/station, not measured from the exact address)`}
+          {listing.nearestPtStop ? ` · ${listing.nearestPtStop.replace(" [fixture]", "")}` : ""}.
+          {" "}PT to {anchor.name}: ~{listing.ptMinutes ?? "—"} min (estimate, not live timetable data).</p>
         <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
           ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>

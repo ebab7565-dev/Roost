@@ -70,7 +70,8 @@ describe("POC design parity contracts", () => {
     const card = read("ListingCard.tsx");
     for (const s of ["galleryMain", "Source ·", "household", "heartBtn", "compareBtn",
       "Illustrative listing", "Direct listing", "compactSpecs", "cardMeta",
-      "SpecIcon", "compactSpecs", "Public transport", "Available ${availableLabel}"])
+      "SpecIcon", "compactSpecs", "nearest public transport stop or station",
+      "Estimated public transport time to ${anchor.name}", "kind=\"uni\"", "Available ${availableLabel}"])
       expect(card).toContain(s);
     // No rank eyebrow, no pill badge, suburb not repeated in the title.
     expect(card).not.toContain("best value");

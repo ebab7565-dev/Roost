@@ -159,8 +159,8 @@ function SearchInner() {
         <h2 className="organicHead">All rooms</h2><div className="grid">
           {(adsEnabled && !publicDemo ? insertAdSlots(results, results.slice(0,1)) : results.map(item=>({kind:"organic" as const,item}))).map((slot,i) =>
             slot.kind === "ad" ? (
-              <ListingCard key={`ad-${slot.slot}-${i}`} listing={slot.item} sample={priceSample} campusSlug={campus} promoted moveIn={f.moveIn||undefined} moveOut={f.moveOut||undefined} />) : (
-              <ListingCard key={slot.item.id} listing={slot.item} sample={priceSample} campusSlug={campus}
+              <ListingCard key={`ad-${slot.slot}-${i}`} listing={slot.item} sample={priceSample} campusSlug={campus} anchorSlug={anchorSlug} promoted moveIn={f.moveIn||undefined} moveOut={f.moveOut||undefined} />) : (
+              <ListingCard key={slot.item.id} listing={slot.item} sample={priceSample} campusSlug={campus} anchorSlug={anchorSlug}
                 isNew={isNewSinceVisit(slot.item, lastVisit)}
                 moveIn={f.moveIn || undefined} moveOut={f.moveOut || undefined} />))}
         </div>
