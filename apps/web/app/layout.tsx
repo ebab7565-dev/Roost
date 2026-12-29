@@ -83,8 +83,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <footer>
         <Logo /><p>a place to land, with people who fit</p>
         <nav aria-label="Site details">
-          <Link href="/site-details#about">About Roost</Link><Link href="/site-details#privacy">Privacy policy</Link>
-          <Link href="/site-details#terms">Terms of use</Link><Link href="/site-details#demo">Public demo &amp; takedown</Link>
+          <Link href="/site-details#about">About Roost</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/launch">Launch readiness</Link>
+          <Link href="/site-details#demo">Public demo &amp; takedown</Link>
           <Link href="/site-details#research">Research</Link>
           <Link href="/wanted">Room wanted</Link><Link href="/alerts">Alerts</Link>
           <Link href="/trust">Trust &amp; safety</Link><Link href="/account">Account</Link>

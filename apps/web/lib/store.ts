@@ -13,16 +13,19 @@ import {
   orderedPhotos, validateEnquiry, validateListing, validateWanted, wantedDemand, wantedMatches,
   type WantedDemand, type WantedDemandCriteria, promotedListingQuote, runAdAuction, validateAdBid, type AdBid,
   type ListingInput, type ListingRecord, type SearchFilters, type WantedPost,
+  alertMatches, validateAlert, type AlertCriteria,
 } from "@roost/core";
 import { estimateForSuburb } from "@roost/geo";
 import { moderationAccess } from "./auth";
 import {
   selectRepository, type AuditEntry, type DbShape, type Enquiry,
   type RoostRepository, type Report, type WantedReply, type Promotion,
+  type AlertSubscription, type EmailOutboxItem, type RelayMessage, type RelayThread,
 } from "./repository";
 
 export { FileRepository, JsonFileRepository, MemoryRepository, PostgresRepository } from "./repository";
-export type { AuditEntry, DbShape, Enquiry, RoostRepository, Report, Repository, WantedReply, Promotion } from "./repository";
+export type { AuditEntry, DbShape, Enquiry, RoostRepository, Report, Repository, WantedReply, Promotion,
+  AlertSubscription, EmailOutboxItem, RelayThread, RelayMessage, PaymentEventRecord, AnalyticsEventRecord } from "./repository";
 
 let repo: RoostRepository = selectRepository();
 /**
@@ -429,4 +432,195 @@ export function selectAdListing(filters:{city?:string;type?:never;maxTrueCost?:n
 export function _resetForTests(): void { repo.save({
   listings: [], wanted: [], audit: [], enquiries: [], reports: [], tokens: [],
   posterContacts: {}, rate: {}, wantedReplies: [], adBids: [], promotions: [],
+  alertSubscriptions: [], emailOutbox: [], relayThreads: [], relayMessages: [],
+  paymentEvents: [], analyticsEvents: [],
 }); }
+
+// ---------------------------------------------------------------------------
+// Demo-to-functional layer (built, switch-gated): alert subscriptions with
+// consent/unsubscribe, email outbox (queued, sent only by an approved
+// provider adapter), masked relay threads, wanted-reply moderation,
+// payment-event application (idempotent), expiry/reconfirm jobs.
+// Public demo routes 403 before reaching any of this.
+// ---------------------------------------------------------------------------
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
+
+export function subscribeAlert(email: string, criteria: AlertCriteria, consented: boolean, rateKey = "anon"):
+  { ok: boolean; errors: string[]; subscription?: AlertSubscription; unsubscribeToken?: string } {
+  if (!consented) return { ok: false, errors: ["alert_consent_required"] };
+  if (!EMAIL_RE.test(email.trim())) return { ok: false, errors: ["email_invalid"] };
+  const errors = validateAlert(criteria); if (errors.length) return { ok: false, errors };
+  const db = repo.load();
+  if (!checkRate(db, `alert:${rateKey}`, 10)) { repo.save(db); return { ok: false, errors: ["rate_limited_try_later"] }; }
+  const token = randomUUID();
+  const sub: AlertSubscription = { id: randomUUID(), email: email.trim().toLowerCase(),
+    criteria: { ...criteria }, consentedAt: new Date().toISOString(),
+    unsubscribeTokenHash: hashToken(token), lastMatchedListingIds: [] };
+  db.alertSubscriptions.push(sub);
+  audit(db, "student", "alert_subscribed", undefined, criteria.city ?? criteria.suburb);
+  repo.save(db);
+  return { ok: true, errors: [], subscription: sub, unsubscribeToken: token };
+}
+export function unsubscribeAlert(subscriptionId: string, token: string): { ok: boolean; errors: string[] } {
+  const db = repo.load();
+  const sub = db.alertSubscriptions.find(s => s.id === subscriptionId);
+  if (!sub || sub.unsubscribeTokenHash !== hashToken(token)) return { ok: false, errors: ["unsubscribe_token_invalid"] };
+  sub.unsubscribedAt = new Date().toISOString();
+  for (const item of db.emailOutbox)
+    if (item.to === sub.email && item.status === "queued") item.status = "suppressed";
+  audit(db, "student", "alert_unsubscribed");
+  repo.save(db);
+  return { ok: true, errors: [] };
+}
+function queueEmail(db: DbShape, item: Omit<EmailOutboxItem, "id" | "status" | "attempts" | "createdAt">): boolean {
+  if (db.emailOutbox.some(x => x.dedupeKey === item.dedupeKey && x.status !== "failed")) return false;
+  db.emailOutbox.push({ ...item, id: randomUUID(), status: "queued", attempts: 0, createdAt: new Date().toISOString() });
+  return true;
+}
+/** Match consented alerts against published listings; queue, never send here. */
+export function queueAlertEmails(siteUrl = "https://roost-au.vercel.app"): number {
+  const db = repo.load(); let queued = 0;
+  for (const sub of db.alertSubscriptions) {
+    if (sub.unsubscribedAt) continue;
+    const criteria = sub.criteria as AlertCriteria;
+    const fresh = db.listings.filter(l => l.status === "published" && alertMatches(l, criteria)
+      && !sub.lastMatchedListingIds.includes(l.id));
+    for (const l of fresh.slice(0, 10)) {
+      if (queueEmail(db, { kind: "alert", to: sub.email,
+        subject: `Roost: new place in ${l.suburb}`,
+        body: `${l.title} in ${l.suburb} matches your saved search.\n${siteUrl}/search\n\n` +
+          `You consented to Roost alerts. Unsubscribe in one click from your alert settings or reply UNSUBSCRIBE.`,
+        dedupeKey: `alert:${sub.id}:${l.id}` })) queued++;
+      sub.lastMatchedListingIds.push(l.id);
+    }
+    sub.lastMatchedListingIds = sub.lastMatchedListingIds.slice(-200);
+  }
+  repo.save(db); return queued;
+}
+export type EmailSender = (item: EmailOutboxItem) => Promise<{ ok: boolean; error?: string }>;
+/** Drain outbox through an injected provider sender. No sender = no send. */
+export async function processEmailOutbox(send?: EmailSender, limit = 50):
+  Promise<{ sent: number; failed: number; queued: number }> {
+  const db = repo.load();
+  const pending = db.emailOutbox.filter(x => x.status === "queued").slice(0, limit);
+  if (!send) return { sent: 0, failed: 0, queued: pending.length };
+  let sent = 0, failed = 0;
+  for (const item of pending) {
+    item.attempts++;
+    try {
+      const r = await send(structuredClone(item));
+      if (r.ok) { item.status = "sent"; item.sentAt = new Date().toISOString(); sent++; }
+      else { item.lastError = (r.error ?? "send_failed").slice(0, 200); if (item.attempts >= 3) item.status = "failed"; failed++; }
+    } catch (e) {
+      item.lastError = (e as Error).message.slice(0, 200);
+      if (item.attempts >= 3) item.status = "failed"; failed++;
+    }
+  }
+  repo.save(db);
+  return { sent, failed, queued: db.emailOutbox.filter(x => x.status === "queued").length };
+}
+export function moderateWantedReply(replyId: string, action: "deliver" | "reject", actor = "moderator-dev"):
+  { ok: boolean; errors: string[]; reply?: WantedReply } {
+  const db = repo.load();
+  const reply = db.wantedReplies.find(r => r.id === replyId);
+  if (!reply || reply.status !== "pending_moderation") return { ok: false, errors: ["not_in_moderation_queue"] };
+  reply.status = action === "deliver" ? "delivered" : "rejected";
+  audit(db, actor, `wanted_reply_${reply.status}`, { type: "wanted", id: reply.wantedId });
+  repo.save(db);
+  return { ok: true, errors: [], reply };
+}
+export function openRelayThread(input: { listingId?: string; wantedId?: string; participantA: string; participantB: string }):
+  { ok: boolean; errors: string[]; thread?: RelayThread } {
+  if (!input.participantA.trim() || !input.participantB.trim() || input.participantA === input.participantB)
+    return { ok: false, errors: ["relay_participants_invalid"] };
+  const db = repo.load();
+  const thread: RelayThread = { id: randomUUID(), listingId: input.listingId, wantedId: input.wantedId,
+    participantA: scrubContactDetails(input.participantA.trim()).text,
+    participantB: scrubContactDetails(input.participantB.trim()).text,
+    status: "open", createdAt: new Date().toISOString() };
+  db.relayThreads.push(thread); repo.save(db);
+  return { ok: true, errors: [], thread };
+}
+export function postRelayMessage(threadId: string, sender: string, body: string, rateKey = "anon"):
+  { ok: boolean; errors: string[]; message?: RelayMessage } {
+  const db = repo.load();
+  if (!checkRate(db, `relay:${rateKey}`, 30)) { repo.save(db); return { ok: false, errors: ["rate_limited_try_later"] }; }
+  const thread = db.relayThreads.find(t => t.id === threadId);
+  if (!thread || thread.status !== "open") return { ok: false, errors: ["relay_thread_closed"] };
+  if (![thread.participantA, thread.participantB].includes(sender)) return { ok: false, errors: ["relay_sender_not_participant"] };
+  if (body.trim().length < 1 || body.length > 2000) return { ok: false, errors: ["message_length_invalid"] };
+  const clean = scrubContactDetails(body);
+  const message: RelayMessage = { id: randomUUID(), threadId, sender, body: clean.text,
+    status: "pending_moderation", contactDetailsScrubbed: clean.scrubbed, at: new Date().toISOString() };
+  db.relayMessages.push(message); repo.save(db);
+  return { ok: true, errors: [], message };
+}
+export function moderateRelayMessage(messageId: string, action: "deliver" | "reject" | "block_thread", actor = "moderator-dev"):
+  { ok: boolean; errors: string[]; message?: RelayMessage } {
+  const db = repo.load();
+  const message = db.relayMessages.find(m => m.id === messageId);
+  if (!message || message.status !== "pending_moderation") return { ok: false, errors: ["not_in_moderation_queue"] };
+  message.status = action === "deliver" ? "delivered" : "rejected";
+  if (action === "block_thread") {
+    const thread = db.relayThreads.find(t => t.id === message.threadId);
+    if (thread) thread.status = "blocked";
+  }
+  audit(db, actor, `relay_message_${message.status}`);
+  repo.save(db);
+  return { ok: true, errors: [], message };
+}
+/** Idempotent Stripe-event application. Signature verification happens in
+ *  lib/stripe.ts before this is called; payments stay off in demo. */
+export function applyPaymentEvent(event: { providerEventId: string; type: string; promotionId?: string;
+  amountCents?: number; currency?: string }): { ok: boolean; duplicate?: boolean; errors: string[] } {
+  const db = repo.load();
+  if (db.paymentEvents.some(e => e.providerEventId === event.providerEventId))
+    return { ok: true, duplicate: true, errors: [] };
+  db.paymentEvents.push({ id: randomUUID(), ...event, processedAt: new Date().toISOString() });
+  const promo = event.promotionId ? db.promotions.find(p => p.id === event.promotionId) : undefined;
+  if (promo && event.type === "checkout.session.completed") {
+    if (event.amountCents !== undefined && event.amountCents !== promo.totalCents) {
+      repo.save(db); return { ok: false, errors: ["payment_amount_mismatch"] };
+    }
+    promo.status = "active"; promo.paymentRef = event.providerEventId;
+    promo.startsAt = new Date().toISOString();
+    promo.endsAt = new Date(Date.now() + promo.weeks * 7 * 86_400_000).toISOString();
+  }
+  if (promo && (event.type === "charge.refunded" || event.type === "checkout.session.expired"))
+    promo.status = event.type === "charge.refunded" ? "refunded" : "expired";
+  audit(db, "system", `payment_${event.type}`);
+  repo.save(db);
+  return { ok: true, errors: [] };
+}
+/** Daily job: expire stale, queue reconfirm reminders + alert emails. */
+export function runDailyJobs(now = new Date()): { expired: number; remindersQueued: number; alertsQueued: number } {
+  const expired = expireStale(now);
+  const db = repo.load(); let remindersQueued = 0;
+  for (const l of db.listings) {
+    if (l.status !== "published") continue;
+    const expiresInMs = new Date(l.expiresAt).getTime() - now.getTime();
+    const contact = db.posterContacts[l.id];
+    if (contact && expiresInMs > 0 && expiresInMs <= 48 * 3_600_000) {
+      if (queueEmail(db, { kind: "reconfirm_reminder", to: contact,
+        subject: "Roost: is your room still available?",
+        body: `Your listing "${l.title}" expires soon. Reconfirm on Roost to keep it live, or let it expire if filled.`,
+        dedupeKey: `reconfirm:${l.id}:${l.expiresAt}` })) remindersQueued++;
+    }
+  }
+  repo.save(db);
+  const alertsQueued = queueAlertEmails();
+  return { expired, remindersQueued, alertsQueued };
+}
+export function functionalStatus() {
+  const db = repo.load();
+  return { listings: db.listings.length, wanted: db.wanted.length,
+    alertSubscriptions: db.alertSubscriptions.filter(s => !s.unsubscribedAt).length,
+    emailQueued: db.emailOutbox.filter(x => x.status === "queued").length,
+    relayThreads: db.relayThreads.length,
+    pendingModeration: db.listings.filter(l => l.status === "pending_moderation").length
+      + db.wanted.filter(w => w.status === "pending_moderation").length
+      + db.wantedReplies.filter(r => r.status === "pending_moderation").length
+      + db.relayMessages.filter(m => m.status === "pending_moderation").length,
+    promotions: db.promotions.length, paymentEvents: db.paymentEvents.length };
+}

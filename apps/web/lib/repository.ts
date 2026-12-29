@@ -34,16 +34,35 @@ export interface TokenRecord { listingId: string; tokenHash: string; expiresAt: 
 export interface WantedReply { id:string; wantedId:string; senderName:string; message:string;
   at:string; status:"pending_moderation"|"delivered"|"rejected"; contactDetailsScrubbed?:boolean; }
 export interface Promotion { id:string; listingId:string; weeks:number; totalCents:number;
-  status:"draft"|"pending_payment"|"active"|"paused"|"refunded"|"expired"; createdAt:string; }
+  status:"draft"|"pending_payment"|"active"|"paused"|"refunded"|"expired"; createdAt:string;
+  paymentRef?: string; startsAt?: string; endsAt?: string; }
+export interface AlertSubscription { id:string; email:string; criteria:Record<string,unknown>;
+  consentedAt:string; unsubscribedAt?:string; unsubscribeTokenHash:string; lastMatchedListingIds:string[]; }
+export interface EmailOutboxItem { id:string; kind:"alert"|"enquiry_relay"|"reconfirm_reminder"|"wanted_reply";
+  to:string; subject:string; body:string; status:"queued"|"sent"|"failed"|"suppressed";
+  attempts:number; createdAt:string; sentAt?:string; lastError?:string; dedupeKey:string; }
+export interface RelayThread { id:string; listingId?:string; wantedId?:string;
+  participantA:string; participantB:string; status:"open"|"closed"|"blocked"; createdAt:string; }
+export interface RelayMessage { id:string; threadId:string; sender:string; body:string;
+  status:"pending_moderation"|"delivered"|"rejected"; contactDetailsScrubbed?:boolean; at:string; }
+export interface PaymentEventRecord { id:string; providerEventId:string; type:string;
+  promotionId?:string; amountCents?:number; currency?:string; processedAt:string; }
+export interface AnalyticsEventRecord { id:string; name:string; at:string;
+  properties:Record<string,string|number|boolean>; }
 export interface DbShape {
   listings: ListingRecord[]; wanted: WantedPost[]; audit: AuditEntry[];
   enquiries: Enquiry[]; reports: Report[]; tokens: TokenRecord[];
   posterContacts: Record<string, string>; rate: Record<string, number[]>;
   wantedReplies: WantedReply[]; adBids: AdBid[]; promotions: Promotion[];
+  alertSubscriptions: AlertSubscription[]; emailOutbox: EmailOutboxItem[];
+  relayThreads: RelayThread[]; relayMessages: RelayMessage[];
+  paymentEvents: PaymentEventRecord[]; analyticsEvents: AnalyticsEventRecord[];
 }
 export const emptyDb = (): DbShape => ({
   listings: [], wanted: [], audit: [], enquiries: [], reports: [], tokens: [],
   posterContacts: {}, rate: {}, wantedReplies: [], adBids: [], promotions: [],
+  alertSubscriptions: [], emailOutbox: [], relayThreads: [], relayMessages: [],
+  paymentEvents: [], analyticsEvents: [],
 });
 
 /** The adapter contract the store depends on. Async Postgres implementation
