@@ -249,6 +249,7 @@ export function publicSearch(filters: SearchFilters, illustrative: ListingRecord
     observationKind: l.observationKind, ptMinutes: l.ptMinutes, ptMode: l.ptMode,
     distanceKm: l.distanceKm, ptBasis: l.ptBasis,
     ptWalkMinutes: l.ptWalkMinutes, ptWaitMinutes: l.ptWaitMinutes, ptRideMinutes: l.ptRideMinutes,
+    nearestPtDistanceKm: l.nearestPtDistanceKm, nearestPtStop: l.nearestPtStop,
     photoDisplayEnabled: photoImportEnabled() && l.photoImportEnabled === true &&
       l.operatorPhotoImportEnabled === true,
     photos: orderedPhotos(l.photos ?? [], {
