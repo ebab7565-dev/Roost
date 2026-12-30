@@ -20,7 +20,7 @@ export default function OperatorPage() {
       no outreach is sent from Roost, and this demo stays read-only.</p>
     <div className="tableWrap"><table className="compareTable">
       <thead><tr><th>Measure</th><th>Now</th></tr></thead><tbody>
-        <tr><td>Research listings</td><td>{observationCatalogue.length} (checked {heat.checkedDates.join(", ")})</td></tr>
+        <tr><td>Research catalogue</td><td>{observationCatalogue.length} places checked 27–28 Dec 2026 · {heat.pins.length} unexpired · {heat.excludedExpired} expired hidden</td></tr>
         <tr><td>Publishable consented supply</td><td>0 — permission not granted by any source yet</td></tr>
         <tr><td>Pins</td><td>{heat.exactPins} exact-address · {heat.suburbPins} approximate suburb</td></tr>
         <tr><td>Confidence</td><td>{[...confidence.entries()].map(([k, v]) => `${k} ${v}`).join(" · ")}</td></tr>
@@ -31,7 +31,7 @@ export default function OperatorPage() {
       </tbody></table></div>
     <h2>Cities</h2>
     <div className="tableWrap"><table className="compareTable">
-      <thead><tr><th>City</th><th>Listings</th><th>Suburbs</th><th>Median rent/week</th><th>Range</th></tr></thead>
+      <thead><tr><th>City</th><th>Unexpired listings</th><th>Suburbs</th><th>Median rent/week</th><th>Range</th></tr></thead>
       <tbody>{heat.cities.map(c => <tr key={c.city}><td>{c.city}</td><td>{c.n}</td>
         <td>{c.suburbs}</td><td>${c.median}</td><td>${c.min}–${c.max}</td></tr>)}</tbody></table></div>
     <h2>Source permission status ({sources.length} sources)</h2>

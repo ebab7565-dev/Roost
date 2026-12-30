@@ -412,8 +412,9 @@ body{background:linear-gradient(180deg,#fdf6ea,#faf1e3 320px)}
 .filterRail input:focus,.filterRail select:focus,.formGrid input:focus,
 .formGrid select:focus,.formGrid textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
 .heroPanel{border-radius:28px;border-top:0;box-shadow:0 24px 60px -24px rgba(40,6,10,.55)}
-.searchBar{border-radius:999px;overflow:hidden;border-color:#e8d3b8}
-.searchBar>button{background:var(--amber);border-radius:999px;margin:6px}
+/* Multi-row grid: pill radius clips corner labels — use card radius. */
+.searchBar{border-radius:24px;overflow:hidden;border-color:#e8d3b8}
+.searchBar>button{background:var(--amber);border-radius:16px;margin:6px}
 .searchBar>button:hover{background:#cf5a0e}
 .refine{border-radius:0}
 .demoBanner{padding:7px 20px;font-size:13px;text-align:center}
@@ -449,4 +450,13 @@ footer .muted{color:#d9bda6}
   body{padding-bottom:84px}
   .searchBar{border-radius:24px}
   .searchPage{padding-left:16px;padding-right:16px}
+}
+
+/* Audit fixes (2026-12-30): radius clipping + tap targets + fixed bars. */
+.heatMap,.mapFrame{overflow:hidden}
+.chips>button{min-height:40px}
+@media(max-width:900px){
+  body:has(.compareTray){padding-bottom:170px}
+  body:has(.compareTray) .compareTray{bottom:84px;border-radius:20px;left:12px;right:12px}
+  .banner nav a{padding:12px 8px}
 }

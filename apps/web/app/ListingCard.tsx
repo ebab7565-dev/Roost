@@ -249,7 +249,7 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
         {open && (
           <div className="expanded">
         <p className="cardMeta">{(listing.ptMode ?? "PT").replace(" (est.)", "")} · {stayLabel}</p>
-        <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
+        <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Household: women (per source)" : listing.genderSplit === "M" ? " · Household: men (per source)" : ""}</p>
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
           ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
           : listing.listedAddress} <span>(as listed)</span></p>}
@@ -293,8 +293,8 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
                 {listing.householdCount !== undefined && (
                   <span><Person /> <strong aria-label={`${listing.householdCount} people living there`}>{listing.householdCount}</strong></span>)}
                 {listing.ageRange && <span><Clock /> <strong>{listing.ageRange}</strong></span>}
-                {listing.genderSplit && <strong>{listing.genderSplit === "F" ? "Women only"
-                  : listing.genderSplit === "M" ? "Men only" : listing.genderSplit}</strong>}
+                {listing.genderSplit && <strong>{listing.genderSplit === "F" ? "Household: women"
+                  : listing.genderSplit === "M" ? "Household: men" : listing.genderSplit}</strong>}
               </div>
             )}
             <dl className="specList">

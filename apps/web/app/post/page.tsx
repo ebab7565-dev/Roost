@@ -46,7 +46,9 @@ export default function PostPage() {
   }, [v.campusSlug, v.type, v.rentPerWeek, v.billsIncluded, v.estimatedBillsPerWeek, v.availableFrom, v.leaseWeeks]);
   const submit = async () => {
     setAttempted(true);
-    if (submitting || errors.length > 0 || !v.posterContact.includes("@")) return;
+    if (submitting) return;
+    if (!v.posterContact.includes("@")) { setResult("Not submitted: enter a valid contact email (relay-only, never public)."); return; }
+    if (errors.length > 0) { setResult(`Not submitted: ${friendlyErrors(errors)}.`); return; }
     setSubmitting(true);
     try {
     const r = await fetch("/api/listings", { method:"POST", headers:{ "content-type":"application/json" },

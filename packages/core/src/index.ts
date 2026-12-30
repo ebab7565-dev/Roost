@@ -276,8 +276,9 @@ export interface SearchFilters {
 export function sourceCrawlAgeDays(l: Pick<ListingRecord,"observationNotes">): number {
   const notes = l.observationNotes ?? "";
   // All recorded formats: "Crawl 18 days old", "Crawl ~316 days; stale",
-  // "crawled about 26 days ago", "page crawl was 26 days old at check".
-  const m = notes.match(/crawl(?:ed)?[^0-9]{0,16}(\d+)\s*days?/i);
+  // "crawled about 26 days ago", "page crawl was 26 days old at check",
+  // and the compact "Crawl 18d" used across the Sydney/Adelaide batches.
+  const m = notes.match(/crawl(?:ed)?[^0-9]{0,16}(\d+)(?:\s*[-–]\s*\d+)?\s*(?:days?|d\b)/i);
   return m ? Number(m[1]) : 0;
 }
 export function checkedDaysAgo(
@@ -456,7 +457,7 @@ export function missingFields(l: ListingRecord): MissingField[] {
 export function enquiryText(l: ListingRecord): string {
   const missing = missingFields(l);
   const lines = [
-    `Hi, I'm interested in your ${TYPE_LABELS[l.type].toLowerCase()} in ${l.suburb} ($${l.rentPerWeek}/week) listed via Roost.`,
+    `Hi, I saw your ${TYPE_LABELS[l.type].toLowerCase()} in ${l.suburb} ($${l.rentPerWeek}/week)${l.sourceName ? ` on ${l.sourceName}` : ""} and I'm interested.`,
     "Is it still available? Could I arrange an inspection?",
   ];
   if (missing.length) {
