@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertCanPublish, canPublish, freshnessScore, isExpired, rankingScore, riskFlags, trueWeeklyCost, validateListing } from "./index";
+import { assertCanPublish, canPublish, freshnessScore, isEffectivelyExpired, isExpired, sourceCrawlAgeDays, rankingScore, riskFlags, trueWeeklyCost, validateListing } from "./index";
 const base = { title:"Room in Clayton", suburb:"Clayton", type:"room" as const, rentPerWeek:250, billsIncluded:false, estimatedBillsPerWeek:30, availableFrom:"2027-02-01", leaseWeeks:26, rightToListDeclared:true, consentStatus:"granted" as const, rightsStatus:"rights_holder_supplied" as const, lastConfirmedAt:"2026-12-27T00:00:00Z" };
 describe("core", () => {
   it("true cost adds estimated bills only when not included", () => {
@@ -78,5 +78,20 @@ describe("address pins", () => {
     expect(validateAddressPin({ addressPrecision: "suburb", latitude: -37.9, longitude: 145.1 }))
       .toContain("suburb_precision_must_not_carry_coordinates");
     expect(validateAddressPin({})).toEqual([]);
+  });
+});
+
+describe("source crawl age formats", () => {
+  it("parses every recorded notes format", () => {
+    expect(sourceCrawlAgeDays({ observationNotes: "Crawl 18 days old" })).toBe(18);
+    expect(sourceCrawlAgeDays({ observationNotes: "Crawl ~316 days; stale, very low rent verify." })).toBe(316);
+    expect(sourceCrawlAgeDays({ observationNotes: "From Domain search results crawled about 26 days ago" })).toBe(26);
+    expect(sourceCrawlAgeDays({ observationNotes: "Page crawl was 9 days old at check" })).toBe(9);
+    expect(sourceCrawlAgeDays({ observationNotes: "Weekly rent as listed" })).toBe(0);
+  });
+  it("expires stale-crawl rooms under the 7-day rule", () => {
+    const now = new Date("2026-12-30T00:00:00Z");
+    expect(isEffectivelyExpired({ type: "room", lastConfirmedAt: "2026-12-28T00:00:00Z",
+      observationNotes: "Crawl ~316 days; stale." }, now)).toBe(true);
   });
 });

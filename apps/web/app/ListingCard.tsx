@@ -1,6 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { STAY_WEEK_OPTIONS, TYPE_LABELS, accuracyLabel, arrangementLabel, dateFit, enquiryText, freshnessState, missingFields, orderedPhotos, pinPrecision, priceContext, priceOutlierCaution, stayCost, toggleId, trueWeeklyCost, trustTier,
+import { STAY_WEEK_OPTIONS, TYPE_LABELS, dateFit, enquiryText, freshnessState, missingFields, orderedPhotos, pinPrecision, priceContext, priceOutlierCaution, stayCost, toggleId, trueWeeklyCost, trustTier,
   COMPARE_CAP, type ListingRecord, type PriceSampleItem } from "@roost/core";
 import Image from "next/image";
 import { galleryFor, photoFor } from "./ListingPhoto";
@@ -191,7 +191,7 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
           {listing.sourceUrl && (
             <a className="gallerySourceButton" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer"
               aria-label={`Source: open original listing on ${sourceDomain} in a new tab`}>Source ↗</a>)}
-          {frames.length > 1 && <>
+          {approved.length > 0 && frames.length > 1 && <>
             <button type="button" className="galleryArrow prev" aria-label="Previous photo" onClick={() => step(-1)}>‹</button>
             <button type="button" className="galleryArrow next" aria-label="Next photo" onClick={() => step(1)}>›</button>
             <span className="galleryCount">{(photoIdx % frames.length) + 1} / {frames.length}</span>
@@ -201,11 +201,8 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
                 onClick={() => setPhotoIdx(i)} />))}</span>
           </>}
           {listing.illustrative && <span className="photoLabel">Illustrative listing — not live</span>}
-          {listing.observationKind === "public_source" && !approved.length && <>
-            <span className="suburbOverlay" aria-hidden="true"><small>Neighbourhood</small>{listing.suburb}</span>
-            <span className="photoLabel">{listing.city && listing.city !== "Melbourne"
-              ? `${listing.city} city photo — illustrative, not the suburb or property`
-              : "Neighbourhood photo — illustrative, not the property"}</span></>}
+          {listing.observationKind === "public_source" && !approved.length && (
+            <span className="suburbOverlay" aria-hidden="true"><small>Neighbourhood</small>{listing.suburb}</span>)}
           {approved.length > 0 && <span className="photoLabel">Poster-supplied photos{frame.credit ? ` · ${frame.credit}` : ""}</span>}
         </div>); })()}
       <div className="cardBody">{promoted && <span className="adLabel">PROMOTED</span>}
@@ -232,6 +229,7 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
           : listing.observationKind === "public_source"
             ? `Research listing · checked ${fresh.checkedDate ?? "date unknown"} · ${fresh.state === "expired" ? "recheck overdue" : fresh.state === "stale" ? "stale — recheck at source" : `recheck by ${fresh.expiresDate}`}`
             : `Poster listing · checked ${fresh.checkedDate ?? "date unknown"} · recheck by ${fresh.expiresDate}`}</p>
+        {listing.sourceName === "Flatmates" && <p className="cardWarn">Flatmates may charge ~$25 Early Bird to message early — listing there is free, connecting may not be.</p>}
         <div className="cardFooter">
           <button type="button" className="heartBtn" onClick={() => short.toggle(listing.id)}
             aria-pressed={short.ids.includes(listing.id)}
@@ -251,22 +249,13 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
         {open && (
           <div className="expanded">
         <p className="cardMeta">{(listing.ptMode ?? "PT").replace(" (est.)", "")} · {stayLabel}</p>
-        <p className="cardMeta">Nearest PT {listing.nearestPtDistanceKm === undefined
-          ? "distance not stated (walk-to-campus estimate)"
-          : `~${listing.nearestPtDistanceKm.toFixed(1)} km away (estimated suburb-level walk to stop/station, not measured from the exact address)`}
-          {listing.nearestPtStop ? ` · ${listing.nearestPtStop.replace(" [fixture]", "")}` : ""}.
-          {" "}PT to {anchor.name}: ~{listing.ptMinutes ?? "—"} min (estimate, not live timetable data).</p>
         <p className="subtitle">{subtitleFor(listing)}{listing.genderSplit === "F" ? " · Women only (per source)" : listing.genderSplit === "M" ? " · Men only (per source)" : ""}</p>
         {listing.listedAddress && <p className="cardMeta">{listing.sourceUrl
           ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
           : listing.listedAddress} <span>(as listed)</span></p>}
         <p className="cardMeta"><span className={`trustChip trust-${trust.tier}`}>{trust.label}</span>
           {isNew && <span className="newBadge">New since your last visit</span>}</p>
-        <p className="cardMeta">{fresh.label}</p>
-        <p className="cardMeta">{arrangementLabel(listing)}</p>
-        <p className="cardMeta">{accuracyLabel(listing)}</p>
         {caution?.label && <p className="cardWarn" role="note">{caution.label}</p>}
-        {listing.sourceUrl && <p className="cardMeta">Source: {sourceLink} · <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{sourceDomain} ↗</a></p>}
         {fit && <p className={fit.status === "fits" ? "cardMeta fitOk" : "cardWarn"}>
           {fit.label} — {fit.reason}</p>}
         {listing.riskFlags.length > 0 && (
@@ -312,6 +301,8 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
               {listing.listedAddress && <div><dt>Address</dt><dd>{listing.sourceUrl
                 ? <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">{listing.listedAddress} ↗</a>
                 : listing.listedAddress} (as listed)</dd></div>}
+              <div><dt>Available</dt><dd>{availableLabel}</dd></div>
+              <div><dt>Stay</dt><dd>{stayLabel}</dd></div>
               <div><dt>Bond</dt><dd>{listing.bond === undefined ? "Not stated"
                 : listing.bond === 0 ? "$0" : `$${listing.bond}`}</dd></div>
               <div><dt>Move-in cash</dt><dd>{cost.upfrontHigh === null
@@ -341,21 +332,12 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
                 rel="noopener noreferrer">{photoFor(listing.suburb, seed, listing.city).credit}</a>.
                 Real listing photographs are only at the source — Roost never copies them.</p>
             </details>
-            <div className="handoffBox">
-              <h4>Before you enquire</h4>
-              <p className="muted small">{trust.detail}</p>
-              <ul className="handoffList">
-                <li>Open the source and confirm it is still available at the stated price.</li>
-                <li>Check the real photos and exact address there — the photo here is licensed
-                  {listing.city && listing.city !== "Melbourne" ? ` ${listing.city} city` : " neighbourhood"} photography.</li>
-                <li>Inspect in person (or live video) before paying bond or rent to anyone.</li>
-              </ul>
-              <div className="reportRow">
-                <button type="button" className="compareBtn" onClick={() => report("gone")}>Report gone</button>
-                <button type="button" className="compareBtn" onClick={() => report("wrong_price")}>Report wrong price</button>
-              </div>
-              {reportNote && <p className="muted small" role="status">{reportNote}</p>}
+            <p className="muted small">{trust.detail}</p>
+            <div className="reportRow">
+              <button type="button" className="compareBtn" onClick={() => report("gone")}>Report gone</button>
+              <button type="button" className="compareBtn" onClick={() => report("wrong_price")}>Report wrong price</button>
             </div>
+            {reportNote && <p className="muted small" role="status">{reportNote}</p>}
             {listing.riskFlags.length > 0 && <p className="warn" role="alert">Risk flags: {listing.riskFlags.join(", ")}.
               Never pay bond or rent before inspecting and verifying identity and right to rent. Roost never takes payments.</p>}
             {!listing.illustrative && listing.observationKind !== "public_source" && (

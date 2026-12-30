@@ -72,19 +72,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </header>
       {publicDemo && (
         <p className="demoBanner" role="note">
-          <strong>Public demo — research listings only.</strong> Places are factual observations
-          from public sources, checked on the date shown and linked to the original listing.
-          They are not Roost inventory and may have changed or filled. Neighbourhood photos are
-          illustrative, not the property. No payments, enquiries or submissions in this demo.{" "}
-          <Link href="/site-details#demo">About this demo and takedown</Link> · Takedown: <a href="mailto:roost.rooms@gmail.com?subject=Roost%20takedown%20or%20correction">roost.rooms@gmail.com</a>
+          <strong>Public demo — research listings, not poster-confirmed.</strong>{" "}
+          <Link href="/site-details#demo">About &amp; takedown</Link>
         </p>)}
       <main>{children}</main>
       <CompareTray />
+      <nav className="bottomTabs" aria-label="Mobile">
+        <Link href="/search">Search</Link><Link href="/heatmap">Heatmap</Link>
+        <Link href="/shortlist">Saved</Link><Link href="/wanted">Room wanted</Link>
+        <Link href="/post">Post</Link>
+      </nav>
       <footer>
         <Logo /><p>a place to land, with people who fit</p>
         <nav aria-label="Site details">
           <Link href="/site-details#about">About Roost</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/launch">Launch readiness</Link>
           <Link href="/site-details#demo">Public demo &amp; takedown</Link>
+          <a href="mailto:roost.rooms@gmail.com?subject=Roost%20takedown%20or%20correction">roost.rooms@gmail.com</a>
           <Link href="/site-details#research">Research</Link>
           <Link href="/wanted">Room wanted</Link><Link href="/alerts">Alerts</Link>
           <Link href="/trust">Trust &amp; safety</Link><Link href="/account">Account</Link>

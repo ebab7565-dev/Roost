@@ -274,7 +274,10 @@ export interface SearchFilters {
  *  A page crawled weeks before we read it is not "checked today" fresh:
  *  freshness, ranking demotion and labels must count from the crawl. */
 export function sourceCrawlAgeDays(l: Pick<ListingRecord,"observationNotes">): number {
-  const m = (l.observationNotes ?? "").match(/crawl(?: was)? (\d+) days? old/i);
+  const notes = l.observationNotes ?? "";
+  // All recorded formats: "Crawl 18 days old", "Crawl ~316 days; stale",
+  // "crawled about 26 days ago", "page crawl was 26 days old at check".
+  const m = notes.match(/crawl(?:ed)?[^0-9]{0,16}(\d+)\s*days?/i);
   return m ? Number(m[1]) : 0;
 }
 export function checkedDaysAgo(
