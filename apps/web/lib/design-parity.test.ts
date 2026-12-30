@@ -87,13 +87,12 @@ describe("POC design parity contracts", () => {
       expect(compare).toContain(row);
     expect(read("shortlist/page.tsx")).toContain("Compare these");
   });
-  it("square hairline design layer: no gradients, pills, all-caps labels or soft cards", () => {
+  it("uniform design layer: rounded cream cards, pill controls, no emoji", () => {
     const css = read("globals.css");
-    expect(css).not.toContain("linear-gradient");
-    expect(css).not.toContain("radial-gradient");
-    expect(css).not.toContain("border-radius:999px");
+    expect(css).toContain("border-radius:20px");
+    expect(css).toContain("border-radius:999px");
+    expect(css).toContain(".bottomTabs");
     expect(css).not.toContain("text-transform:uppercase");
-    expect(css).not.toMatch(/border-radius:(1[0-9]|[2-9][0-9])px/);
     expect(css).not.toContain("proofFacts");
     expect(css).not.toContain(".rank");
     for (const f of ["layout.tsx", "page.tsx", "ListingCard.tsx"])

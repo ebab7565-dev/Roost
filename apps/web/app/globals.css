@@ -386,3 +386,67 @@ a.viewSource{display:block;text-align:center;text-decoration:none}
 .heatPinList li{padding:6px 0;border-bottom:1px solid var(--line)}
 .checklistItem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .checklistItem input{margin-top:3px;width:auto}
+
+/* Uniform design (2026-12-30, from library workshop): Airbnb/Apple clean,
+   Roost maroon/orange/cream. Rounded cream cards, pill buttons/chips,
+   big maroon titles, orange true-cost prices, line icons, breathing room. */
+body{background:linear-gradient(180deg,#fdf6ea,#faf1e3 320px)}
+.pageTitle,.results h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;color:var(--green-dark)}
+.results{max-width:1280px}
+.card,.compareCard,.wantedCard,.postCard,.previewBox,.filterRail{border-radius:20px;
+  box-shadow:0 2px 10px rgba(74,17,22,.06)}
+.card{border-color:#ecdcc6}
+.card:hover{box-shadow:0 14px 34px -16px rgba(74,17,22,.35)}
+.photo{aspect-ratio:4/3}
+.photo::after{display:none}
+.price{color:var(--amber);font-family:inherit;font-weight:800}
+.primaryBtn,.compareBtn,.chips>button,.stayBtn,.headBtns button,.headLink,
+.cardActions button,.filters button,.postActions>button:first-child{border-radius:999px}
+.primaryBtn{background:var(--amber)!important;border-color:var(--amber)!important}
+.primaryBtn:hover{background:#cf5a0e!important}
+.chips>button{background:#fff;border-color:#e8d3b8;font-weight:600;padding:7px 14px}
+.chips>button:hover{border-color:var(--amber);color:var(--green-dark)}
+.filterRail input,.filterRail select,.filters input,.filters select,.formGrid input,
+.formGrid select,.formGrid textarea,.relayBox input,.relayBox textarea,
+.sortLabel select,.enquiryLabel textarea,.noteLabel textarea{border-radius:12px;background:#fff}
+.filterRail input:focus,.filterRail select:focus,.formGrid input:focus,
+.formGrid select:focus,.formGrid textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
+.heroPanel{border-radius:28px;border-top:0;box-shadow:0 24px 60px -24px rgba(40,6,10,.55)}
+.searchBar{border-radius:999px;overflow:hidden;border-color:#e8d3b8}
+.searchBar>button{background:var(--amber);border-radius:999px;margin:6px}
+.searchBar>button:hover{background:#cf5a0e}
+.refine{border-radius:0}
+.demoBanner{padding:7px 20px;font-size:13px;text-align:center}
+.searchPage .demoBanner{display:none}
+footer{background:var(--green-dark);color:#f3d9c8;border-top:3px solid var(--amber)}
+footer .muted{color:#d9bda6}
+.compareTable{border-radius:16px;overflow:hidden}
+.compareTable th{background:var(--green-dark);color:var(--paper)}
+.heatMap,.mapFrame{border-radius:20px}
+.emptyState{border:2px dashed var(--line-strong);border-radius:20px;padding:40px 28px;text-align:center}
+.trustChip{border-radius:999px;padding:3px 10px}
+.newBadge{border-radius:999px}
+.gallerySourceButton{border-radius:999px;background:var(--green)}
+.viewSource{background:var(--green);border-radius:0 0 20px 20px}
+.compareTray{border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(74,17,22,.18)}
+.bottomTabs{display:none}
+/* Search: filter rail to the margin, bigger photos, 3 per row. */
+.searchPage{max-width:1820px;padding-left:20px;padding-right:20px}
+.searchPage .searchLayout,.searchLayout{grid-template-columns:216px 1fr;gap:24px}
+@media(min-width:1101px){.searchPage .grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:901px) and (max-width:1100px){.searchPage .grid{grid-template-columns:repeat(2,1fr)}}
+/* Expanded card: full grid width, photo gets the real estate. */
+.grid .card.lifted{grid-column:1/-1}
+.card.lifted .photo{aspect-ratio:21/9}
+@media(max-width:900px){
+  .card.lifted .photo{aspect-ratio:4/3}
+  .bottomTabs{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;
+    background:var(--green-dark);border-radius:999px;padding:6px;
+    box-shadow:0 16px 40px -12px rgba(40,6,10,.6)}
+  .bottomTabs a{flex:1;text-align:center;color:#f3d9c8;font-size:12px;font-weight:700;
+    padding:10px 2px;border-radius:999px;white-space:nowrap}
+  .bottomTabs a:hover{background:var(--amber);color:#fff}
+  body{padding-bottom:84px}
+  .searchBar{border-radius:24px}
+  .searchPage{padding-left:16px;padding-right:16px}
+}

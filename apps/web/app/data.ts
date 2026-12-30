@@ -67,7 +67,11 @@ function observationToRecord(o: ObservationJson, campusSlug: string): ListingRec
     ageRange: o.ageRange ?? undefined,
     genderSplit: (o.genderSplit === "M" || o.genderSplit === "F" || o.genderSplit === "M+F")
       ? o.genderSplit : undefined,
-    furnished: o.furnished ?? undefined, ensuite: o.ensuite ?? undefined,
+    // Backfill only where the source summary/notes state it plainly;
+    // unknown stays unknown (dealbreaker filters hide unknowns).
+    furnished: o.furnished ?? (/\bunfurnished\b/i.test(`${o.summary} ${o.notes ?? ""}`) ? false
+      : /\bfurnished\b/i.test(`${o.summary} ${o.notes ?? ""}`) ? true : undefined),
+    ensuite: o.ensuite ?? (/\bensuite\b/i.test(`${o.summary} ${o.notes ?? ""}`) ? true : undefined),
     description: o.summary, consentStatus: "not_asked" as const,
     listedAddress: o.listedAddress ?? undefined,
     addressPrecision: o.addressPrecision ?? "suburb",

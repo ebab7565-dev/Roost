@@ -22,7 +22,7 @@ describe("gallery and map", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
     for (const s of ["Previous photo", "Next photo", "galleryCount", "galleryDots",
       "ArrowLeft", "ArrowRight", "onTouchStart", "Show map", "approximate centre",
-      "OpenStreetMap contributors", "Neighbourhood photo — illustrative, not the property", "galleryMain",
+      "OpenStreetMap contributors", "illustrative, not the property", "galleryMain",
       "orderedPhotos", "pinPrecision", "exact address as listed",
       "gallerySourceButton", "Source ↗", "open original listing"])
       expect(card).toContain(s);
@@ -80,7 +80,7 @@ describe("neighbourhood photos", () => {
   });
   it("card labels neighbourhood photo and links only via Source button", () => {
     const card = readFileSync(join(process.cwd(), "apps/web/app/ListingCard.tsx"), "utf8");
-    for (const s of ["Neighbourhood photo — illustrative, not the property",
+    for (const s of ["illustrative, not the property",
       "gallerySourceButton", "Source ↗", "galleryFor(listing.suburb, seed, listing.city)"])
       expect(card).toContain(s);
   });

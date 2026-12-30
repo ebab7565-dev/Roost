@@ -84,7 +84,7 @@ function SearchInner() {
   const realCount = results.filter(l => l.observationKind === "public_source").length;
   const newCount = results.filter(l => isNewSinceVisit(l, lastVisit)).length;
   return (
-    <section className="results searchLayout">
+    <section className="results searchLayout searchPage">
       <aside className="filterRail">
         <div className="railHead"><button type="button" className="filtersToggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Filters{chips.length ? ` (${chips.length} on)` : ""}</button>
           {chips.length > 0 && <button type="button" className="linkBtn" onClick={() => setF(DEFAULTS)}>Clear all ({chips.length})</button>}
@@ -137,7 +137,7 @@ function SearchInner() {
       </aside>
       <div className="resultsMain">
         <div className="resultsHead">
-          <p className="resultsCount">{results.length} place{results.length === 1 ? "" : "s"} near {anchor.name}
+          <p className="resultsCount">{results.length} unexpired place{results.length === 1 ? "" : "s"} near {anchor.name}
             <span className="muted"> · {realCount} {publicDemo ? "research listings, not poster-confirmed" : "real-source"} · checked + recheck-by on every card · expired hidden{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
