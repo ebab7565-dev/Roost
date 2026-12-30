@@ -87,6 +87,8 @@ describe("source crawl age formats", () => {
     expect(sourceCrawlAgeDays({ observationNotes: "Crawl ~316 days; stale, very low rent verify." })).toBe(316);
     expect(sourceCrawlAgeDays({ observationNotes: "From Domain search results crawled about 26 days ago" })).toBe(26);
     expect(sourceCrawlAgeDays({ observationNotes: "Page crawl was 9 days old at check" })).toBe(9);
+    expect(sourceCrawlAgeDays({ observationNotes: "Crawl 18d; stale." })).toBe(18);
+    expect(sourceCrawlAgeDays({ observationNotes: "search-index crawl 12-14 days prior" })).toBe(12);
     expect(sourceCrawlAgeDays({ observationNotes: "Weekly rent as listed" })).toBe(0);
   });
   it("expires stale-crawl rooms under the 7-day rule", () => {

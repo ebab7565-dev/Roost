@@ -11,7 +11,8 @@ describe("heatmap honesty", () => {
   it("pins unexpired research listings; expired checks hidden", () => {
     expect(data.catalogueTotal).toBe(1585);
     expect(data.pins.length + data.excludedExpired).toBe(1585);
-    expect(data.excludedExpired).toBeGreaterThan(0);
+    // Corrected crawl-age parser (same as search): hundreds expired, not 63.
+    expect(data.excludedExpired).toBe(433); // exact at 2026-12-28, core parser incl. Crawl Nd
     expect(data.exactPins + data.suburbPins).toBe(data.pins.length);
     expect(data.exactPins).toBeLessThanOrEqual(25);
   });

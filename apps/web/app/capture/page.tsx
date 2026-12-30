@@ -9,7 +9,9 @@ export default function CapturePage() {
     const r = await fetch("/api/capture", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
     return { r, d: await r.json() };
   };
-  const doPreview = async () => { const { d } = await call({ action:"preview", text }); setPreview(d); };
+  const doPreview = async () => { try { const { r, d } = await call({ action:"preview", text });
+    if (!r.ok) { setPreview(null); setNote(`Preview not available: ${friendlyErrors(d.errors)}.`); return; }
+    setNote(""); setPreview(d); } catch { setPreview(null); setNote("Preview not available: network error."); } };
   const save = async () => {
     const p = (preview as { preview?: Record<string, unknown> } | null)?.preview ?? {};
     const { r, d } = await call({ action:"save", attestedOwnText: attested, listing: {

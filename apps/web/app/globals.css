@@ -412,8 +412,9 @@ body{background:linear-gradient(180deg,#fdf6ea,#faf1e3 320px)}
 .filterRail input:focus,.filterRail select:focus,.formGrid input:focus,
 .formGrid select:focus,.formGrid textarea:focus{outline:2px solid var(--amber);outline-offset:1px}
 .heroPanel{border-radius:28px;border-top:0;box-shadow:0 24px 60px -24px rgba(40,6,10,.55)}
-.searchBar{border-radius:999px;overflow:hidden;border-color:#e8d3b8}
-.searchBar>button{background:var(--amber);border-radius:999px;margin:6px}
+/* Multi-row grid: pill radius clips corner labels — use card radius. */
+.searchBar{border-radius:24px;overflow:hidden;border-color:#e8d3b8}
+.searchBar>button{background:var(--amber);border-radius:16px;margin:6px}
 .searchBar>button:hover{background:#cf5a0e}
 .refine{border-radius:0}
 .demoBanner{padding:7px 20px;font-size:13px;text-align:center}
@@ -450,3 +451,44 @@ footer .muted{color:#d9bda6}
   .searchBar{border-radius:24px}
   .searchPage{padding-left:16px;padding-right:16px}
 }
+
+/* Audit fixes (2026-12-30): radius clipping + tap targets + fixed bars. */
+.heatMap,.mapFrame{overflow:hidden}
+.chips>button{min-height:40px}
+@media(max-width:900px){
+  body:has(.compareTray){padding-bottom:170px}
+  body:has(.compareTray) .compareTray{bottom:84px;border-radius:20px;left:12px;right:12px}
+  .banner nav a{padding:12px 8px}
+}
+
+/* Visual audit P0/P1 fixes (2026-12-30). */
+.resultsMain{min-width:0}
+@media(max-width:900px){
+  .searchLayout{grid-template-columns:1fr}
+  .banner nav{display:none}
+  .scrollLink{bottom:84px}
+  body{padding-bottom:0}
+  footer{padding-bottom:110px}
+  body:has(.compareTray) footer{padding-bottom:190px}
+  input,select,textarea{font-size:16px}
+  .bottomTabs a{font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+.compareTray{flex-wrap:wrap}
+.compareTray button{border-radius:999px;min-height:44px}
+.primaryBtn,.headLink{display:inline-flex;align-items:center;min-height:44px}
+.results.postPage{max-width:720px}
+.filterRail{max-height:calc(100svh - 94px);overflow:auto;background:var(--card);padding:20px}
+@media(max-width:900px){.filterRail{max-height:none;overflow:visible}}
+[id]{scroll-margin-top:80px}
+@media(max-width:900px){[id]{scroll-margin-top:80px}}
+.tableWrap{border-radius:16px;border:1px solid var(--line)}
+.compareTable{border-collapse:separate;border-spacing:0;min-width:560px}
+.wantedCard label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;margin-top:10px}
+.wantedCard input,.wantedCard textarea{border:1px solid var(--line-strong);border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);width:100%}
+.photo::after{display:block;height:96px;background:linear-gradient(180deg,transparent,rgba(40,6,10,.55));border-top:0}
+.suburbOverlay,.photoLabel{max-width:calc(100% - 110px)}
+.chips>button,.stayBtn,.headBtns button{min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+.footer nav a,footer nav a{padding:8px 0}
+.specList dd{min-width:0;overflow-wrap:anywhere}
+.results p,.results li{overflow-wrap:anywhere}

@@ -1,6 +1,6 @@
 import { suburbCentre } from "../app/geo";
 import { observationCatalogue } from "../app/data";
-import { expiryDays } from "@roost/core";
+import { expiryDays, sourceCrawlAgeDays } from "@roost/core";
 
 /**
  * Honest price heatmap over the research catalogue. Checked dates are the
@@ -34,7 +34,9 @@ export function medianOf(xs: number[]): number {
 /** Effective age counts source-crawl age recorded in notes, matching
  *  search expiry: expired research listings are hidden, not pinned. */
 export function observationExpired(o: (typeof observationCatalogue)[number], now = new Date()): boolean {
-  const crawl = Number((o.notes ?? "").match(/crawl(?: was)? (\d+) days? old/i)?.[1] ?? 0);
+  // Same parser as search (@roost/core): every recorded format counts,
+  // e.g. "Crawl ~316 days; stale", "crawled about 26 days ago".
+  const crawl = sourceCrawlAgeDays({ observationNotes: o.notes });
   const age = Math.max(0, Math.floor((now.getTime() - new Date(o.checkedAt).getTime()) / 86_400_000)) + crawl;
   const type = (["room","sublet","lease_transfer","studio","whole_property","homestay"].includes(o.type)
     ? o.type : "room") as Parameters<typeof expiryDays>[0];

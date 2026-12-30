@@ -28,7 +28,7 @@ export default function AdminPage() {
       <h1>Listings catalogue (staging)</h1>
       <p className="muted">{obs.length} real-source observations · refresh via
         <code> node scripts/refresh-listings.mjs &lt;file.json|csv&gt;</code> ·
-        stale dropped after 21 days, demoted after 7 · see docs/listings-refresh.md</p>
+        expired hidden after 7 days (rooms/sublets) or 14 days (others), counting source-page age · see docs/listings-refresh.md</p>
       <div className="tableWrap"><table className="compareTable">
         <thead><tr><th>Campus</th><th>Listings serving it</th><th>Median rent/week</th></tr></thead>
         <tbody>{perCampus.map(c => (

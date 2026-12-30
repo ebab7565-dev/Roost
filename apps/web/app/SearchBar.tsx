@@ -25,7 +25,8 @@ export default function SearchBar() {
       <label>Suburb or stop<input name="q" placeholder="Suburb, station…" /></label>
       <label>Listing type<select name="type" defaultValue="any">
         <option value="any">Any type</option><option value="room">Room</option><option value="sublet">Sublet</option>
-        <option value="lease_transfer">Lease transfer</option><option value="homestay">Spare room / homestay</option></select></label>
+        <option value="lease_transfer">Lease transfer</option><option value="homestay">Spare room / homestay</option>
+        <option value="studio">Studio</option><option value="whole_property">Whole property</option></select></label>
       <label>Max per week<select name="max" defaultValue="">
         <option value="">Any budget</option><option value="250">Up to $250</option>
         <option value="300">Up to $300</option><option value="400">Up to $400</option><option value="500">Up to $500</option></select></label>

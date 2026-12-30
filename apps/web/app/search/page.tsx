@@ -128,8 +128,8 @@ function SearchInner() {
               onChange={e => set("ensuite", e.target.checked)} /> Ensuite only</label>
             <label className="check"><input type="checkbox" checked={f.billsIncluded}
               onChange={e => set("billsIncluded", e.target.checked)} /> Bills included only</label>
-            <label className="check"><input type="checkbox" checked={f.illustrative}
-              onChange={e => set("illustrative", e.target.checked)} /> Show illustrative seed (dev only)</label>
+            {!publicDemo && <label className="check"><input type="checkbox" checked={f.illustrative}
+              onChange={e => set("illustrative", e.target.checked)} /> Show illustrative seed (dev only)</label>}
           </details>
           <p className="muted small">Best value = true weekly cost + $2 per PT minute. True cost adds estimated bills.
             PT times are estimates (fixture corridors at Clayton, rough distance elsewhere), not live PTV data.</p>
@@ -138,6 +138,7 @@ function SearchInner() {
       <div className="resultsMain">
         <div className="resultsHead">
           <p className="resultsCount">{results.length} unexpired place{results.length === 1 ? "" : "s"} near {anchor.name}
+            <span className="muted"> within ${f.max}/wk true cost · PT ≤ {f.maxPt} min</span>
             <span className="muted"> · {realCount} {publicDemo ? "research listings, not poster-confirmed" : "real-source"} · checked + recheck-by on every card · expired hidden{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
