@@ -9,8 +9,8 @@ import { POST as monetisationPost } from "../app/api/monetisation/route";
 describe("heatmap honesty", () => {
   const data = heatmapData(new Date("2026-12-28T12:00:00Z"));
   it("pins unexpired research listings; expired checks hidden", () => {
-    expect(data.catalogueTotal).toBe(1585);
-    expect(data.pins.length + data.excludedExpired).toBe(1585);
+    expect(data.catalogueTotal).toBe(2028);
+    expect(data.pins.length + data.excludedExpired).toBe(2028);
     // Corrected crawl-age parser (same as search): hundreds expired, not 63.
     expect(data.excludedExpired).toBe(433); // exact at 2026-12-28, core parser incl. Crawl Nd
     expect(data.exactPins + data.suburbPins).toBe(data.pins.length);
@@ -27,7 +27,7 @@ describe("heatmap honesty", () => {
     expect(data.listedAddressPins).toBeLessThanOrEqual(523);
   });
   it("checked dates are the only time axis; change needs comparable samples", () => {
-    expect(data.checkedDates).toEqual(["2026-12-27", "2026-12-28"]);
+    expect(data.checkedDates).toEqual(["2026-12-27", "2026-12-28", "2026-12-31"]);
     const changed = data.suburbs.filter(s => s.change);
     expect(changed.length).toBeGreaterThan(0);
     for (const s of changed) {
