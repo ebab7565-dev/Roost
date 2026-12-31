@@ -9,25 +9,25 @@ import { observationCatalogue, stagingObservations, stagingObservationsForCampus
 import { MemoryRepository, postWanted, moderateWanted, setRepository } from "./store";
 
 const EXPECTED: Record<string, number> = {
-  "monash-clayton": 78, "monash-caulfield": 32, "unimelb-parkville": 128,
-  "rmit-city": 129, "deakin-burwood": 28, "latrobe-bundoora": 35, "swinburne-hawthorn": 26,
+  "monash-clayton": 387, "monash-caulfield": 99, "unimelb-parkville": 149,
+  "rmit-city": 150, "deakin-burwood": 73, "latrobe-bundoora": 36, "swinburne-hawthorn": 26,
 };
 beforeEach(() => { setRepository(new MemoryRepository()); delete process.env.NESTEGG_PRODUCTION_MODE; });
 afterEach(() => { delete process.env.NESTEGG_STAGING; delete process.env.NESTEGG_PUBLIC_DEMO;
   delete process.env.NESTEGG_PRODUCTION_MODE; });
 
 describe("all-campuses staging catalogue", () => {
-  it("1585 unique places (308 Melbourne + 1277 expansion), 3045 anchor views", () => {
-    expect(observationCatalogue).toHaveLength(1585);
-    expect(new Set(observationCatalogue.map(o => `${o.sourceUrl}|${o.title}`)).size).toBe(1585);
-    expect(stagingObservations).toHaveLength(3045);
+  it("2028 unique places (751 Melbourne + 1277 expansion), 3509 anchor views", () => {
+    expect(observationCatalogue).toHaveLength(2028);
+    expect(new Set(observationCatalogue.map(o => `${o.sourceUrl}|${o.title}`)).size).toBe(2028);
+    expect(stagingObservations).toHaveLength(3509);
     for (const slug of CAMPUS_SLUGS)
       expect(stagingObservationsForCampus(slug)).toHaveLength(EXPECTED[slug]!);
   });
   it("median rent per campus", () => {
     const med = (slug: string) => median(stagingObservationsForCampus(slug).map(l => l.rentPerWeek));
-    expect(med("monash-clayton")).toBe(300);
-    expect(med("unimelb-parkville")).toBe(464);
+    expect(med("monash-clayton")).toBe(270);
+    expect(med("unimelb-parkville")).toBe(439);
     expect(med("latrobe-bundoora")).toBe(280);
     expect(med("swinburne-hawthorn")).toBe(334.5);
   });
@@ -84,7 +84,7 @@ describe("API campus search + gates", () => {
       priceSample: { type: string }[] };
     expect(body.listings.length).toBeLessThan(76);
     expect(body.priceSample.length).toBeGreaterThan(body.listings.length);
-    expect(body.priceSample.length).toBeLessThanOrEqual(78);
+    expect(body.priceSample.length).toBeLessThanOrEqual(387);
   });
   it("public demo shows labelled research catalogue and blocks writes", async () => {
     process.env.NESTEGG_PUBLIC_DEMO = "1";

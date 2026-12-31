@@ -13,7 +13,7 @@ import { observationCatalogue, stagingObservations, stagingObservationsForCampus
 import { MemoryRepository, setRepository } from "./store";
 
 const CITY_COUNTS: Record<string, number> = {
-  Melbourne: 308, Sydney: 317, Brisbane: 338, Perth: 313, Adelaide: 309,
+  Melbourne: 751, Sydney: 317, Brisbane: 338, Perth: 313, Adelaide: 309,
 };
 const ANCHOR_COUNTS: Record<string, number> = {
   "usyd-camperdown": 111, "uts-city": 134, "unsw-kensington": 77,
