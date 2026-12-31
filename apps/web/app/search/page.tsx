@@ -5,6 +5,7 @@ import { TYPE_LABELS, insertAdSlots, isNewSinceVisit, type ListingRecord, type L
 import ListingCard from "../ListingCard";
 import SearchMap from "./SearchMap";
 import { CITIES, anchorBySlug, anchorsForCity, cityBySlug, type CitySlug } from "../anchors";
+import { SEARCH_PAGE_SIZE, nextVisibleCount, showingLabel, visibleResults } from "../../lib/search-pagination";
 
 const DEFAULTS = { q: "", type: "any", max: "900", maxPt: "120", availableBy: "",
   minLease: "", household: "any", sort: "value", illustrative: false,
@@ -40,6 +41,16 @@ function SearchInner() {
   const [priceSample, setPriceSample] = useState<PriceSampleItem[]>([]);
   const [loaded, setLoaded] = useState(false); const [error, setError] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
   const [mobileView, setMobileView] = useState<"list"|"map">("list");
+  const [visibleCount, setVisibleCount] = useState(SEARCH_PAGE_SIZE);
+  // Any filter, city or anchor change starts again at the first 24,
+  // so the map never carries pins from a previous result set.
+  // (Adjusting state during render when inputs change, per React docs.)
+  const filterKey = JSON.stringify([f, campus, city]);
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setVisibleCount(SEARCH_PAGE_SIZE);
+  }
   const focusCard = (id: string) => { setMobileView("list"); requestAnimationFrame(() => { const el = document.querySelector(`[data-listing-id="${CSS.escape(id)}"]`); el?.scrollIntoView({behavior:"smooth",block:"center"}); el?.classList.add("pinFlash"); setTimeout(()=>el?.classList.remove("pinFlash"),1600); }); };
   const [publicDemo, setPublicDemo] = useState(false); const [adsEnabled,setAdsEnabled]=useState(false);
   useEffect(() => {
@@ -83,7 +94,8 @@ function SearchInner() {
   const clearChip = (k: string) =>
     set(k, typeof DEFAULTS[k as keyof typeof DEFAULTS] === "boolean" ? false
       : DEFAULTS[k as keyof typeof DEFAULTS] as string);
-  const newCount = results.filter(l => isNewSinceVisit(l, lastVisit)).length;
+  const shown = visibleResults(results, visibleCount);
+  const newCount = shown.filter(l => isNewSinceVisit(l, lastVisit)).length;
   return (
     <section className="results searchPage splitSearch">
       <div className="chipBar" role="group" aria-label="Quick filters">
@@ -95,7 +107,7 @@ function SearchInner() {
         <button type="button" className={f.billsIncluded ? "chipBtn active" : "chipBtn"} aria-pressed={f.billsIncluded} onClick={() => set("billsIncluded", !f.billsIncluded)}>Bills included</button>
         <button type="button" className={f.max === "300" ? "chipBtn active" : "chipBtn"} aria-pressed={f.max === "300"} onClick={() => set("max", f.max === "300" ? "900" : "300")}>Under $300 true cost</button>
         <button type="button" className={f.maxPt === "30" ? "chipBtn active" : "chipBtn"} aria-pressed={f.maxPt === "30"} onClick={() => set("maxPt", f.maxPt === "30" ? "120" : "30")}>PT under 30 min</button>
-        <span className="chipBarCount">{results.length} listing{results.length === 1 ? "" : "s"} found</span>
+        <span className="chipBarCount">{showingLabel(shown.length, results.length)}</span>
       </div>
       {filtersOpen && <button type="button" className="drawerScrim" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />}
       <aside className={filtersOpen ? "filterRail drawer open" : "filterRail drawer"} aria-hidden={!filtersOpen}>
@@ -151,7 +163,7 @@ function SearchInner() {
       <div className={`splitLayout view-${mobileView}`}>
       <div className="resultsMain">
         <div className="resultsHead">
-          <p className="resultsCount">{results.length} listing{results.length === 1 ? "" : "s"} found</p>
+          <p className="resultsCount">{showingLabel(shown.length, results.length)}</p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
             <option value="cost">True weekly cost, low first</option>
@@ -170,13 +182,21 @@ function SearchInner() {
           other anchors are research coverage, not equal liquidity. <button type="button" className="linkBtn"
           onClick={() => { setCity("melbourne"); setAnchorSlug("monash-clayton"); }}>Back to Monash Clayton</button></p>}
         <h2 className="organicHead">All rooms</h2><div className="grid">
-          {(adsEnabled && !publicDemo ? insertAdSlots(results, results.slice(0,1)) : results.map(item=>({kind:"organic" as const,item}))).map((slot,i) =>
+          {(adsEnabled && !publicDemo ? insertAdSlots(shown, shown.slice(0,1)) : shown.map(item=>({kind:"organic" as const,item}))).map((slot,i) =>
             slot.kind === "ad" ? (
               <ListingCard key={`ad-${slot.slot}-${i}`} listing={slot.item} sample={priceSample} campusSlug={campus} anchorSlug={anchorSlug} promoted moveIn={f.moveIn||undefined} moveOut={f.moveOut||undefined} />) : (
               <ListingCard key={slot.item.id} listing={slot.item} sample={priceSample} campusSlug={campus} anchorSlug={anchorSlug}
                 isNew={isNewSinceVisit(slot.item, lastVisit)}
                 moveIn={f.moveIn || undefined} moveOut={f.moveOut || undefined} />))}
         </div>
+        {shown.length < results.length && (
+          <div className="showMoreWrap">
+            <button type="button" className="primaryBtn showMoreBtn"
+              onClick={() => setVisibleCount(nextVisibleCount(visibleCount, results.length))}>
+              Show more ({Math.min(SEARCH_PAGE_SIZE, results.length - shown.length)} more)
+            </button>
+            <p className="muted small">{showingLabel(shown.length, results.length)} — map pins match the listings shown.</p>
+          </div>)}
         {error && <p className="warn" role="alert">Could not load places. Check your connection and try again.</p>}
         {loaded && !error && results.length === 0 && (
           <div className="emptyState"><h2>No places match those filters.</h2>
@@ -187,7 +207,7 @@ function SearchInner() {
           </div>)}
       </div>
       <aside className="mapPane" aria-label="Listings map">
-        <SearchMap listings={results} anchorName={anchor.name} onSelect={focusCard} />
+        <SearchMap listings={shown} anchorName={anchor.name} onSelect={focusCard} />
       </aside>
       </div>
       <button type="button" className="mapToggle" aria-pressed={mobileView === "map"}
