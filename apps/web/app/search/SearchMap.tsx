@@ -24,7 +24,6 @@ function jitter(id: string): [number, number] {
   let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return [((h % 100) / 100 - 0.5) * 0.012, (((h >> 8) % 100) / 100 - 0.5) * 0.012];
 }
-const MAX_PINS = 180;
 
 export default function SearchMap({ listings, anchorName, onSelect }:
   { listings: ListingRecord[]; anchorName: string; onSelect: (id: string) => void }) {
@@ -42,8 +41,7 @@ export default function SearchMap({ listings, anchorName, onSelect }:
       const [dLat, dLng] = exact ? [0, 0] : jitter(l.id);
       return { l, lat: centre[0] + dLat, lng: centre[1] + dLng, exact, cost: Math.round(trueWeeklyCost(l)) };
     })
-    .filter((p): p is NonNullable<typeof p> => p !== null)
-    .slice(0, MAX_PINS), [listings]);
+    .filter((p): p is NonNullable<typeof p> => p !== null), [listings]);
   const edges = useMemo(() => quintileEdges(pins.map(p => p.cost)), [pins]);
 
   useEffect(() => {
@@ -111,7 +109,7 @@ export default function SearchMap({ listings, anchorName, onSelect }:
         <span>Cheaper</span>
         {PRICE_PIN_COLOURS.map(c => <i key={c} style={{ background: c }} />)}
         <span>Pricier</span>
-        <span className="muted">true cost/week, relative to results · pins suburb-approximate{pins.length >= MAX_PINS ? ` · first ${MAX_PINS} shown` : ""}</span>
+        <span className="muted">true cost/week, relative to results · pins suburb-approximate</span>
       </div>
     </div>
   );

@@ -65,8 +65,12 @@ describe("POC design parity contracts", () => {
       "True weekly cost, low first", "PT time to anchor, fastest first", "Freshest first"])
       expect(search).toContain(s);
     expect(search).not.toContain("<label>Campus");
-    // Count line stays plain; honesty labels live on the banner and cards.
-    expect(search).toContain("listing{results.length === 1 ? \"\" : \"s\"} found");
+    // Count line stays plain (Showing X of Y); honesty labels live on
+    // the banner and cards. First 24 shown, Show more loads the next 24,
+    // map pins only for shown listings.
+    expect(search).toContain("showingLabel(shown.length, results.length)");
+    expect(search).toContain("Show more");
+    expect(search).toContain("<SearchMap listings={shown}");
     expect(search).not.toContain("unexpired place");
     expect(search).not.toContain("checked + recheck-by on every card");
   });
