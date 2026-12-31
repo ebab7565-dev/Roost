@@ -16,6 +16,14 @@ export function quintileEdges(costs: number[]): number[] {
   const s = [...costs].sort((a, b) => a - b);
   return [0.2, 0.4, 0.6, 0.8].map(q => s[Math.min(s.length - 1, Math.floor(q * s.length))]!);
 }
+/** Bounds covering every shown pin, for auto-zoom on each search,
+ *  filter change and Show more. Null when there is nothing to frame. */
+export function pinBounds(pins: { lat: number; lng: number }[]):
+  [[number, number], [number, number]] | null {
+  if (!pins.length) return null;
+  const lats = pins.map(p => p.lat), lngs = pins.map(p => p.lng);
+  return [[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]];
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 /** Deterministic small offset so same-suburb pins don't stack exactly.
@@ -43,6 +51,20 @@ export default function SearchMap({ listings, anchorName, onSelect }:
     })
     .filter((p): p is NonNullable<typeof p> => p !== null), [listings]);
   const edges = useMemo(() => quintileEdges(pins.map(p => p.cost)), [pins]);
+  const pinsRef = useRef(pins);
+  useEffect(() => { pinsRef.current = pins; }, [pins]);
+  /** Frame exactly the shown pins. invalidateSize first so a map that
+   *  was hidden (mobile list view) or just resized fits correctly. */
+  const fitToPins = () => {
+    const map = mapRef.current, shown = pinsRef.current;
+    if (!map || !shown.length || !hostRef.current?.clientWidth) return;
+    map.invalidateSize({ pan: false });
+    if (shown.length === 1) { map.setView([shown[0]!.lat, shown[0]!.lng], 14); return; }
+    const bounds = pinBounds(shown);
+    if (bounds) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+  };
+  const fitRef = useRef(fitToPins);
+  useEffect(() => { fitRef.current = fitToPins; });
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +80,17 @@ export default function SearchMap({ listings, anchorName, onSelect }:
       mapRef.current = map;
       hostRef.current.dispatchEvent(new Event("roost:search-map-ready"));
     })();
-    return () => { cancelled = true; };
+    // Mobile map starts hidden (display:none, zero size): when it is
+    // first shown, refit so auto-zoom frames the pins, not a 0px box.
+    let wasVisible = Boolean(hostRef.current?.clientWidth);
+    const observer = typeof ResizeObserver === "undefined" ? null
+      : new ResizeObserver(() => {
+          const visible = Boolean(hostRef.current?.clientWidth);
+          if (visible && !wasVisible) requestAnimationFrame(() => fitRef.current());
+          wasVisible = visible;
+        });
+    if (hostRef.current) observer?.observe(hostRef.current);
+    return () => { cancelled = true; observer?.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -88,11 +120,9 @@ export default function SearchMap({ listings, anchorName, onSelect }:
         marker.on("click", () => onSelectRef.current(p.l.id));
         marker.addTo(layer);
       }
-      if (pins.length) {
-        const bounds = L.latLngBounds(pins.map(p => [p.lat, p.lng] as [number, number]));
-        map.fitBounds(bounds.pad(0.08), { maxZoom: 13 });
-      }
-      setTimeout(() => map.invalidateSize(), 50);
+      // Auto-zoom on every search / filter / Show more: pins change,
+      // so reframe to exactly the listings now shown.
+      fitRef.current();
     };
     void draw();
     const host = hostRef.current;

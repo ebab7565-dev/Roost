@@ -107,7 +107,6 @@ function SearchInner() {
         <button type="button" className={f.billsIncluded ? "chipBtn active" : "chipBtn"} aria-pressed={f.billsIncluded} onClick={() => set("billsIncluded", !f.billsIncluded)}>Bills included</button>
         <button type="button" className={f.max === "300" ? "chipBtn active" : "chipBtn"} aria-pressed={f.max === "300"} onClick={() => set("max", f.max === "300" ? "900" : "300")}>Under $300 true cost</button>
         <button type="button" className={f.maxPt === "30" ? "chipBtn active" : "chipBtn"} aria-pressed={f.maxPt === "30"} onClick={() => set("maxPt", f.maxPt === "30" ? "120" : "30")}>PT under 30 min</button>
-        <span className="chipBarCount">{showingLabel(shown.length, results.length)}</span>
       </div>
       {filtersOpen && <button type="button" className="drawerScrim" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />}
       <aside className={filtersOpen ? "filterRail drawer open" : "filterRail drawer"} aria-hidden={!filtersOpen}>

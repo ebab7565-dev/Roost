@@ -69,6 +69,7 @@ describe("POC design parity contracts", () => {
     // the banner and cards. First 24 shown, Show more loads the next 24,
     // map pins only for shown listings.
     expect(search).toContain("showingLabel(shown.length, results.length)");
+    expect(search).not.toContain("chipBarCount"); // no Showing X of Y above the map
     expect(search).toContain("Show more");
     expect(search).toContain("<SearchMap listings={shown}");
     expect(search).not.toContain("unexpired place");
