@@ -2,6 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import CompareTray from "./CompareTray";
 import { PHOTO_CREDITS } from "./ListingPhoto";
 
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href={p.filePage} target="_blank" rel="noopener noreferrer">{p.credit}</a></span>
           ))}. Licence terms are on each Commons file page.</p>
       </footer>
+      <Analytics />
     </body></html>
   );
 }
