@@ -65,6 +65,10 @@ describe("POC design parity contracts", () => {
       "True weekly cost, low first", "PT time to anchor, fastest first", "Freshest first"])
       expect(search).toContain(s);
     expect(search).not.toContain("<label>Campus");
+    // Count line stays plain; honesty labels live on the banner and cards.
+    expect(search).toContain("listing{results.length === 1 ? \"\" : \"s\"} found");
+    expect(search).not.toContain("unexpired place");
+    expect(search).not.toContain("checked + recheck-by on every card");
   });
   it("card is carsales parity: photo, four specs, household box, footer type, flush Source", () => {
     const card = read("ListingCard.tsx");
