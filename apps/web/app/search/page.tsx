@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TYPE_LABELS, insertAdSlots, isNewSinceVisit, type ListingRecord, type ListingType, type PriceSampleItem } from "@roost/core";
 import ListingCard from "../ListingCard";
+import SearchMap from "./SearchMap";
 import { CITIES, anchorBySlug, anchorsForCity, cityBySlug, type CitySlug } from "../anchors";
 
 const DEFAULTS = { q: "", type: "any", max: "900", maxPt: "120", availableBy: "",
@@ -38,6 +39,8 @@ function SearchInner() {
   const [results, setResults] = useState<ListingRecord[]>([]);
   const [priceSample, setPriceSample] = useState<PriceSampleItem[]>([]);
   const [loaded, setLoaded] = useState(false); const [error, setError] = useState(false); const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<"list"|"map">("list");
+  const focusCard = (id: string) => { setMobileView("list"); requestAnimationFrame(() => { const el = document.querySelector(`[data-listing-id="${CSS.escape(id)}"]`); el?.scrollIntoView({behavior:"smooth",block:"center"}); el?.classList.add("pinFlash"); setTimeout(()=>el?.classList.remove("pinFlash"),1600); }); };
   const [publicDemo, setPublicDemo] = useState(false); const [adsEnabled,setAdsEnabled]=useState(false);
   useEffect(() => {
     const p = new URLSearchParams({ campus, city: cityBySlug(city).name });
@@ -82,12 +85,24 @@ function SearchInner() {
       : DEFAULTS[k as keyof typeof DEFAULTS] as string);
   const newCount = results.filter(l => isNewSinceVisit(l, lastVisit)).length;
   return (
-    <section className="results searchLayout searchPage">
-      <aside className="filterRail">
+    <section className="results searchPage splitSearch">
+      <div className="chipBar" role="group" aria-label="Quick filters">
+        <button type="button" className="chipBtn chipFilters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          Filters{chips.length ? ` (${chips.length})` : ""}</button>
+        <button type="button" className={f.furnished ? "chipBtn active" : "chipBtn"} aria-pressed={f.furnished} onClick={() => set("furnished", !f.furnished)}>Furnished</button>
+        <button type="button" className={f.ensuite ? "chipBtn active" : "chipBtn"} aria-pressed={f.ensuite} onClick={() => set("ensuite", !f.ensuite)}>Ensuite</button>
+        <button type="button" className={f.billsIncluded ? "chipBtn active" : "chipBtn"} aria-pressed={f.billsIncluded} onClick={() => set("billsIncluded", !f.billsIncluded)}>Bills included</button>
+        <button type="button" className={f.max === "300" ? "chipBtn active" : "chipBtn"} aria-pressed={f.max === "300"} onClick={() => set("max", f.max === "300" ? "900" : "300")}>Under $300 true cost</button>
+        <button type="button" className={f.maxPt === "30" ? "chipBtn active" : "chipBtn"} aria-pressed={f.maxPt === "30"} onClick={() => set("maxPt", f.maxPt === "30" ? "120" : "30")}>PT under 30 min</button>
+        <span className="chipBarCount">{results.length} listing{results.length === 1 ? "" : "s"} found</span>
+      </div>
+      {filtersOpen && <button type="button" className="drawerScrim" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />}
+      <aside className={filtersOpen ? "filterRail drawer open" : "filterRail drawer"} aria-hidden={!filtersOpen}>
         <div className="railHead"><button type="button" className="filtersToggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Filters{chips.length ? ` (${chips.length} on)` : ""}</button>
           {chips.length > 0 && <button type="button" className="linkBtn" onClick={() => setF(DEFAULTS)}>Clear all ({chips.length})</button>}
         </div>
-        <form className={filtersOpen ? "railForm open" : "railForm"} onSubmit={e => e.preventDefault()}>
+        <form className="railForm open" onSubmit={e => e.preventDefault()}>
           <label>City<select value={city} onChange={e => {
             const c = cityBySlug(e.target.value);
             setCity(c.slug); setAnchorSlug(c.defaultAnchor);
@@ -133,6 +148,7 @@ function SearchInner() {
             PT times are estimates (fixture corridors at Clayton, rough distance elsewhere), not live PTV data.</p>
         </form>
       </aside>
+      <div className={`splitLayout view-${mobileView}`}>
       <div className="resultsMain">
         <div className="resultsHead">
           <p className="resultsCount">{results.length} listing{results.length === 1 ? "" : "s"} found</p>
@@ -170,6 +186,13 @@ function SearchInner() {
             <button type="button" className="primaryBtn" onClick={() => setF(DEFAULTS)}>Clear all filters</button>
           </div>)}
       </div>
+      <aside className="mapPane" aria-label="Listings map">
+        <SearchMap listings={results} anchorName={anchor.name} onSelect={focusCard} />
+      </aside>
+      </div>
+      <button type="button" className="mapToggle" aria-pressed={mobileView === "map"}
+        onClick={() => setMobileView(mobileView === "map" ? "list" : "map")}>
+        {mobileView === "map" ? "Show list" : "Show map"}</button>
     </section>
   );
 }
