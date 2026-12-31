@@ -80,8 +80,6 @@ function SearchInner() {
   const clearChip = (k: string) =>
     set(k, typeof DEFAULTS[k as keyof typeof DEFAULTS] === "boolean" ? false
       : DEFAULTS[k as keyof typeof DEFAULTS] as string);
-  const illustrativeCount = results.filter(l => l.illustrative).length;
-  const realCount = results.filter(l => l.observationKind === "public_source").length;
   const newCount = results.filter(l => isNewSinceVisit(l, lastVisit)).length;
   return (
     <section className="results searchLayout searchPage">
@@ -137,9 +135,7 @@ function SearchInner() {
       </aside>
       <div className="resultsMain">
         <div className="resultsHead">
-          <p className="resultsCount">{results.length} unexpired place{results.length === 1 ? "" : "s"} near {anchor.name}
-            <span className="muted"> within ${f.max}/wk true cost · PT ≤ {f.maxPt} min</span>
-            <span className="muted"> · {realCount} {publicDemo ? "research listings, not poster-confirmed" : "real-source"} · checked + recheck-by on every card · expired hidden{illustrativeCount ? ` · ${illustrativeCount} illustrative, not live` : ""}</span></p>
+          <p className="resultsCount">{results.length} listing{results.length === 1 ? "" : "s"} found</p>
           <label className="sortLabel">Sort <select value={f.sort} onChange={e => set("sort", e.target.value)}>
             <option value="value">Best value (cost + commute)</option>
             <option value="cost">True weekly cost, low first</option>
