@@ -163,7 +163,7 @@ export default function ListingCard({ listing, sample, campusSlug, anchorSlug, m
     <a className="sourceLink" href={listing.sourceUrl} target="_blank" rel="noopener noreferrer">
       {listing.sourceName ?? sourceDomain} ↗</a>) : null;
   return (
-    <article className={`${open ? "card lifted" : "card"}${promoted ? " adCard" : ""}`}
+    <article data-listing-id={listing.id} className={`${open ? "card lifted" : "card"}${promoted ? " adCard" : ""}`}
       onClick={e => {
         if ((e.target as HTMLElement).closest("button,a,input,textarea,select,label,details")) return;
         if (window.getSelection()?.toString()) return;
